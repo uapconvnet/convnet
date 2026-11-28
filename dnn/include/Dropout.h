@@ -166,7 +166,6 @@ namespace dnn
 							const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
 							for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
 								(VecFloat().load_a(&InputLayer->Neurons[hw])).store_a(&Neurons[hw]);
-							
 						}
 					});
 			}

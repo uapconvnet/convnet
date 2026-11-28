@@ -172,7 +172,7 @@ namespace dnn
 										const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
 										for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
 										{
-											(VecFloat().load_a(&Inputs[0]->Neurons[hw]) * VecFloat().load_a(&Inputs[1]->Neurons[hw])).store_a(&Neurons[hw]);
+											(VecFloat().load_a(&Inputs[first]->Neurons[hw]) * VecFloat().load_a(&Inputs[second]->Neurons[hw])).store_a(&Neurons[hw]);
 #ifndef DNN_LEAN
 											VecZero.store_nt(&NeuronsD1[hw]);
 #endif
