@@ -13,6 +13,7 @@
 #include "ChannelZeroPad.h"
 #include "Concat.h"
 #include "Convolution.h"
+#include "ConvolutionBatchNorm.h"
 #include "ConvolutionTranspose.h"
 #include "Cost.h"
 #include "Dense.h"
@@ -327,6 +328,7 @@ namespace dnn
 		Float fH;
 		Float fW;
 		Float P;
+		Float Momentum;
 		Float Eps;
 		bool HasBias;
 		bool Scaling;

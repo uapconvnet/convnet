@@ -86,43 +86,44 @@ namespace Interop
     public enum LayerTypes
     {
         Activation = 0,
-        Add = 1,
-        Average = 2,
-        AvgPooling = 3,
-        BatchNorm = 4,
-        BatchNormActivation = 5,
-        BatchNormActivationDropout = 6,
-        BatchNormRelu = 7,
-        ChannelSplit = 8,
-        ChannelSplitRatioLeft = 9,
-        ChannelSplitRatioRight = 10,
-        ChannelZeroPad = 11,
-        Concat = 12,
-        Convolution = 13,
-        ConvolutionTranspose = 14,
-        Cost = 15,
-        Dense = 16,
-        DepthwiseConvolution = 17,
-        Divide = 18,
-        Dropout = 19,
-        DropPathAdd = 20,
-        GlobalAvgPooling = 21,
-        GlobalMaxPooling = 22,
-        GroupNorm = 23,
-        Input = 24,
-        LayerNorm = 25,
-        LocalResponseNorm = 26,
-        LogSoftmax = 27,
-        Max = 28,
-        MaxPooling = 29,
-        Min = 30,
-        Multiply = 31,
-        PRelu = 32,
-        Reduction = 33,
-        Resampling = 34,
-        Shuffle = 35,
-        Softmax = 36,
-        Substract = 37
+		Add = 1,
+		Average = 2,
+		AvgPooling = 3,
+		BatchNorm = 4,
+		BatchNormActivation = 5,
+		BatchNormActivationDropout = 6,
+		BatchNormRelu = 7,
+		ChannelSplit = 8,
+		ChannelSplitRatioLeft = 9,
+		ChannelSplitRatioRight = 10,
+		ChannelZeroPad = 11,
+		Concat = 12,
+		Convolution = 13,
+		ConvolutionBatchNorm = 14,
+		ConvolutionTranspose = 15,
+		Cost = 16,
+		Dense = 17,
+		DepthwiseConvolution = 18,
+		Divide = 19,
+		DropPathAdd = 20,
+		Dropout = 21,
+		GlobalAvgPooling = 22,
+		GlobalMaxPooling = 23,
+		GroupNorm = 24,
+		Input = 25,
+		LayerNorm = 26,
+		LocalResponseNorm = 27,
+		LogSoftmax = 28,
+		Max = 29,
+		MaxPooling = 30,
+		Min = 31,
+		Multiply = 32,
+		PRelu = 33,
+		Reduction = 34,
+		Resampling = 35,
+		Shuffle = 36,
+		Softmax = 37,
+		Substract = 38
     };
 
     public enum Activations
@@ -748,43 +749,44 @@ namespace Interop
     public enum DNNLayerTypes
     {
         Activation = 0,
-        Add = 1,
-        Average = 2,
-        AvgPooling = 3,
-        BatchNorm = 4,
-        BatchNormActivation = 5,
-        BatchNormActivationDropout = 6,
-        BatchNormRelu = 7,
-        ChannelSplit = 8,
-        ChannelSplitRatioLeft = 9,
-        ChannelSplitRatioRight = 10,
-        ChannelZeroPad = 11,
-        Concat = 12,
-        Convolution = 13,
-        ConvolutionTranspose = 14,
-        Cost = 15,
-        Dense = 16,
-        DepthwiseConvolution = 17,
-        Divide = 18,
-        Dropout = 19,
-        DropPathAdd = 20,
-        GlobalAvgPooling = 21,
-        GlobalMaxPooling = 22,
-        GroupNorm = 23,
-        Input = 24,
-        LayerNorm = 25,
-        LocalResponseNorm = 26,
-        LogSoftmax = 27,
-        Max = 28,
-        MaxPooling = 29,
-        Min = 30,
-        Multiply = 31,
-        PRelu = 32,
-        Reduction = 33,
-        Resampling = 34,
-        Shuffle = 35,
-        Softmax = 36,
-        Substract = 37
+		Add = 1,
+		Average = 2,
+		AvgPooling = 3,
+		BatchNorm = 4,
+		BatchNormActivation = 5,
+		BatchNormActivationDropout = 6,
+		BatchNormRelu = 7,
+		ChannelSplit = 8,
+		ChannelSplitRatioLeft = 9,
+		ChannelSplitRatioRight = 10,
+		ChannelZeroPad = 11,
+		Concat = 12,
+		Convolution = 13,
+		ConvolutionBatchNorm = 14,
+		ConvolutionTranspose = 15,
+		Cost = 16,
+		Dense = 17,
+		DepthwiseConvolution = 18,
+		Divide = 19,
+		DropPathAdd = 20,
+		Dropout = 21,
+		GlobalAvgPooling = 22,
+		GlobalMaxPooling = 23,
+		GroupNorm = 24,
+		Input = 25,
+		LayerNorm = 26,
+		LocalResponseNorm = 27,
+		LogSoftmax = 28,
+		Max = 29,
+		MaxPooling = 30,
+		Min = 31,
+		Multiply = 32,
+		PRelu = 33,
+		Reduction = 34,
+		Resampling = 35,
+		Shuffle = 36,
+		Softmax = 37,
+		Substract = 38
     };
 
     [Serializable()]
@@ -3478,7 +3480,7 @@ namespace Interop
 		// private string oldWeightSaveFileName;
 
         public TrainProgressEventDelegate? TrainProgress = null;
-	    public TestProgressEventDelegate? TestProgress = null;
+        public TestProgressEventDelegate? TestProgress = null;
 		public NewEpochEventDelegate? NewEpoch = null;
 
 		public Byte BackgroundColor;
@@ -3661,7 +3663,6 @@ namespace Interop
                 TaskState = (DNNTaskStates)info.TaskState;
                 SampleRate = info.SampleSpeed;
 
-
                 AdjustedTestSamplesCount = TestingSamples % BatchSize == 0 ? TestingSamples : ((TestingSamples / BatchSize) + 1) * BatchSize;
 
                 if (TestProgress != null)
@@ -3691,7 +3692,7 @@ namespace Interop
                         str = streamReader.ReadLine();
                     }
                 }
-               
+
                 list = new string[lines];
                 lines = 0;
 
@@ -3726,6 +3727,7 @@ namespace Interop
             var layerType = (DNNLayerTypes)infoNative.LayerType;
             infoManaged.LayerType = layerType;
             infoManaged.IsNormLayer =
+                layerType == DNNLayerTypes.ConvolutionBatchNorm ||
                 layerType == DNNLayerTypes.BatchNorm ||
                 layerType == DNNLayerTypes.BatchNormActivation ||
                 layerType == DNNLayerTypes.BatchNormActivationDropout ||
@@ -4067,6 +4069,7 @@ namespace Interop
                             break;
 
                         case DNNLayerTypes.Convolution:
+                        case DNNLayerTypes.ConvolutionBatchNorm:
                         case DNNLayerTypes.ConvolutionTranspose:
                         case DNNLayerTypes.DepthwiseConvolution:
                             {
@@ -4145,7 +4148,7 @@ namespace Interop
                                         newImg[(i * 4) + 2] = img[i];  // B
                                         newImg[(i * 4) + 3] = 255;     // A
                                     }
-                                                                       
+
                                     var length = Marshal.SizeOf(newImg[0]) * newImg.Length;
                                     IntPtr pnt = Marshal.AllocHGlobal(length);
                                     Marshal.Copy(newImg, 0, pnt, newImg.Length);
@@ -4328,8 +4331,8 @@ namespace Interop
         }
 
         public void AddTrainingRateSGDR(DNNTrainingRate rate, bool clear, UInt gotoEpoch, UInt gotoCycle, UInt trainSamples)
-	    {
-		    var nativeRate = new TrainingRate((Optimizers)rate.Optimizer, rate.Momentum, rate.Beta2, rate.L2Penalty, rate.Dropout, rate.Eps, rate.N, rate.D, rate.H, rate.W, rate.PadD, rate.PadH, rate.PadW, rate.Cycles, rate.Epochs, rate.EpochMultiplier, rate.MaximumRate, rate.MinimumRate, rate.FinalRate, rate.Gamma, rate.DecayAfterEpochs, rate.DecayFactor, rate.HorizontalFlip, rate.VerticalFlip, rate.InputDropout, rate.Cutout, rate.CutMix, rate.AutoAugment, rate.ColorCast, rate.ColorAngle, rate.Distortion, (Interpolations)rate.Interpolation, rate.Scaling, rate.Rotation);
+        {
+            var nativeRate = new TrainingRate((Optimizers)rate.Optimizer, rate.Momentum, rate.Beta2, rate.L2Penalty, rate.Dropout, rate.Eps, rate.N, rate.D, rate.H, rate.W, rate.PadD, rate.PadH, rate.PadW, rate.Cycles, rate.Epochs, rate.EpochMultiplier, rate.MaximumRate, rate.MinimumRate, rate.FinalRate, rate.Gamma, rate.DecayAfterEpochs, rate.DecayFactor, rate.HorizontalFlip, rate.VerticalFlip, rate.InputDropout, rate.Cutout, rate.CutMix, rate.AutoAugment, rate.ColorCast, rate.ColorAngle, rate.Distortion, (Interpolations)rate.Interpolation, rate.Scaling, rate.Rotation);
 
             DNNAddTrainingRateSGDR(ref nativeRate, clear, gotoEpoch, gotoCycle, trainSamples);
         }
@@ -4530,7 +4533,7 @@ namespace Interop
         {
             DNNResetLayerWeights(layerIndex);
         }
-      
+
         protected virtual void Dispose(bool disposing)
         {
             if (!disposedValue)

@@ -349,6 +349,7 @@ extern "C" DNN_API void DNNGetImage(const UInt layerIndex, const Byte fillColor,
 			case LayerTypes::BatchNormActivationDropout:
 			case LayerTypes::BatchNormRelu:
 			case LayerTypes::Convolution:
+			case LayerTypes::ConvolutionBatchNorm:
 			case LayerTypes::ConvolutionTranspose:
 			case LayerTypes::Dense:
 			case LayerTypes::DepthwiseConvolution:
@@ -595,6 +596,8 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
+				info->Momentum = bn->Momentum;
+				info->Eps = bn->Eps;
 			}
 		}
 		break;
@@ -605,6 +608,8 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
+				info->Momentum = bn->Momentum;
+				info->Eps = bn->Eps;
 				info->Alpha = bn->Alpha;
 				info->Beta = bn->Beta;
 				info->Activation = bn->ActivationFunction;
@@ -618,6 +623,8 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
+				info->Momentum = bn->Momentum;
+				info->Eps = bn->Eps;
 				info->Dropout = Float(1) - bn->Keep;
 				info->Alpha = bn->Alpha;
 				info->Beta = bn->Beta;
@@ -630,7 +637,11 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 		{
 			auto bn = dynamic_cast<BatchNormRelu*>(model->Layers[layerIndex].get());
 			if (bn)
+			{
 				info->Scaling = bn->Scaling;
+				info->Momentum = bn->Momentum;
+				info->Eps = bn->Eps;
+			}
 		}
 		break;
 
@@ -657,6 +668,25 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 				info->StrideW = conv->StrideW;
 				info->DilationH = conv->DilationH;
 				info->DilationW = conv->DilationW;
+			}
+		}
+		break;
+
+		case LayerTypes::ConvolutionBatchNorm:
+		{
+			auto conv = dynamic_cast<ConvolutionBatchNorm*>(model->Layers[layerIndex].get());
+			if (conv)
+			{
+				info->Groups = conv->Groups;
+				info->KernelH = conv->KernelH;
+				info->KernelW = conv->KernelW;
+				info->StrideH = conv->StrideH;
+				info->StrideW = conv->StrideW;
+				info->DilationH = conv->DilationH;
+				info->DilationW = conv->DilationW;
+				info->Scaling = conv->Scaling;
+				info->Momentum = conv->Momentum;
+				info->Eps = conv->Eps;
 			}
 		}
 		break;
@@ -1003,7 +1033,7 @@ extern "C" DNN_API int DNNLoadWeights(const char* fileName, const bool persistOp
 {
 	if (model)
 		return model->LoadWeights(std::string(fileName), persistOptimizer, skipCheck);
-	
+
 	return -10;
 }
 
@@ -1011,7 +1041,7 @@ extern "C" DNN_API int DNNSaveWeights(const char* fileName, const bool persistOp
 {
 	if (model)
 		return model->SaveWeights(std::string(fileName), persistOptimizer);
-	
+
 	return -10;
 }
 
@@ -1024,7 +1054,7 @@ extern "C" DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt laye
 		else
 			return -1;
 	}
-	
+
 	return -10;
 }
 
@@ -1045,5 +1075,5 @@ extern "C" DNN_API void DNNSetLocked(const bool locked)
 extern "C" DNN_API void DNNSetLayerLocked(const UInt layerIndex, const bool locked)
 {
 	if (model)
-		 model->SetLayerLocking(layerIndex, locked);
+		model->SetLayerLocking(layerIndex, locked);
 }
