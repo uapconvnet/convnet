@@ -84,29 +84,29 @@
             </Grid>
 
             <Rectangle Name="VerticalSeparator"
-                       Grid.Column="1"
-                       Width="1"
-                       VerticalAlignment="Stretch"
-                       Fill="{TemplateBinding SeparatorBrush}"
-                       IsVisible="{TemplateBinding AreSeparatorsVisible}" />
+                      Grid.Column="1"
+                      Width="1"
+                      VerticalAlignment="Stretch"
+                      Fill="{TemplateBinding SeparatorBrush}"
+                      IsVisible="{TemplateBinding AreSeparatorsVisible}" />
 
             <Grid x:Name="FocusVisual"
                   IsHitTestVisible="False">
               <Rectangle x:Name="FocusVisualPrimary"
-                         HorizontalAlignment="Stretch"
-                         VerticalAlignment="Stretch"
-                         Fill="Transparent"
-                         IsHitTestVisible="False"
-                         Stroke="{DynamicResource DataGridCellFocusVisualPrimaryBrush}"
-                         StrokeThickness="2" />
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Fill="Transparent"
+                        IsHitTestVisible="False"
+                        Stroke="{DynamicResource DataGridCellFocusVisualPrimaryBrush}"
+                        StrokeThickness="2" />
               <Rectangle x:Name="FocusVisualSecondary"
-                         Margin="2"
-                         HorizontalAlignment="Stretch"
-                         VerticalAlignment="Stretch"
-                         Fill="Transparent"
-                         IsHitTestVisible="False"
-                         Stroke="{DynamicResource DataGridCellFocusVisualSecondaryBrush}"
-                         StrokeThickness="1" />
+                        Margin="2"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Fill="Transparent"
+                        IsHitTestVisible="False"
+                        Stroke="{DynamicResource DataGridCellFocusVisualSecondaryBrush}"
+                        StrokeThickness="1" />
             </Grid>
           </Grid>
         </ControlTemplate>

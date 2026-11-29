@@ -46,20 +46,20 @@ namespace Convnet.PageViewModels
         private static readonly string nwl              = Environment.NewLine;
 
         private readonly string stringTesting           = "Testing" + nwl + 
-                                                          " Sample:\t\t\t{0:G}" + nwl + 
-                                                          " Cycle:\t\t\t {1}/{2}" + nwl + 
-                                                          " Epoch:\t\t\t {3}/{4}" + nwl + 
-                                                          " Batch Size:\t\t{5:G}" + nwl + 
-                                                          " Loss:\t\t\t  {6:N7}" + nwl + 
-                                                          " Errors:\t\t\t{7:G}" + nwl + 
-                                                          " Error:\t\t\t {8:N2} %" + nwl + 
-                                                          " Accuracy:\t\t  {9:N2} %";
+                                                        " Sample:\t\t\t{0:G}" + nwl + 
+                                                        " Cycle:\t\t\t {1}/{2}" + nwl + 
+                                                        " Epoch:\t\t\t {3}/{4}" + nwl + 
+                                                        " Batch Size:\t\t{5:G}" + nwl + 
+                                                        " Loss:\t\t\t  {6:N7}" + nwl + 
+                                                        " Errors:\t\t\t{7:G}" + nwl + 
+                                                        " Error:\t\t\t {8:N2} %" + nwl + 
+                                                        " Accuracy:\t\t  {9:N2} %";
         private readonly string stringTraining          = "Training" + nwl + 
-                                                          " Sample:\t\t\t{0:G}" + nwl + 
-                                                          " Cycle:\t\t\t {1}/{2}" + nwl + 
-                                                          " Epoch:\t\t\t {3}/{4}" + nwl + 
-                                                          " Batch Size:\t\t{5:G}" + nwl + 
-                                                          " Rate:\t\t\t  {6:0.#######}" + nwl;
+                                                        " Sample:\t\t\t{0:G}" + nwl + 
+                                                        " Cycle:\t\t\t {1}/{2}" + nwl + 
+                                                        " Epoch:\t\t\t {3}/{4}" + nwl + 
+                                                        " Batch Size:\t\t{5:G}" + nwl + 
+                                                        " Rate:\t\t\t  {6:0.#######}" + nwl;
 
         private readonly string stringLayer             = "Layer" + nwl;
         private readonly string stringNeurons           = "Neurons" + nwl;
@@ -301,7 +301,7 @@ namespace Convnet.PageViewModels
                 Command = SaveCommand
             };
             ToolTip.SetTip(saveButton, "Save Model Weights");
-           
+
             Button saveAsButton = new Button
             {
                 Name = "ButtonSaveAs",
@@ -398,7 +398,7 @@ namespace Convnet.PageViewModels
 
             if (Settings.Default.DisableLocking)
                 layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
-             else
+            else
                 layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new CheckBox {[!CheckBox.IsHitTestVisibleProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay },[!CheckBox.IsCheckedProperty] = new Binding {Path = "LockUpdate", Mode = BindingMode.TwoWay}, [!CheckBox.ContentProperty] = new Binding("Name"), [!CheckBox.FontWeightProperty] = new Binding {Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) }});
             //layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
             //layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value) => value is not null, (value, namescope) => new CheckBox {[!CheckBox.IsHitTestVisibleProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay },[!CheckBox.IsCheckedProperty] = new Binding {Path = "LockUpdate", Mode = BindingMode.TwoWay}, [!CheckBox.ContentProperty] = new Binding("Name"), [!CheckBox.FontWeightProperty] = new Binding {Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) }});
@@ -655,7 +655,9 @@ namespace Convnet.PageViewModels
             {
                 var clear = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Do you want to clear the training log?", "Clear log?", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button1));
                 if (clear == MessageBoxResult.Yes)
-                     TrainingLog.Clear();
+                {
+                    TrainingLog.Clear();
+                }
             }
 
             RefreshTrainingPlot();
@@ -953,7 +955,7 @@ namespace Convnet.PageViewModels
         //        }
         //    }
         //}
-       
+
         private void PixelSizeSlider_ValueChanged(object? sender, Avalonia.Controls.Primitives.RangeBaseValueChangedEventArgs? e)
         {
 
@@ -1670,7 +1672,7 @@ namespace Convnet.PageViewModels
             //        CommandToolBar[7].IsVisible = true;
             //        CommandToolBar[8].IsVisible = true;
             //        CommandToolBar[9].IsVisible = false;
-                  
+
             //        if (layersComboBox.SelectedIndex >= 0 && Model.Layers[layersComboBox.SelectedIndex].WeightCount > 0)
             //        {
             //            DNNLayerInfo info = Model.Layers[layersComboBox.SelectedIndex];
@@ -1717,8 +1719,7 @@ namespace Convnet.PageViewModels
             //else
             //{
             //    if (Settings.Default.TrainingRates == null)
-         
-             //        Settings.Default.TrainingRates = new ObservableCollection<DNNTrainingRate> { TrainRate };
+            //        Settings.Default.TrainingRates = new ObservableCollection<DNNTrainingRate> { TrainRate };
                 
             //    TrainRates = Settings.Default.TrainingRates;
 
@@ -1865,7 +1866,7 @@ namespace Convnet.PageViewModels
             if (pageVM != null && pageVM.Model != null && pageVM.Model.Layers != null && App.MainWindow != null && layersComboBox != null)
             {
                 var layerIndex = layersComboBox.SelectedIndex;
-                             
+
                 var provider = App.MainWindow?.StorageProvider;
 
                 if (provider != null && provider.CanSave)
@@ -1977,7 +1978,7 @@ namespace Convnet.PageViewModels
                                 sb.Append(stringTimings);
                                 sb.AppendFormat(stringFprop + nwl, (int)pageVM.Model.Layers[index].FPropLayerTime, (int)pageVM.Model.fpropTime);
                                 sb.AppendFormat(stringBprop, (int)pageVM.Model.Layers[index].BPropLayerTime, (int)pageVM.Model.bpropTime);
-                               
+
                                 if (ShowWeightsSnapshot)
                                     sb.AppendFormat(stringUpdate, (int)pageVM.Model.Layers[index].UpdateLayerTime, (int)pageVM.Model.updateTime);
                             }
@@ -1995,17 +1996,17 @@ namespace Convnet.PageViewModels
                             sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].NeuronsStats.StdDev);
                         else
                             sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].NeuronsStats.StdDev);
-                       
+
                         if (pageVM.Model.Layers[index].NeuronsStats.Mean >= 0.0f)
                             sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].NeuronsStats.Mean);
                         else
                             sb.AppendFormat(stringMeanNegative, pageVM.Model.Layers[index].NeuronsStats.Mean);
-                       
+
                         if (pageVM.Model.Layers[index].NeuronsStats.Min >= 0.0f)
                             sb.AppendFormat(stringMminPositive, pageVM.Model.Layers[index].NeuronsStats.Min);
                         else
                             sb.AppendFormat(stringMinNegative, pageVM.Model.Layers[index].NeuronsStats.Min);
-                      
+
                         if (pageVM.Model.Layers[index].NeuronsStats.Max >= 0.0f)
                             sb.AppendFormat(stringMaxPositive, pageVM.Model.Layers[index].NeuronsStats.Max);
                         else
@@ -2018,27 +2019,27 @@ namespace Convnet.PageViewModels
                             WeightsSnapshot = pageVM.Model.Layers[index].WeightsSnapshot;
 
                             sb.Append(stringWeights);
-                           
+
                             if (pageVM.Model.Layers[index].WeightsStats.StdDev >= 0.0f)
                                 sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].WeightsStats.StdDev);
                             else
                                 sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].WeightsStats.StdDev);
-                           
+
                             if (pageVM.Model.Layers[index].WeightsStats.Mean >= 0.0f)
                                 sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].WeightsStats.Mean);
                             else
                                 sb.AppendFormat(stringMeanNegative, pageVM.Model.Layers[index].WeightsStats.Mean);
-                           
+
                             if (pageVM.Model.Layers[index].WeightsStats.Min >= 0.0f)
                                 sb.AppendFormat(stringMminPositive, pageVM.Model.Layers[index].WeightsStats.Min);
                             else
                                 sb.AppendFormat(stringMinNegative, pageVM.Model.Layers[index].WeightsStats.Min);
-                          
+
                             if (pageVM.Model.Layers[index].WeightsStats.Max >= 0.0f)
                                 sb.AppendFormat(stringMaxPositive, pageVM.Model.Layers[index].WeightsStats.Max);
                             else
                                 sb.AppendFormat(stringMaxNegative, pageVM.Model.Layers[index].WeightsStats.Max);
-                          
+
                             if (pageVM.Model.Layers[index].HasBias)
                             {
                                 sb.Append(stringBiases);
@@ -2047,7 +2048,7 @@ namespace Convnet.PageViewModels
                                     sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].BiasesStats.StdDev);
                                 else
                                     sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].BiasesStats.StdDev);
-                               
+
                                 if (pageVM.Model.Layers[index].BiasesStats.Mean >= 0.0f)
                                     sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].BiasesStats.Mean);
                                 else
@@ -2065,7 +2066,7 @@ namespace Convnet.PageViewModels
                             }
                         }
                         WeightsMinMax = sb.ToString();
-                                               
+
                         if (e != null)
                             e.Handled = true;
                     }

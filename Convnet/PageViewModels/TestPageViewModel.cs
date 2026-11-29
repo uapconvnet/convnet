@@ -26,12 +26,12 @@ namespace Convnet.PageViewModels
         private static readonly string nwl = Environment.NewLine;
 
         private readonly string stringTesting          = "Testing" + nwl + 
-                                                         " Sample:\t\t\t{0:G}" + nwl + 
-                                                         " Batch Size:\t\t{1:G}" + nwl + 
-                                                         " Loss:\t\t\t  {2:N7}" + nwl + 
-                                                         " Errors:\t\t\t{3:G}" + nwl + 
-                                                         " Error:\t\t\t {4:N2} %" + nwl + 
-                                                         " Accuracy:\t\t  {5:N2} %";
+                                                        " Sample:\t\t\t{0:G}" + nwl + 
+                                                        " Batch Size:\t\t{1:G}" + nwl + 
+                                                        " Loss:\t\t\t  {2:N7}" + nwl + 
+                                                        " Errors:\t\t\t{3:G}" + nwl + 
+                                                        " Error:\t\t\t {4:N2} %" + nwl + 
+                                                        " Accuracy:\t\t  {5:N2} %";
 
         private string? progressText;
         private bool showProgress;
@@ -42,13 +42,11 @@ namespace Convnet.PageViewModels
         private ComboBox? dataProviderComboBox;
         private ComboBox? costLayersComboBox;
         private PageViewModel? pageVM;
-       
-       
+
         public event EventHandler? Open;
 
         public override string DisplayName => "Test";
 
-       
         public string? ProgressText
         {
             get => progressText;
@@ -139,7 +137,7 @@ namespace Convnet.PageViewModels
             };
             ToolTip.SetTip(stopButton, "Stop Testing");
             stopButton.Click += StopButtonClick;
-           
+
             Button pauseButton = new Button
             {
                 Name = "ButtonPause",
@@ -149,7 +147,7 @@ namespace Convnet.PageViewModels
             };
             ToolTip.SetTip(pauseButton, "Pause Testing");
             pauseButton.Click += PauseButtonClick;
-          
+
             dataProviderComboBox = new ComboBox
             {
                 Name = "ComboBoxDataSet",
@@ -183,7 +181,7 @@ namespace Convnet.PageViewModels
                     costLayersComboBox.Items.Add(item);
                 }
                 ToolTip.SetTip(costLayersComboBox, "Cost Layer");
-               
+
                 costLayersComboBox.SelectedIndex = (int)((PageVM != null && PageVM.Model != null) ? PageVM.Model.CostIndex : 0);
                 costLayersComboBox.IsEnabled = PageVM?.Model?.CostLayerCount > 1;
                 costLayersComboBox.SelectionChanged += CostLayersComboBox_SelectionChanged;
