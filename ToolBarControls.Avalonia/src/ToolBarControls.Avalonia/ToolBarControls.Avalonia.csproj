@@ -24,6 +24,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Update="Avalonia" Version="12.2.0" />
+      <PackageReference Update="Avalonia" Version="12.2.1" />
     </ItemGroup>
 </Project>

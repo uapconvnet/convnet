@@ -32,7 +32,7 @@
   
   <ItemGroup>
     <EmbeddedResource Include="**\*.xaml;Assets\*" Exclude="bin\**;obj\**;**\*.xproj;packages\**;@(EmbeddedResource)" />
-    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="OxyPlot.Core" Version="$(OxyPlotCoreVersion)" />
   </ItemGroup>
 </Project>
