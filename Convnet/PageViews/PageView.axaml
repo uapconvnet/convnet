@@ -34,33 +34,33 @@
     <DockPanel x:Name="dockPanelMain" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource BackgroundBrush}">
         <Menu DockPanel.Dock="Top" x:Name="menuMain" Background="{DynamicResource ToolBarBackgroundBrush}">
             <MenuItem Header="_File">
-            <MenuItem Header="_Open..." InputGesture="Ctrl+O" Command="{Binding OpenCommand}" IsEnabled="{Binding OpenCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-            <MenuItem Header="Save" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" IsEnabled="{Binding SaveCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-            <MenuItem Header="Save As..." InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" IsEnabled="{Binding SaveAsCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-            <Separator Height="1" Width="NaN" Margin="2"/>
-            <MenuItem Header="Exit..." InputGesture="Ctrl+X" Command="{Binding ExitCommand}"/>
+                <MenuItem Header="_Open..." InputGesture="Ctrl+O" Command="{Binding OpenCommand}" IsEnabled="{Binding OpenCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <MenuItem Header="Save" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" IsEnabled="{Binding SaveCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <MenuItem Header="Save As..." InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" IsEnabled="{Binding SaveAsCommandVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <Separator Height="1" Width="NaN" Margin="2"/>
+                <MenuItem Header="Exit..." InputGesture="Ctrl+X" Command="{Binding ExitCommand}"/>
             </MenuItem>
         <!-- <MenuItem Header="_Edit">
-        <MenuItem Header="_Cut" InputGesture="Ctrl+O" />
-        <MenuItem Header="Co_py" InputGesture="Ctrl+C"/>
-        <MenuItem Header="_Paste" InputGesture="Ctrl+V"/>
-        <MenuItem Header="_Delete" InputGesture="Ctrl+X"/>
-        <Separator Height="1" Width="NaN" Margin="2"/>
-        <MenuItem Header="Select _All" InputGesture="Ctrl+A"/>
-        <Separator Height="1" Width="NaN" Margin="2"/>
-        <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
-        <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
-        </MenuItem> -->
+                <MenuItem Header="_Cut" InputGesture="Ctrl+O" />
+                <MenuItem Header="Co_py" InputGesture="Ctrl+C"/>
+                <MenuItem Header="_Paste" InputGesture="Ctrl+V"/>
+                <MenuItem Header="_Delete" InputGesture="Ctrl+X"/>
+                <Separator Height="1" Width="NaN" Margin="2"/>
+                <MenuItem Header="Select _All" InputGesture="Ctrl+A"/>
+                <Separator Height="1" Width="NaN" Margin="2"/>
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
+            </MenuItem> -->
             <MenuItem Header="_Settings">
-            <MenuItem Header="_Format"/>
-            <MenuItem Header="_Locking"/>
-            <MenuItem Header="_Shuffle Dataset">
-                <Slider Width="128" Minimum="1" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" TickPlacement="Outside" Value="{Binding Shuffle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </MenuItem>
-            <MenuItem Header="_Priority"/>
+                <MenuItem Header="_Format"/>
+                <MenuItem Header="_Locking"/>
+                <MenuItem Header="_Shuffle Dataset">
+                    <Slider Width="128" Minimum="1" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" TickPlacement="Outside" Value="{Binding Shuffle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </MenuItem>
+                <MenuItem Header="_Priority"/>
             </MenuItem>
             <MenuItem Header="_Help">
-            <MenuItem Header="_Documentation" Command="{Binding DocumentationCommand}"/>
+                <MenuItem Header="_Documentation" Command="{Binding DocumentationCommand}"/>
             </MenuItem>
         </Menu>
 
@@ -80,7 +80,9 @@
             <Border Grid.Row="1">
                 <ContentControl Name="PageContentControl" Content="{Binding CurrentPage}"/>
             </Border>
+
             <Grid ColumnDefinitions="Auto,Auto,*" Grid.Row="2">
+                <Border Grid.Column="0" Grid.ColumnSpan="3" Background="{DynamicResource ToolBarBackgroundBrush}" BorderBrush="{DynamicResource BackgroundBrushLight}" BorderThickness="2"  />
                 <TextBlock x:Name="SampleRate" Grid.Column="0" Margin="4,2,10,2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Text="{Binding Path=SampleRate}" ToolTip.Tip="Sample Rate" Foreground="{DynamicResource TextBrush}"/>
                 <TextBlock x:Name="Time" Grid.Column="1" Margin="10,2,10,2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Text="{Binding Path=Duration}" ToolTip.Tip="Duration" Foreground="{DynamicResource TextBrush}"/>
                 <ProgressBar x:Name="ProgressBar" Grid.Column="2" Height="24" ShowProgressText="True" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="2,0,2,0" Orientation="Horizontal" Foreground="Green" Minimum="{Binding Path=ProgressBarMinimum}" Maximum="{Binding Path=ProgressBarMaximum}" Value="{Binding Path=ProgressBarValue}" SmallChange="1" IsTabStop="False"/>
