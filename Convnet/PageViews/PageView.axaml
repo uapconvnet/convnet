@@ -74,7 +74,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-            </controls:ToolBar>
+                </controls:ToolBar>
                 <controls:ToolBar Name="CmdToolBar" Margin="2" Background="{DynamicResource ToolBarBackgroundBrush}" Foreground="{DynamicResource TextBrush}"  ItemsSource="{Binding CommandToolBar, Mode=TwoWay}" IsVisible="{Binding Path=CommandToolBarVisibility}" GotFocus="CmdToolBar_GotFocus"/>
             </controls:ToolBarTray>
             <Border Grid.Row="1">
