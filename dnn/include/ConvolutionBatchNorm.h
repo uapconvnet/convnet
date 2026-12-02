@@ -7,29 +7,31 @@ namespace dnn
 	{
 	private:
 		std::unique_ptr<dnnl::convolution_forward::primitive_desc> convFwdDesc;
+        std::unique_ptr<dnnl::convolution_backward_weights::primitive_desc> convBwdWeightsDesc;
+        std::unique_ptr<dnnl::convolution_backward_data::primitive_desc> convBwdDataDesc;
 		std::unique_ptr<dnnl::batch_normalization_forward::primitive_desc> bnFwdInferenceDesc;
-		std::unique_ptr<dnnl::batch_normalization_forward::primitive_desc> bnFwdTrainingDesc;
-		std::unique_ptr<dnnl::convolution_backward_weights::primitive_desc> convBwdWeightsDesc;
-		std::unique_ptr<dnnl::batch_normalization_backward::primitive_desc> bwdDesc;
+		std::unique_ptr<dnnl::batch_normalization_forward::primitive_desc> bnFwdDesc;
+		std::unique_ptr<dnnl::batch_normalization_backward::primitive_desc> bnBwdDesc;
 		std::unique_ptr<dnnl::binary::primitive_desc> bwdAddDesc;
 
 #ifdef DNN_CACHE_PRIMITIVES
 		std::unique_ptr<dnnl::convolution_forward> convFwd;
+        std::unique_ptr<dnnl::convolution_backward_weights> convBwdWeights;
+        std::unique_ptr<dnnl::convolution_backward_data> convBwdData;
 		std::unique_ptr<dnnl::batch_normalization_forward> bnFwdInference;
-		std::unique_ptr<dnnl::batch_normalization_forward> bnFwdTraining;
-		std::unique_ptr<dnnl::convolution_backward_weights> convBwdWeights;
-		std::unique_ptr<dnnl::batch_normalization_backward> bwd;
+		std::unique_ptr<dnnl::batch_normalization_forward> bnFwd;
+		std::unique_ptr<dnnl::batch_normalization_backward> bnBwd;
 		std::unique_ptr<dnnl::binary> bwdAdd;
 #endif
 
-		bool reorderConvFwdSrc;
-		bool reorderBnFwdInferenceSrc;
-		bool reorderBnFwdTrainingSrc;
-		bool reorderBwdWeightsSrc;
-		bool reorderBwdWeightsDiff;
-		bool reorderBwdWeightsDiffWeights;
-		bool reorderBwdDiffSrc;
-		bool reorderBwdDiffDst;
+        bool reorderConvFwdSrc;
+        bool reorderConvBwdWeightsSrc;
+		bool reorderConvBwdWeightsDiff;
+		bool reorderConvBwdWeightsDiffWeights;
+		bool reorderConvBwdDataDiffSrc;
+		bool reorderConvBwdDataWeights;
+		bool reorderConvBwdDataDiffDst;
+		bool sameDiffFormat;
 
 	public:
 		const UInt Groups;
@@ -77,14 +79,15 @@ namespace dnn
 			RunningVariance(FloatVector(PaddedC, Float(1))),
 			InvStdDev(FloatVector(PaddedC)),
 			reorderConvFwdSrc(false),
-			reorderBnFwdInferenceSrc(false),
-			reorderBnFwdTrainingSrc(false),
-			reorderBwdWeightsSrc(false),
-			reorderBwdWeightsDiff(false),
-			reorderBwdWeightsDiffWeights(false),
-			reorderBwdDiffSrc(false),
-			reorderBwdDiffDst(false)
+			reorderConvBwdWeightsSrc(false),
+			reorderConvBwdWeightsDiff(false),
+			reorderConvBwdWeightsDiffWeights(false),
+			reorderConvBwdDataDiffSrc(false),
+			reorderConvBwdDataWeights(false),
+			reorderConvBwdDataDiffDst(false),
+			sameDiffFormat(false)
 		{
+
 			assert(Inputs.size() == 1);
 
 			if (Groups > 1)
@@ -164,7 +167,7 @@ namespace dnn
 
 		void InitializeDescriptors(const UInt batchSize) final override
 		{
-			std::vector<dnnl::memory::desc> memDesc;
+            std::vector<dnnl::memory::desc> memDesc;
 
 			if (Groups > 1)
 			{
@@ -172,7 +175,7 @@ namespace dnn
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(InputLayer->C), dnnl::memory::dim(InputLayer->H), dnnl::memory::dim(InputLayer->W) }), dnnl::memory::data_type::f32, NeuronsFormat),
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(C), dnnl::memory::dim(H), dnnl::memory::dim(W) }), dnnl::memory::data_type::f32, NeuronsFormat),
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(Groups), dnnl::memory::dim(C / Groups), dnnl::memory::dim(InputLayer->C / Groups), dnnl::memory::dim(KernelH), dnnl::memory::dim(KernelW) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::any),
-					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(C) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::a) });
+					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(C) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::any) });
 			}
 			else
 			{
@@ -180,40 +183,20 @@ namespace dnn
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(InputLayer->C), dnnl::memory::dim(InputLayer->H), dnnl::memory::dim(InputLayer->W) }), dnnl::memory::data_type::f32, NeuronsFormat),
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(C), dnnl::memory::dim(H), dnnl::memory::dim(W) }), dnnl::memory::data_type::f32, NeuronsFormat),
 					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(C), dnnl::memory::dim(InputLayer->C), dnnl::memory::dim(KernelH), dnnl::memory::dim(KernelW) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::any),
-					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(C) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::a) });
+					dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(C) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::any) });
 			}
-
-			const auto flagsInference = HasBias ? 
-				dnnl::normalization_flags::use_global_stats | dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
-				: dnnl::normalization_flags::use_global_stats;
-			const auto flagsTraining = HasBias ? 
-				dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
-				: static_cast<dnnl::normalization_flags>(0U);
-
-			bnFwdInferenceDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward_inference, memDesc[1], memDesc[1], Eps, flagsInference));
-
-			bnFwdTrainingDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward_training, memDesc[1], memDesc[1], Eps, flagsTraining));
-
-#ifdef DNN_CACHE_PRIMITIVES
-			bnFwdInference = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdInferenceDesc));
-			bnFwdTraining = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdTrainingDesc));
-#endif
-
+						
 			convFwdDesc = std::make_unique<dnnl::convolution_forward::primitive_desc>(HasBias ? 
 				dnnl::convolution_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward, dnnl::algorithm::convolution_auto, memDesc[0], memDesc[2], memDesc[3], memDesc[1], Strides, Dilates, Padding, Padding) :
 				dnnl::convolution_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward, dnnl::algorithm::convolution_auto, memDesc[0], memDesc[2], memDesc[1], Strides, Dilates, Padding, Padding));
-
+			
 			convBwdWeightsDesc = std::make_unique<dnnl::convolution_backward_weights::primitive_desc>(HasBias ? 
 				dnnl::convolution_backward_weights::primitive_desc(Device.engine, dnnl::algorithm::convolution_auto, memDesc[0], memDesc[2], memDesc[3], memDesc[1], Strides, Dilates, Padding, Padding, *convFwdDesc) :
 				dnnl::convolution_backward_weights::primitive_desc(Device.engine, dnnl::algorithm::convolution_auto, memDesc[0], memDesc[2], memDesc[1], Strides, Dilates, Padding, Padding, *convFwdDesc));
 
-			const auto flagsBackward = HasBias ? 
-				dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
-				: static_cast<dnnl::normalization_flags>(0U);
+			convBwdDataDesc = std::make_unique<dnnl::convolution_backward_data::primitive_desc>(dnnl::convolution_backward_data::primitive_desc(Device.engine, dnnl::algorithm::convolution_auto, memDesc[0], memDesc[2], memDesc[1], Strides, Dilates, Padding, Padding, *convFwdDesc));
 
-			bwdDesc = std::make_unique<dnnl::batch_normalization_backward::primitive_desc>(dnnl::batch_normalization_backward::primitive_desc(Device.engine, HasBias ? dnnl::prop_kind::backward : dnnl::prop_kind::backward_data, memDesc[1], *InputLayerBwd->DiffDstMemDesc, memDesc[1], Eps, flagsBackward, *bnFwdTrainingDesc));
-
-			bwdAddDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc));
+			bwdAddDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputLayer->DiffDstMemDesc, *InputLayer->DiffDstMemDesc, *InputLayer->DiffDstMemDesc));
 
 			if (*WeightsMemDesc != convFwdDesc->weights_desc())
 			{
@@ -233,25 +216,49 @@ namespace dnn
 			
 			DstMemDesc = std::make_unique<dnnl::memory::desc>(convFwdDesc->dst_desc());
 			DiffDstMemDesc = std::make_unique<dnnl::memory::desc>(convFwdDesc->dst_desc());
+			
+			ChosenFormat = GetMemoryFormat(*DstMemDesc);
 
 			reorderConvFwdSrc = convFwdDesc->src_desc() != *InputLayer->DstMemDesc;
-			reorderBnFwdInferenceSrc = bnFwdInferenceDesc->src_desc() != *DstMemDesc;
-			reorderBnFwdTrainingSrc = bnFwdTrainingDesc->src_desc() != *DstMemDesc;
-			reorderBwdWeightsSrc = convBwdWeightsDesc->src_desc() != *InputLayer->DstMemDesc;
-			reorderBwdWeightsDiff = convBwdWeightsDesc->diff_dst_desc() != *DiffDstMemDesc;
-			reorderBwdWeightsDiffWeights = convBwdWeightsDesc->diff_weights_desc() != *WeightsMemDesc;
-			reorderBwdDiffSrc = bwdDesc->src_desc() != *InputLayer->DstMemDesc;
-			reorderBwdDiffDst = bwdDesc->diff_dst_desc() != (!InplaceBwd ? *DiffDstMemDesc : *InputLayerBwd->DiffDstMemDesc);
+			reorderConvBwdWeightsSrc = convBwdWeightsDesc->src_desc() != *InputLayer->DstMemDesc;
+			reorderConvBwdWeightsDiff = convBwdWeightsDesc->diff_dst_desc() != *DiffDstMemDesc;
+			reorderConvBwdWeightsDiffWeights = convBwdWeightsDesc->diff_weights_desc() != *WeightsMemDesc;
+			reorderConvBwdDataDiffSrc = convBwdDataDesc->diff_src_desc() != *InputLayerBwd->DiffDstMemDesc;
+			reorderConvBwdDataWeights = convBwdDataDesc->weights_desc() != *WeightsMemDesc;
+			reorderConvBwdDataDiffDst = convBwdDataDesc->diff_dst_desc() != *DiffDstMemDesc;
+			sameDiffFormat = convBwdWeightsDesc->diff_dst_desc() == convBwdDataDesc->diff_dst_desc();
 
 #ifdef DNN_CACHE_PRIMITIVES
 			convFwd = std::make_unique<dnnl::convolution_forward>(dnnl::convolution_forward(*convFwdDesc));
-			bnFwdInference = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdInferenceDesc));
-			bnFwdTraining = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdTrainingDesc));
 			convBwdWeights = std::make_unique<dnnl::convolution_backward_weights>(dnnl::convolution_backward_weights(*convBwdWeightsDesc));
-			bwd = std::make_unique<dnnl::batch_normalization_backward>(dnnl::batch_normalization_backward(*bwdDesc));
+			convBwdData = std::make_unique<dnnl::convolution_backward_data>(dnnl::convolution_backward_data(*convBwdDataDesc));
 			bwdAdd = std::make_unique<dnnl::binary>(dnnl::binary(*bwdAddDesc));
 #endif
-		}
+
+			const auto flagsInference = HasBias ? 
+				dnnl::normalization_flags::use_global_stats | dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
+				: dnnl::normalization_flags::use_global_stats;
+			const auto flagsTraining = HasBias ? 
+				dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
+				: static_cast<dnnl::normalization_flags>(0U);
+
+			bnFwdInferenceDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward_inference, memDesc[1], memDesc[1], Eps, flagsInference));
+
+			bnFwdDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, dnnl::prop_kind::forward_training, memDesc[1], memDesc[1], Eps, flagsTraining));
+
+
+			const auto flagsBackward = HasBias ? 
+				dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift 
+				: static_cast<dnnl::normalization_flags>(0U);
+
+			bnBwdDesc = std::make_unique<dnnl::batch_normalization_backward::primitive_desc>(dnnl::batch_normalization_backward::primitive_desc(Device.engine, HasBias ? dnnl::prop_kind::backward : dnnl::prop_kind::backward_data, memDesc[1], *InputLayerBwd->DiffDstMemDesc, memDesc[1], Eps, flagsBackward, *bnFwdTrainingDesc));
+
+#ifdef DNN_CACHE_PRIMITIVES
+			bnFwdInference = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdInferenceDesc));
+			bnFwd = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*bnFwdDesc));
+            bnBwd = std::make_unique<dnnl::batch_normalization_backward>(dnnl::batch_normalization_backward(*bnBwdDesc));
+#endif
+        }
 
 		bool Lockable() const final override
 		{
@@ -262,7 +269,6 @@ namespace dnn
 		{
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderConvFwdSrc ? dnnl::memory(convFwdDesc->src_desc(), Device.engine) : memSrc;
-
 			if (reorderConvFwdSrc)
 			{
 				dnnl::reorder(memSrc, srcMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, memSrc}, { DNNL_ARG_TO, srcMem } });
@@ -270,174 +276,57 @@ namespace dnn
 			}
 
 			const auto& weightsMem = dnnl::memory(convFwdDesc->weights_desc(), Device.engine, Weights.data());
-			auto convDstMem = dnnl::memory(*DstMemDesc, Device.engine);
+			auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
 
-			if (HasBias)
-			{
-				auto biasesMem = dnnl::memory(convFwdDesc->bias_desc(), Device.engine, Biases.data());
 #ifdef DNN_CACHE_PRIMITIVES
-				convFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_BIAS, biasesMem }, { DNNL_ARG_DST, convDstMem } });
+			HasBias ? convFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_BIAS, dnnl::memory(convFwdDesc->bias_desc(), Device.engine, Biases.data()) }, { DNNL_ARG_DST, dstMem } }) :
+				convFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DST, dstMem } });
 #else
-				dnnl::convolution_forward(*convFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_BIAS, biasesMem }, { DNNL_ARG_DST, convDstMem } });
+			HasBias ? dnnl::convolution_forward(*convFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_BIAS, dnnl::memory(convFwdDesc->bias_desc(), Device.engine, Biases.data()) }, { DNNL_ARG_DST, dstMem } }) :
+				dnnl::convolution_forward(*convFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DST, dstMem } });
 #endif
-			}
-			else
-#ifdef DNN_CACHE_PRIMITIVES
-				convFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DST, convDstMem } });
-#else
-				dnnl::convolution_forward(*convFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DST, convDstMem } });
-#endif
-
 			Device.stream.wait();
 
-			if (reorderBnFwdTrainingSrc)
-			{
-				auto bnSrcMem = dnnl::memory(bnFwdTrainingDesc->src_desc(), Device.engine);
-				dnnl::reorder(convDstMem, bnSrcMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, convDstMem}, { DNNL_ARG_TO, bnSrcMem } });
-				Device.stream.wait();
-
-				if (training)
-				{
-					auto memMean = dnnl::memory(bnFwdTrainingDesc->mean_desc(), Device.engine, Mean.data());
-					auto memVariance = dnnl::memory(bnFwdTrainingDesc->variance_desc(), Device.engine, Variance.data());
-					auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
-
-					if (HasBias)
-					{
-						auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
-						auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
-
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdTraining->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdTrainingDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#endif
-					}
-					else
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdTraining->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdTrainingDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#endif
-
-					Device.stream.wait();
-
-					const auto unbiasedFactor = Float(batchSize * HW()) / Float(batchSize * HW() - 1);
-					for (auto c = 0ull; c < C; c++)
-					{
-						RunningMean[c] = (Momentum * RunningMean[c]) + (OneMinusMomentum * Mean[c]);
-						RunningVariance[c] = (Momentum * RunningVariance[c]) + (OneMinusMomentum * Variance[c] * unbiasedFactor);
-					}
-
-#ifndef DNN_LEAN
-					if (!InplaceBwd)
-						fast_memzero(NeuronsD1.data(), PaddedCDHW() * batchSize * sizeof(Float));
-#else
-					DNN_UNREF_PAR(batchSize);
-#endif // DNN_LEAN
-				}
-				else
-				{
-					auto memMean = dnnl::memory(bnFwdInferenceDesc->mean_desc(), Device.engine, RunningMean.data());
-					auto memVariance = dnnl::memory(bnFwdInferenceDesc->variance_desc(), Device.engine, RunningVariance.data());
-					auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
-
-					if (HasBias)
-					{
-						auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
-						auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
-
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdInference->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdInferenceDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#endif
-					}
-					else
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdInference->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdInferenceDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, bnSrcMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#endif
-
-					Device.stream.wait();
-				}
-			}
-			else
-			{
-				if (training)
-				{
-					auto memMean = dnnl::memory(bnFwdTrainingDesc->mean_desc(), Device.engine, Mean.data());
-					auto memVariance = dnnl::memory(bnFwdTrainingDesc->variance_desc(), Device.engine, Variance.data());
-					auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
-
-					if (HasBias)
-					{
-						auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
-						auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
-
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdTraining->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdTrainingDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#endif
-					}
-					else
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdTraining->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdTrainingDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#endif
-
-					Device.stream.wait();
-
-					const auto unbiasedFactor = Float(batchSize * HW()) / Float(batchSize * HW() - 1);
-					for (auto c = 0ull; c < C; c++)
-					{
-						RunningMean[c] = (Momentum * RunningMean[c]) + (OneMinusMomentum * Mean[c]);
-						RunningVariance[c] = (Momentum * RunningVariance[c]) + (OneMinusMomentum * Variance[c] * unbiasedFactor);
-					}
-
-#ifndef DNN_LEAN
-					if (!InplaceBwd)
-						fast_memzero(NeuronsD1.data(), PaddedCDHW() * batchSize * sizeof(Float));
-#else
-					DNN_UNREF_PAR(batchSize);
-#endif // DNN_LEAN
-				}
-				else
-				{
-					auto memMean = dnnl::memory(bnFwdInferenceDesc->mean_desc(), Device.engine, RunningMean.data());
-					auto memVariance = dnnl::memory(bnFwdInferenceDesc->variance_desc(), Device.engine, RunningVariance.data());
-					auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
-
-					if (HasBias)
-					{
-						auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
-						auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
-
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdInference->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdInferenceDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
-#endif
-					}
-					else
-#ifdef DNN_CACHE_PRIMITIVES
-						bnFwdInference->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#else
-						dnnl::batch_normalization_forward(*bnFwdInferenceDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
-#endif
-
-					Device.stream.wait();
-				}
-			}
 #ifndef DNN_LEAN
 			if (training)
 				fast_memzero(NeuronsD1.data(), PaddedCDHW() * batchSize * sizeof(Float));
 #else
 			DNN_UNREF_PAR(batchSize);
-#endif // DNN_LEAN
+#endif // DNN_LEAN			
+
+			if (training)
+			{
+				auto memMean = dnnl::memory(bnFwdDesc->mean_desc(), Device.engine, Mean.data());
+				auto memVariance = dnnl::memory(bnFwdDesc->variance_desc(), Device.engine, Variance.data());
+				auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
+
+				if (HasBias)
+				{
+					auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
+					auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
+
+#ifdef DNN_CACHE_PRIMITIVES
+					bnFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
+#else
+					dnnl::batch_normalization_forward(*bnFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DST, dstMem } });
+#endif
+				}
+				else
+#ifdef DNN_CACHE_PRIMITIVES
+					bnFwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
+#else
+					dnnl::batch_normalization_forward(*bnFwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, convDstMem}, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DST, dstMem } });
+#endif
+
+				Device.stream.wait();
+
+				const auto unbiasedFactor = Float(batchSize * HW()) / Float(batchSize * HW() - 1);
+				for (auto c = 0ull; c < C; c++)
+				{
+					RunningMean[c] = (Momentum * RunningMean[c]) + (OneMinusMomentum * Mean[c]);
+					RunningVariance[c] = (Momentum * RunningVariance[c]) + (OneMinusMomentum * Variance[c] * unbiasedFactor);
+				}
+			}
 		}
 
 		void BackwardProp(const UInt batchSize) final override
@@ -447,80 +336,69 @@ namespace dnn
 #else
 			DNN_UNREF_PAR(batchSize);
 #endif // DNN_LEAN
-
+			
 			const auto& memDiffDst = dnnl::memory(*DiffDstMemDesc, Device.engine, NeuronsD1.data());
-			auto diffDstMem = reorderBwdWeightsDiff ? dnnl::memory(convBwdWeightsDesc->diff_dst_desc(), Device.engine) : memDiffDst;
-
-			if (reorderBwdWeightsDiff)
+			auto diffDstMem = reorderConvBwdWeightsDiff ? dnnl::memory(convBwdWeightsDesc->diff_dst_desc(), Device.engine) : memDiffDst;
+			if (reorderConvBwdWeightsDiff)
 			{
 				dnnl::reorder(memDiffDst, diffDstMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, memDiffDst}, { DNNL_ARG_TO, diffDstMem } });
 				Device.stream.wait();
 			}
 
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
-			auto srcMem = reorderBwdWeightsSrc ? dnnl::memory(convBwdWeightsDesc->src_desc(), Device.engine) : memSrc;
-
-			if (reorderBwdWeightsSrc)
+			auto srcMem = reorderConvBwdWeightsSrc ? dnnl::memory(convBwdWeightsDesc->src_desc(), Device.engine) : memSrc;
+			if (reorderConvBwdWeightsSrc)
 			{
 				dnnl::reorder(memSrc, srcMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, memSrc}, { DNNL_ARG_TO, srcMem } });
 				Device.stream.wait();
 			}
 
-			auto convWeightsD1 = WeightsD1; // Convolution weights gradients are stored at beginning
-			auto bnScaleD1 = FloatVector(C); // BatchNorm scale gradient
-			auto bnshiftD1 = FloatVector(C); // BatchNorm shift gradient
-
-			if (HasBias)
-			{
-				bnScaleD1.resize(C);
-				bnshiftD1.resize(C);
-			}
-
-			auto memDiffWeights = dnnl::memory(*WeightsMemDesc, Device.engine, convWeightsD1.data());
-			auto diffWeightsMem = reorderBwdWeightsDiffWeights ? dnnl::memory(convBwdWeightsDesc->diff_weights_desc(), Device.engine) : memDiffWeights;
+			auto memDiffWeights = dnnl::memory(*WeightsMemDesc, Device.engine, WeightsD1.data());
+			auto diffWeightsMem = reorderConvBwdWeightsDiffWeights ? dnnl::memory(convBwdWeightsDesc->diff_weights_desc(), Device.engine) : memDiffWeights;
 
 #ifdef DNN_CACHE_PRIMITIVES
-			convBwdWeights->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem } });
+			HasBias ?
+				convBwdWeights->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem }, { DNNL_ARG_DIFF_BIAS, dnnl::memory(bwdWeightsDesc->diff_bias_desc(), Device.engine, BiasesD1.data()) } }) :
+				convBwdWeights->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem } });
 #else
-			dnnl::convolution_backward_weights(*convBwdWeightsDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem } });
+			HasBias ?
+				dnnl::convolution_backward_weights(*convBwdWeightsDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem }, { DNNL_ARG_DIFF_BIAS, dnnl::memory(bwdWeightsDesc->diff_bias_desc(), Device.engine, BiasesD1.data()) } }) :
+				dnnl::convolution_backward_weights(*convBwdWeightsDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDstMem}, { DNNL_ARG_SRC, srcMem }, { DNNL_ARG_DIFF_WEIGHTS, diffWeightsMem } });
 #endif
-
 			Device.stream.wait();
 
-			if (reorderBwdWeightsDiffWeights)
+			if (reorderConvBwdWeightsDiffWeights)
 			{
 				dnnl::reorder(diffWeightsMem, memDiffWeights).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, diffWeightsMem}, { DNNL_ARG_TO, memDiffWeights } });
 				Device.stream.wait();
 			}
 
-			auto memMean = dnnl::memory(bwdDesc->mean_desc(), Device.engine, Mean.data());
-			auto memVariance = dnnl::memory(bwdDesc->variance_desc(), Device.engine, Variance.data());
-			auto memDiffSrc = SharesInput ? dnnl::memory(*InputLayerBwd->DiffDstMemDesc, Device.engine) : dnnl::memory(*InputLayerBwd->DiffDstMemDesc, Device.engine, InputLayerBwd->NeuronsD1.data());
-			auto diffSrcMem = reorderBwdDiffSrc ? dnnl::memory(bwdDesc->diff_src_desc(), Device.engine) : memDiffSrc;
-
-			if (HasBias)
+			const auto& memWeights = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data());
+			auto weightsMem = reorderConvBwdDataWeights ? dnnl::memory(convBwdDataDesc->weights_desc(), Device.engine) : memWeights;
+			if (reorderConvBwdDataWeights)
 			{
-				auto scaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Weights.data() + (Groups > 1 ? C * InputLayer->C / Groups * KernelH * KernelW : C * InputLayer->C * KernelH * KernelW));
-				auto shiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, Biases.data());
-				auto diffScaleMemory = dnnl::memory(*WeightsMemDesc, Device.engine, bnScaleD1.data());
-				auto diffShiftMemory = dnnl::memory(*WeightsMemDesc, Device.engine, bnshiftD1.data());
-
-#ifdef DNN_CACHE_PRIMITIVES
-				bwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffDstMem }, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DIFF_SRC, diffSrcMem }, { DNNL_ARG_DIFF_SCALE, diffScaleMemory }, { DNNL_ARG_DIFF_SHIFT, diffShiftMemory } });
-#else
-				dnnl::batch_normalization_backward(*bwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffDstMem }, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_SCALE, scaleMemory }, { DNNL_ARG_SHIFT, shiftMemory }, { DNNL_ARG_DIFF_SRC, diffSrcMem }, { DNNL_ARG_DIFF_SCALE, diffScaleMemory }, { DNNL_ARG_DIFF_SHIFT, diffShiftMemory } });
-#endif
+				dnnl::reorder(memWeights, weightsMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, memWeights}, { DNNL_ARG_TO, weightsMem } });
+				Device.stream.wait();
 			}
-			else
-#ifdef DNN_CACHE_PRIMITIVES
-				bwd->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffDstMem }, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
-#else
-				dnnl::batch_normalization_backward(*bwdDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffDstMem }, { DNNL_ARG_MEAN, memMean }, { DNNL_ARG_VARIANCE, memVariance }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
-#endif
 
+			auto memDiffSrc = SharesInput ? dnnl::memory(*InputLayerBwd->DiffDstMemDesc, Device.engine) : dnnl::memory(*InputLayerBwd->DiffDstMemDesc, Device.engine, InputLayerBwd->NeuronsD1.data());
+			auto diffSrcMem = reorderConvBwdDataDiffSrc ? dnnl::memory(convBwdDataDesc->diff_src_desc(), Device.engine) : memDiffSrc;
+
+			auto diffDataDstMem = reorderConvBwdDataDiffDst ? (sameDiffFormat ? diffDstMem : dnnl::memory(convBwdDataDesc->diff_dst_desc(), Device.engine)) : memDiffDst;
+			if (reorderConvBwdDataDiffDst && !sameDiffFormat)
+			{
+				dnnl::reorder(memDiffDst, diffDataDstMem).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, memDiffDst}, { DNNL_ARG_TO, diffDataDstMem } });
+				Device.stream.wait();
+			}
+
+#ifdef DNN_CACHE_PRIMITIVES
+			convBwdData->execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDataDstMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
+#else
+			dnnl::convolution_backward_data(*convBwdDataDesc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_DIFF_DST, diffDataDstMem}, { DNNL_ARG_WEIGHTS, weightsMem }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
+#endif
 			Device.stream.wait();
 
-			if (reorderBwdDiffSrc)
+			if (reorderConvBwdDataDiffSrc)
 			{
 				dnnl::reorder(diffSrcMem, memDiffSrc).execute(Device.stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_FROM, diffSrcMem}, { DNNL_ARG_TO, memDiffSrc } });
 				Device.stream.wait();
@@ -535,13 +413,9 @@ namespace dnn
 #endif
 				Device.stream.wait();
 			}
-
-#ifdef DNN_LEAN
-			ReleaseGradient();
-#endif // DNN_LEAN		
 		}
 
-		void ResetWeights(const Fillers weightsFiller, const FillerModes weightsFillerMode, const Float weightsGain, const Float weightsScale, const Fillers biasesFiller, const FillerModes biasesFillerMode, const Float biasesGain, const Float biasesScale) override
+        void ResetWeights(const Fillers weightsFiller, const FillerModes weightsFillerMode, const Float weightsGain, const Float weightsScale, const Fillers biasesFiller, const FillerModes biasesFillerMode, const Float biasesGain, const Float biasesScale) override
 		{
 			auto rndEngine = std::mt19937(Seed<unsigned>());
 
@@ -771,36 +645,28 @@ namespace dnn
 			}
 
 			RunningMean.resize(PaddedC); std::fill(RunningMean.begin(), RunningMean.end(), Float(0));
-			RunningVariance.resize(PaddedC); std::fill(RunningVariance.begin(), RunningVariance.end(), Float(1));
-			DNN_UNREF_PAR(weightsFiller);
-			DNN_UNREF_PAR(weightsFillerMode);
-			DNN_UNREF_PAR(weightsGain);
-			DNN_UNREF_PAR(weightsScale);
-			DNN_UNREF_PAR(biasesFiller);
-			DNN_UNREF_PAR(biasesFillerMode);
-			DNN_UNREF_PAR(biasesGain);
-			DNN_UNREF_PAR(biasesScale);
+			RunningVariance.resize(PaddedC); std::fill(RunningVariance.begin(), RunningVariance.end(), Float(1));;
 		}
 
 		void Save(std::ostream& os, const bool persistOptimizer = false, const Optimizers optimizer = Optimizers::SGD) override
 		{
-			os.write(reinterpret_cast<const char*>(RunningMean.data()), std::streamsize(C * sizeof(Float)));
-			os.write(reinterpret_cast<const char*>(RunningVariance.data()), std::streamsize(C * sizeof(Float)));
-
 			Layer::Save(os, persistOptimizer, optimizer);
+
+            os.write(reinterpret_cast<const char*>(RunningMean.data()), std::streamsize(C * sizeof(Float)));
+			os.write(reinterpret_cast<const char*>(RunningVariance.data()), std::streamsize(C * sizeof(Float)));
 		}
 
 		void Load(std::istream& is, const bool persistOptimizer = false, const Optimizers optimizer = Optimizers::SGD) override
 		{
-			is.read(reinterpret_cast<char*>(RunningMean.data()), std::streamsize(C * sizeof(Float)));
-			is.read(reinterpret_cast<char*>(RunningVariance.data()), std::streamsize(C * sizeof(Float)));
-
 			Layer::Load(is, persistOptimizer, optimizer);
+
+            is.read(reinterpret_cast<char*>(RunningMean.data()), std::streamsize(C * sizeof(Float)));
+			is.read(reinterpret_cast<char*>(RunningVariance.data()), std::streamsize(C * sizeof(Float)));
 		}
 		
 		std::streamsize GetWeightsSize(const bool persistOptimizer = false, const Optimizers optimizer = Optimizers::SGD) const override
 		{
-			return (2 * C * sizeof(Float)) + Layer::GetWeightsSize(persistOptimizer, optimizer);
+			return Layer::GetWeightsSize(persistOptimizer, optimizer) + (2 * C * sizeof(Float));
 		}
 
 		ByteArray GetImage(const Byte fillColor) final override
@@ -904,7 +770,7 @@ namespace dnn
 							for (auto y = 0ull; y < KernelW; y++)
 								for (auto x = 0ull; x < KernelH; x++)
 									image[x + mapOffset + ((border + y) * width) + channelOffset] = GetColorFromRange<Float>(rangeWeights, WeightsStats.Min, weights[x + (y * KernelW) + mapIndex]);
-							
+								
 							if (HasBias)
 								image[mapOffset + ((1ull + pitchW) * width) + channelOffset] = GetColorFromRange<Float>(rangeBiases, BiasesStats.Min, Biases[c]);
 
@@ -919,7 +785,7 @@ namespace dnn
 						temp[1 + (3 * i)] = image[i + (1 * size)];
 						temp[2 + (3 * i)] = image[i + (2 * size)];
 					}
-					
+
 					image.release();
 
 					return temp;
@@ -928,4 +794,3 @@ namespace dnn
 		}
 	};
 }
-
