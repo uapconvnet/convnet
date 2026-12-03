@@ -572,7 +572,7 @@ namespace Convnet.PageViewModels
             CommandToolBar.Add(openButton);                         // 6
             CommandToolBar.Add(saveButton);                         // 7
             CommandToolBar.Add(saveAsButton);                       // 8
-            CommandToolBar.Add(resetButton);                       // 9
+            CommandToolBar.Add(resetButton);                        // 9
             CommandToolBar.Add(clearButton);                        // 10
             CommandToolBar.Add(new Separator());                    // 11
             CommandToolBar.Add(dataProviderComboBox);               // 12
@@ -585,7 +585,7 @@ namespace Convnet.PageViewModels
             CommandToolBar.Add(lockAllButton);                      // 19
             CommandToolBar.Add(openLayerWeightsButton);             // 20
             CommandToolBar.Add(saveLayerWeightsButton);             // 21
-            CommandToolBar.Add(resetLayerWeightsButton);           // 22
+            CommandToolBar.Add(resetLayerWeightsButton);            // 22
             CommandToolBar.Add(new Separator());                    // 23
             CommandToolBar.Add(trainingPlotCheckBox);               // 24
             CommandToolBar.Add(plotTypeComboBox);                   // 25
@@ -617,7 +617,6 @@ namespace Convnet.PageViewModels
             {
                 pageVM.Model.NewEpoch += NewEpoch;
                 pageVM.Model.TrainProgress += TrainProgress;
-            
 
                 costLayersComboBox?.Items.Clear();
                 for (uint layer = 0u; layer < pageVM.Model.CostLayerCount; layer++)
@@ -706,7 +705,6 @@ namespace Convnet.PageViewModels
         {
             return number > 0 ? number.ToString() : "No";
         }
-
 
         private string BoolToString(bool value)
         {
@@ -1015,7 +1013,7 @@ namespace Convnet.PageViewModels
             
             RefreshTrainingPlot();
         }
-               
+
         public void CostLayersComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs? e)
         {
             if (costLayersComboBox?.SelectedIndex >= 0)
@@ -1629,7 +1627,7 @@ namespace Convnet.PageViewModels
             //{
             //    if (Settings.Default.TrainingRates == null)
             //        Settings.Default.TrainingRates = new ObservableCollection<DNNTrainingRate> { TrainRate };
-                      
+
             //    TrainRates = Settings.Default.TrainingRates;
                 
             //    TrainingSchemeEditor dialog = new TrainingSchemeEditor { Path = StorageDirectory };
