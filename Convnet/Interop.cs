@@ -3790,7 +3790,7 @@ namespace Interop
             }
 
             return ref infoManaged;
-	    }
+        }
 
         public void ApplyParameters()
         {
