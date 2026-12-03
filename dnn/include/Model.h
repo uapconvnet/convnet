@@ -760,7 +760,7 @@ namespace dnn
 		{
 			if (n < 1 || d < 1 || h < 1 || w < 1)
 				return false;
-			
+
 			if ((n == N) && (d == D) && (h == H) && (w == W))
 			{
 				PadD = padD;
@@ -776,7 +776,7 @@ namespace dnn
 
 				return true;
 			}
-						
+
 			const auto currentSize = GetNeuronsSize(N) + GetWeightsSize(PersistOptimizer, Optimizer);
 
 			while (BatchSizeChanging.load() || ResettingWeights.load())
@@ -818,7 +818,6 @@ namespace dnn
 
 			for (auto& layer : Layers)
 				layer->SetBatchSize(n);
-			
 
 			N = n;
 			D = d;
@@ -886,11 +885,11 @@ namespace dnn
 				Format = plain ? dnnl::memory::format_tag::nchw : dnnl::memory::format_tag::any;
 				for (auto& layer : Layers)
 					layer->NeuronsFormat = Format;
-				
+
 				return true;
 			}
 			else
-			    return false;
+                return false;
 		}
 
 		void ResetWeights()
@@ -978,7 +977,7 @@ namespace dnn
 				}
 			}
 		}		
-	
+
 		void AddTrainingRate(const TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt trainSamples)
 		{
 			if (clear)
@@ -1227,13 +1226,13 @@ namespace dnn
 
 				if (Task.valid())
 					try
-				    {
-					    Task.get();
-				    }
-				    catch (const std::future_error& e)
-				    {
-					    std::cout << std::string("StopTask exception: ") << std::string(e.what()) << std::endl << std::string("code: ") << e.code().message() << std::endl;
-				    }
+                    {
+                        Task.get();
+                    }
+                    catch (const std::future_error& e)
+                    {
+                        std::cout << std::string("StopTask exception: ") << std::string(e.what()) << std::endl << std::string("code: ") << e.code().message() << std::endl;
+                    }
 
 				State.store(States::Completed);
 			}
@@ -1461,7 +1460,7 @@ namespace dnn
 							dropPathAddLayer->SurvivalProbability[inputLayer] = survivalProb;	
 						}
 					}
-					
+
 					isSkipConnection = false;
 					for (const auto& outputLayer : layer->Outputs)
 					{
@@ -1507,7 +1506,7 @@ namespace dnn
 		std::vector<Layer*> GetLayerOutputs(const Layer* parentLayer) const
 		{
 			auto outputs = std::vector<Layer*>();
-					
+
 			for (auto& layer : Layers)
 				if (layer->Name != parentLayer->Name)
 					for (auto input : layer->Inputs)
@@ -1551,7 +1550,7 @@ namespace dnn
 								break;
 							}
 						}
-						
+
 						if (outputsCount <= 1)
 							break;
 					}
@@ -1581,7 +1580,7 @@ namespace dnn
 					State.store(States::Completed);
 					return;
 				};
-				
+
 				const auto totalSkipConnections = GetTotalSkipConnections();
 
 				auto timer = std::chrono::high_resolution_clock();
@@ -1605,13 +1604,13 @@ namespace dnn
 				CurrentTrainingRate = TrainingRates[0];
 				Rate = CurrentTrainingRate.MaximumRate;
 				CurrentCycle = CurrentTrainingRate.Cycles;
-			
+
 				if (!ChangeResolution(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
 				{
 					State.store(States::Completed);
 					return;
 				}
-				
+
 				if (Dropout != CurrentTrainingRate.Dropout)
 					ChangeDropout(CurrentTrainingRate.Dropout, N);
 
@@ -1628,7 +1627,7 @@ namespace dnn
 					TrainSamplesFlip.push_back(Flip{ Bernoulli<bool>(Float(0.5)), Bernoulli<bool>(Float(0.5)) });
 				for (auto index = 0ull; index < DataProv->TestSamplesCount; index++)
 					TestSamplesFlip.push_back(Flip{ Bernoulli<bool>(Float(0.5)), Bernoulli<bool>(Float(0.5)) });
-				
+
 				SetOptimizer(CurrentTrainingRate.Optimizer);
 				for (auto& layer : Layers)
 					if (layer->CheckOptimizer(Optimizer))
@@ -1638,7 +1637,7 @@ namespace dnn
 						State.store(States::Completed);
 						return;
 					}
-			
+
 				FirstUnlockedLayer.store(Layers.size() - 2);
 				for (auto i = 0ull; i < Layers.size(); i++)
 					if (Layers[i]->Lockable() && !Layers[i]->LockUpdate.load())
@@ -1660,7 +1659,7 @@ namespace dnn
 							State.store(States::Completed);
 							return;
 						}
-								
+
 						if (Dropout != CurrentTrainingRate.Dropout)
 							ChangeDropout(CurrentTrainingRate.Dropout, N);
 
@@ -1836,7 +1835,7 @@ namespace dnn
 												timePoint = timer.now();
 												Layers[i]->UpdateWeights(CurrentTrainingRate, Optimizer, DisableLocking);
 												Layers[i]->updateTime = timer.now() - timePoint;
-									     
+
 												updateTimeCount += Layers[i]->updateTime;
 											}
 											else
@@ -1995,7 +1994,7 @@ namespace dnn
 							SaveWeights((subdir / GetWeightsFileName(PersistOptimizer, Dataset, Optimizer)).string(), PersistOptimizer);
 							SaveDefinition((subdir / std::string("model.txt")).string());
 							SaveModel((subdir / std::string("model.bin")).string());
-							
+
 							State.store(States::NewEpoch);
 							const auto dur = timer.now() - timePointGlobal;
 							const auto [hrs, mins, secs, ms] = ChronoBurst(dur);
@@ -2171,7 +2170,7 @@ namespace dnn
 							Layers[i]->fpropTime = timer.now() - timePoint;
 						}
 						fpropTime = timer.now() - timePointGlobal;
-                        						
+
 						CostFunctionBatch(State.load(), N, SampleIndex >= TrainOverflowCount, TrainSkipCount);
 						RecognizedBatch(State.load(), N, SampleIndex >= TrainOverflowCount, TrainSkipCount, SampleLabels);
 
@@ -2432,9 +2431,9 @@ namespace dnn
 
 			auto label = DataProv->TrainLabels[rndIndex];
 			auto labelMix = DataProv->TrainLabels[rndIndexMix];
-			
+
 			std::vector<LabelInfo> SampleLabel;
-		
+
 			auto cutout = false;
 			if (Bernoulli<bool>(CurrentTrainingRate.Cutout))
 			{
@@ -2623,7 +2622,7 @@ namespace dnn
 
 			const auto elements = batchSize * C * D * H * W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
-			
+
             for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt batchIndex)
 			{
 				const auto randomIndex = (index + batchIndex >= DataProv->TrainSamplesCount) ? RandomTrainSamples[batchIndex] : RandomTrainSamples[index + batchIndex];
@@ -2713,7 +2712,7 @@ namespace dnn
 				SampleLabels[batchIndex] = GetLabelInfo(labels);
 
 				auto imgByte = Image<Byte>(DataProv->TestSamples[sampleIndex]);
-				
+
 				if (resize)
 					imgByte = Image<Byte>::Resize(imgByte, D, H, W, Interpolations(CurrentTrainingRate.Interpolation));
 
@@ -2796,7 +2795,7 @@ namespace dnn
 
 			return SampleLabels;
 		}
-			
+
 		void ForwardProp(const UInt batchSize)
 		{
 			for (auto &layer : Layers)
@@ -3162,7 +3161,7 @@ namespace dnn
 		int LoadWeights(const std::string& fileName, const bool persistOptimizer = false, const bool skipCheck = false)
 		{
 			const auto& optimizers = magic_enum::enum_entries<Optimizers>();
-			
+
 			auto optimizer = Optimizers::SGD;
 			for (const auto& opt : optimizers)
 			{
@@ -3170,9 +3169,9 @@ namespace dnn
 				if (fileName.find(optimizerString) != std::string::npos)
 					optimizer = opt.first;
 			}
-			
+
             const auto same = (GetFileSize(fileName) == GetWeightsSize(persistOptimizer, optimizer));
-        
+
 			if (same || skipCheck)
 			{
 				SetOptimizer(optimizer);
@@ -3343,7 +3342,7 @@ namespace dnn
 		s.value4b(o.Gamma);
 		s.value4b(o.L2Penalty);
 		s.value4b(o.Dropout);
-			
+
 		s.value4b(o.InputDropout);
 		s.value4b(o.Cutout);
 		s.boolValue(o.CutMix);
@@ -3369,7 +3368,7 @@ namespace dnn
 		s.value8b(o.ElapsedMilliSeconds);
 		s.text1b(o.ElapsedTime, 128);
 	}
-	
+
 	template<typename S>
 	void serialize(S& s, Model& o)
 	{
