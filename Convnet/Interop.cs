@@ -747,7 +747,7 @@ namespace Interop
     [Serializable()]
     public enum DNNLayerTypes
     {
-       Activation = 0,
+        Activation = 0,
 		Add = 1,
 		Average = 2,
 		AvgPooling = 3,
