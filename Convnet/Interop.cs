@@ -99,31 +99,30 @@ namespace Interop
 		ChannelZeroPad = 11,
 		Concat = 12,
 		Convolution = 13,
-		ConvolutionBatchNorm = 14,
-		ConvolutionTranspose = 15,
-		Cost = 16,
-		Dense = 17,
-		DepthwiseConvolution = 18,
-		Divide = 19,
-		DropPathAdd = 20,
-		Dropout = 21,
-		GlobalAvgPooling = 22,
-		GlobalMaxPooling = 23,
-		GroupNorm = 24,
-		Input = 25,
-		LayerNorm = 26,
-		LocalResponseNorm = 27,
-		LogSoftmax = 28,
-		Max = 29,
-		MaxPooling = 30,
-		Min = 31,
-		Multiply = 32,
-		PRelu = 33,
-		Reduction = 34,
-		Resampling = 35,
-		Shuffle = 36,
-		Softmax = 37,
-		Substract = 38
+		ConvolutionTranspose = 14,
+		Cost = 15,
+		Dense = 16,
+		DepthwiseConvolution = 17,
+		Divide = 18,
+		DropPathAdd = 19,
+		Dropout = 20,
+		GlobalAvgPooling = 21,
+		GlobalMaxPooling = 22,
+		GroupNorm = 23,
+		Input = 24,
+		LayerNorm = 25,
+		LocalResponseNorm = 26,
+		LogSoftmax = 27,
+		Max = 28,
+		MaxPooling = 29,
+		Min = 30,
+		Multiply = 31,
+		PRelu = 32,
+		Reduction = 33,
+		Resampling = 34,
+		Shuffle = 35,
+		Softmax = 36,
+		Substract = 37
     };
 
     public enum Activations
@@ -748,7 +747,7 @@ namespace Interop
     [Serializable()]
     public enum DNNLayerTypes
     {
-        Activation = 0,
+       Activation = 0,
 		Add = 1,
 		Average = 2,
 		AvgPooling = 3,
@@ -762,31 +761,30 @@ namespace Interop
 		ChannelZeroPad = 11,
 		Concat = 12,
 		Convolution = 13,
-		ConvolutionBatchNorm = 14,
-		ConvolutionTranspose = 15,
-		Cost = 16,
-		Dense = 17,
-		DepthwiseConvolution = 18,
-		Divide = 19,
-		DropPathAdd = 20,
-		Dropout = 21,
-		GlobalAvgPooling = 22,
-		GlobalMaxPooling = 23,
-		GroupNorm = 24,
-		Input = 25,
-		LayerNorm = 26,
-		LocalResponseNorm = 27,
-		LogSoftmax = 28,
-		Max = 29,
-		MaxPooling = 30,
-		Min = 31,
-		Multiply = 32,
-		PRelu = 33,
-		Reduction = 34,
-		Resampling = 35,
-		Shuffle = 36,
-		Softmax = 37,
-		Substract = 38
+		ConvolutionTranspose = 14,
+		Cost = 15,
+		Dense = 16,
+		DepthwiseConvolution = 17,
+		Divide = 18,
+		DropPathAdd = 19,
+		Dropout = 20,
+		GlobalAvgPooling = 21,
+		GlobalMaxPooling = 22,
+		GroupNorm = 23,
+		Input = 24,
+		LayerNorm = 25,
+		LocalResponseNorm = 26,
+		LogSoftmax = 27,
+		Max = 28,
+		MaxPooling = 29,
+		Min = 30,
+		Multiply = 31,
+		PRelu = 32,
+		Reduction = 33,
+		Resampling = 34,
+		Shuffle = 35,
+		Softmax = 36,
+		Substract = 37
     };
 
     [Serializable()]
@@ -3677,7 +3675,7 @@ namespace Interop
         }
 
         static public string[] GetTextLabels(string fileName)
-	    {	         
+        {	         
             int lines = 0;
             string[] list = new string[1];
 
@@ -3706,17 +3704,17 @@ namespace Interop
                     }
                 }
             }
-		    catch (IOException)
-		    {
+	        catch (IOException)
+            {
             }
 		
             return list;
-	    }
+        }
 
         static public ref DNNLayerInfo? GetLayerInfo(ref DNNLayerInfo? infoManaged, UInt layerIndex)
 	    {
             if (infoManaged == null)
-			    infoManaged = new DNNLayerInfo();
+	            infoManaged = new DNNLayerInfo();
 
             var infoNative = new LayerInfo();
             DNNGetLayerInfo(layerIndex, ref infoNative);
@@ -3727,7 +3725,6 @@ namespace Interop
             var layerType = (DNNLayerTypes)infoNative.LayerType;
             infoManaged.LayerType = layerType;
             infoManaged.IsNormLayer =
-                layerType == DNNLayerTypes.ConvolutionBatchNorm ||
                 layerType == DNNLayerTypes.BatchNorm ||
                 layerType == DNNLayerTypes.BatchNormActivation ||
                 layerType == DNNLayerTypes.BatchNormActivationDropout ||
@@ -3884,7 +3881,7 @@ namespace Interop
             Layers = new System.Collections.ObjectModel.ObservableCollection<DNNLayerInfo>();
             TrainingStrategies = new System.Collections.ObjectModel.ObservableCollection<DNNTrainingStrategy>();
             CostLayers = new DNNCostLayer[CostLayerCount];
-                        
+
             UInt counter = 0;
             for (UInt layer = 0; layer < LayerCount; layer++)
             {
@@ -3908,39 +3905,39 @@ namespace Interop
 
         public DNNModel(string definition)
         {
-		    Duration = new System.Diagnostics.Stopwatch();
+            Duration = new System.Diagnostics.Stopwatch();
             sb = new System.Text.StringBuilder();
             State = DNNStates.Idle;
-		    OldState = DNNStates.Idle;
-		    TaskState = DNNTaskStates.Stopped;
+            OldState = DNNStates.Idle;
+            TaskState = DNNTaskStates.Stopped;
             MeanTrainSet = new Float[] { (Float)0, (Float)0, (Float)0 };
             StdTrainSet = new Float[] { (Float)0, (Float)0, (Float)0 };
             StorageDirectory = Path.Combine(Environment.GetFolderPath(RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? Environment.SpecialFolder.MyDocuments : Environment.SpecialFolder.UserProfile), "convnet");
-		    DatasetsDirectory = Path.Combine(StorageDirectory, "datasets");
-		    DefinitionsDirectory = Path.Combine(StorageDirectory, "definitions");
+            DatasetsDirectory = Path.Combine(StorageDirectory, "datasets");
+            DefinitionsDirectory = Path.Combine(StorageDirectory, "definitions");
 
-	        GroupIndex = 0;
-		    LabelIndex = 0;
-		    CostIndex = 0;
-		    Multiplier = 1;
+            GroupIndex = 0;
+            LabelIndex = 0;
+            CostIndex = 0;
+            Multiplier = 1;
 
-		    DNNDataprovider(StorageDirectory);
+            DNNDataprovider(StorageDirectory);
 
             CheckMsg checkMsg = new CheckMsg();
-		    if (DNNRead(definition, ref checkMsg) == 1)
-		    {
-			    DNNLoadDataset();
+            if (DNNRead(definition, ref checkMsg) == 1)
+            {
+                DNNLoadDataset();
                 Definition = definition;
                 ApplyParameters();
 
                 WorkerTimer = new System.Timers.Timer(1000.0);
                 WorkerTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnElapsed);
             }
-		    else
-		    {
-			    throw new Exception(checkMsg.Message);
-		    }
-	    }
+            else
+            {
+                throw new Exception(checkMsg.Message);
+            }
+        }
 
         public void SetPersistOptimizer(bool persist)
         {
@@ -4069,7 +4066,6 @@ namespace Interop
                             break;
 
                         case DNNLayerTypes.Convolution:
-                        case DNNLayerTypes.ConvolutionBatchNorm:
                         case DNNLayerTypes.ConvolutionTranspose:
                         case DNNLayerTypes.DepthwiseConvolution:
                             {
@@ -4406,11 +4402,11 @@ namespace Interop
                         Layers[(int)i].LockUpdate = locked;
                 
                 for (var i = LayerCount - 1; i >= 0; i--)
-				    if (Layers[(int)i].Lockable)
-				    {
-					    Layers[(int)i].LockUpdate = false;
-					    break;
-				    }
+                    if (Layers[(int)i].Lockable)
+                    {
+                        Layers[(int)i].LockUpdate = false;
+                        break;
+                    }
             }
         }
 
@@ -4420,8 +4416,8 @@ namespace Interop
         }
 
         public DNNCheckMsg Check(ref StringBuilder definition)
-	    {
-		    var checkMsg = new CheckMsg();
+        {
+            var checkMsg = new CheckMsg();
 
             DNNCheck(definition, ref checkMsg);
 

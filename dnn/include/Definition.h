@@ -363,8 +363,7 @@ namespace dnn
 					}
 
 					if (layerType == LayerTypes::Convolution 
-						|| layerType == LayerTypes::ConvolutionBatchNorm
-                        || layerType == LayerTypes::DepthwiseConvolution 
+						|| layerType == LayerTypes::DepthwiseConvolution 
                         || layerType == LayerTypes::ConvolutionTranspose 
                         || layerType == LayerTypes::MaxPooling 
                         || layerType == LayerTypes::AvgPooling)
@@ -523,10 +522,6 @@ namespace dnn
 							break;
 						case LayerTypes::Convolution:
 							model->Layers.push_back(std::make_unique<Convolution>(model->Device, model->Format, name, inputs, c, kernelH, kernelW, strideH, strideW, dilationH, dilationW, padH, padW, groups, biases));
-							model->Layers[model->Layers.size() - 1]->SetParameters(useDefaultParams, weightsFiller, weightsFillerMode, weightsGain, weightsScale, weightsLRM, weightsWDM, biasesFiller, biasesFillerMode, biasesGain, biasesScale, biasesLRM, biasesWDM);
-							break;
-						case LayerTypes::ConvolutionBatchNorm:
-							model->Layers.push_back(std::make_unique<ConvolutionBatchNorm>(model->Device, model->Format, name, inputs, c, kernelH, kernelW, strideH, strideW, dilationH, dilationW, padH, padW, groups, biases, momentum, eps));
 							model->Layers[model->Layers.size() - 1]->SetParameters(useDefaultParams, weightsFiller, weightsFillerMode, weightsGain, weightsScale, weightsLRM, weightsWDM, biasesFiller, biasesFillerMode, biasesGain, biasesScale, biasesLRM, biasesWDM);
 							break;
 						case LayerTypes::ConvolutionTranspose:
@@ -1108,7 +1103,7 @@ namespace dnn
 			else if (strLine.rfind("Momentum=") == 0)
 			{
 				if (!isNormalizationLayer 
-                    && layerType != LayerTypes::Input && layerType != LayerTypes::ConvolutionBatchNorm)
+                    && layerType != LayerTypes::Input)
 				{
 					msg = CheckMsg(line, col, std::string("Eps cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
 					goto FAIL;
@@ -1144,7 +1139,7 @@ namespace dnn
 			else if (strLine.rfind("Scaling=") == 0)
 			{
 				if (!isNormalizationLayer 
-                    && layerType != LayerTypes::Input && layerType != LayerTypes::ConvolutionBatchNorm)
+                    && layerType != LayerTypes::Input)
 				{
 					msg = CheckMsg(line, col, std::string("Eps cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
 					goto FAIL;
@@ -1167,8 +1162,7 @@ namespace dnn
 			{
 				if (!isNormalizationLayer 
                     && layerType != LayerTypes::Input 
-                    && layerType != LayerTypes::Cost
-					&& layerType != LayerTypes::ConvolutionBatchNorm)
+                    && layerType != LayerTypes::Cost)
 				{
 					msg = CheckMsg(line, col, std::string("Eps cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
 					goto FAIL;
@@ -1210,8 +1204,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("WeightsFiller cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1415,8 +1408,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution 
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("WeightsLRM cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1453,8 +1445,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("WeightsWDM cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1491,8 +1482,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("BiasesFiller cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1698,8 +1688,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("BiasesLRM cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1736,8 +1725,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("BiasesWDM cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -1774,8 +1762,7 @@ namespace dnn
                     && layerType != LayerTypes::PRelu 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Dense)
 				{
 					msg = CheckMsg(line, col, std::string("Biases cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -2060,8 +2047,7 @@ namespace dnn
 				if (layerType != LayerTypes::Shuffle 
                     && layerType != LayerTypes::ChannelSplit 
                     && layerType != LayerTypes::Convolution 
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::GroupNorm)
+					&& layerType != LayerTypes::GroupNorm)
 				{
 					msg = CheckMsg(line, col, std::string("Groups cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
 					goto FAIL;
@@ -2180,7 +2166,7 @@ namespace dnn
 				}
 
 				params = strLine.erase(0, 11);
-						
+
 				try
 				{
 					groupIndex = std::stoul(params);
@@ -2270,7 +2256,7 @@ namespace dnn
 				}
 
 				params = strLine.erase(0, 10);
-						
+
 				if (params.find_first_not_of(".-eE0123456789") != std::string::npos)
 				{
 					msg = CheckMsg(line, col, std::string("LabelTrue contains illegal characters."));
@@ -2438,8 +2424,7 @@ namespace dnn
 				if (layerType != LayerTypes::ChannelZeroPad 
                     && layerType != LayerTypes::Dense 
                     && layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::Cost)
 				{
 					msg = CheckMsg(line, col, std::string("Channels cannot be specified in a ") + std::string(magic_enum::enum_name<LayerTypes>(layerType)) + std::string(" layer."));
@@ -2473,8 +2458,7 @@ namespace dnn
 				}
 
 				if (layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::AvgPooling 
                     && layerType != LayerTypes::MaxPooling)
@@ -2524,8 +2508,7 @@ namespace dnn
 				}
 
 				if (layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::AvgPooling 
                     && layerType != LayerTypes::MaxPooling)
@@ -2575,8 +2558,7 @@ namespace dnn
 				}
 
 				if (layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::AvgPooling 
                     && layerType != LayerTypes::MaxPooling)
@@ -2626,8 +2608,7 @@ namespace dnn
 				}
 
 				if (layerType != LayerTypes::Convolution
-					&& layerType != LayerTypes::ConvolutionBatchNorm
-                    && layerType != LayerTypes::ConvolutionTranspose 
+					&& layerType != LayerTypes::ConvolutionTranspose 
                     && layerType != LayerTypes::DepthwiseConvolution 
                     && layerType != LayerTypes::AvgPooling 
                     && layerType != LayerTypes::MaxPooling)
@@ -2782,9 +2763,9 @@ namespace dnn
 		}
 		else
 			model->ResetWeights();
-			
+
 		msg = CheckMsg(0, 0, std::string("No issues found"), false);	// All checks have passed
-		
+
 		std::locale::global(loc);
 		return model;
 
@@ -2814,7 +2795,6 @@ namespace dnn
 
 		if (checkMsg.Error)
 		{
-
 		}
 
 		return model;

@@ -13,7 +13,6 @@
 #include "ChannelZeroPad.h"
 #include "Concat.h"
 #include "Convolution.h"
-#include "ConvolutionBatchNorm.h"
 #include "ConvolutionTranspose.h"
 #include "Cost.h"
 #include "Dense.h"

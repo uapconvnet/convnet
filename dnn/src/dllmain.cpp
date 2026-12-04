@@ -349,7 +349,6 @@ extern "C" DNN_API void DNNGetImage(const UInt layerIndex, const Byte fillColor,
 			case LayerTypes::BatchNormActivationDropout:
 			case LayerTypes::BatchNormRelu:
 			case LayerTypes::Convolution:
-			case LayerTypes::ConvolutionBatchNorm:
 			case LayerTypes::ConvolutionTranspose:
 			case LayerTypes::Dense:
 			case LayerTypes::DepthwiseConvolution:
@@ -668,25 +667,6 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 				info->StrideW = conv->StrideW;
 				info->DilationH = conv->DilationH;
 				info->DilationW = conv->DilationW;
-			}
-		}
-		break;
-
-		case LayerTypes::ConvolutionBatchNorm:
-		{
-			auto conv = dynamic_cast<ConvolutionBatchNorm*>(model->Layers[layerIndex].get());
-			if (conv)
-			{
-				info->Groups = conv->Groups;
-				info->KernelH = conv->KernelH;
-				info->KernelW = conv->KernelW;
-				info->StrideH = conv->StrideH;
-				info->StrideW = conv->StrideW;
-				info->DilationH = conv->DilationH;
-				info->DilationW = conv->DilationW;
-				info->Scaling = conv->Scaling;
-				info->Momentum = conv->Momentum;
-				info->Eps = conv->Eps;
 			}
 		}
 		break;
