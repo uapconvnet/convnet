@@ -465,6 +465,8 @@ namespace Interop
         public UInt TrainSamplesCount;
         public UInt TestSamplesCount;
         [MarshalAs(UnmanagedType.U1)]
+        public bool DisableLocking;
+        [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.R4, SizeConst = 3)]
         public bool MeanStdNormalization;
         [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.R4, SizeConst = 3)]
         public Float[] MeanTrainSet;
