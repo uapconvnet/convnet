@@ -180,15 +180,6 @@ namespace Interop
 		tinyimagenet = 4
 	};
 
-    public enum Models
-    {
-        densenet = 0,
-		efficientnetv2 = 1,
-		mobilenetv3 = 2,
-		resnet = 3,
-		shufflenetv2 = 4
-	};
-
     public enum Positions
     {
         TopLeft = 0,
@@ -702,15 +693,6 @@ namespace Interop
         tinyimagenet = 4
     };
 
-    [Serializable()]
-    public enum DNNScripts
-    {
-        densenet = 0,
-        efficientnetv2 = 1,
-        mobilenetv3 = 2,
-        resnet = 3,
-        shufflenetv2 = 4
-    };
 
     [Serializable()]
     public enum DNNCosts
