@@ -634,7 +634,7 @@ namespace Convnet.PageViewModels
             }        
         }
 
-        public bool LockingDisabled
+        public bool DisableLocking
         {
             get => disableLocking;
             set

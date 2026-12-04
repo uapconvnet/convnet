@@ -57,7 +57,7 @@
                     <MenuItem Header="Blocked" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
                     <MenuItem Header="Plain" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
                 </MenuItem>
-                <MenuItem Header="_Locking" ToggleType="CheckBox" IsChecked="{Binding}"/>
+                <MenuItem Header="_Locking" ToggleType="CheckBox" IsChecked="{Binding DisableLocking}" />
                 <MenuItem Header="_Shuffle Dataset">
                     <Slider Width="128" Minimum="1" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" TickPlacement="Outside" Value="{Binding Shuffle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </MenuItem>
