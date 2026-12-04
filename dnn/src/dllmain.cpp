@@ -489,8 +489,9 @@ extern "C" DNN_API void DNNGetModelInfo(ModelInfo* info)
 		info->Hierarchies = dataprovider->Hierarchies;
 		info->TrainSamplesCount = dataprovider->TrainSamplesCount;
 		info->TestSamplesCount = dataprovider->TestSamplesCount;
+        info->DisableLocking = model->DisableLocking;
 		info->MeanStdNormalization = model->MeanStdNormalization;
-			
+
 		switch (dataprovider->Dataset)
 		{
 		case Datasets::cifar10:

@@ -29,7 +29,7 @@ namespace Convnet.PageViewModels
     {
         public event EventHandler? ModelChanged;
         public event EventHandler? PageChange;
-
+        
         private ObservableCollection<DNNCostLayer>? costLayers;
         private int costIndex;
         private DNNDatasets dataset;
@@ -41,6 +41,7 @@ namespace Convnet.PageViewModels
         private double progressBarValue = 0;
         private double progressValue = 0;
         private double shuffle = Settings.Default.Shuffle;
+        private bool disableLocking = Settings.Default.DisableLocking;
         private PageViewModelBase? currentPage;
         private bool openCommandVisible = false;
         private bool saveCommandVisible = false;
@@ -60,13 +61,13 @@ namespace Convnet.PageViewModels
             get => costIndex;
             set => this.RaiseAndSetIfChanged(ref costIndex, value);
         }
-       
+
         public DNNDatasets Dataset
         {
             get => dataset;
             set => this.RaiseAndSetIfChanged(ref dataset, value);
         }
-       
+
         public DNNModel? Model
         {
             get => model;
@@ -94,7 +95,7 @@ namespace Convnet.PageViewModels
                 this.RaiseAndSetIfChanged(ref openCommandVisible, value); 
             }
         }
-       
+
         public bool SaveCommandVisible
         {
             get => saveCommandVisible;
@@ -103,7 +104,7 @@ namespace Convnet.PageViewModels
                 this.RaiseAndSetIfChanged(ref saveCommandVisible, value);
             }
         }
-       
+
         public bool SaveAsCommandVisible 
         {
             get => saveAsCommandVisible;
@@ -137,7 +138,7 @@ namespace Convnet.PageViewModels
         {
             PageVM_SaveAs(this, new EventArgs());
         }
-       
+
         public PageViewModel(DNNModel model) : base()
         {
             Settings.Default.PropertyChanged += Default_PropertyChanged;
@@ -154,23 +155,22 @@ namespace Convnet.PageViewModels
             }
 
             if (Model != null)
-            {
-                Model.TrainProgress += TrainProgress;
+            {   Model.TrainProgress += TrainProgress;
                 Model.TestProgress += TestProgress;
 
                 var EditPageVM = new EditPageViewModel(this);
                 EditPageVM.Open += PageVM_Open;
                 EditPageVM.SaveAs += PageVM_SaveAs;
                 ModelChanged += EditPageVM_ModelChanged;
-               
+
                 var TestPageVM = new TestPageViewModel(this);
                 TestPageVM.Open += PageVM_Open;
-               
+
                 var TrainPageVM = new TrainPageViewModel(this);
                 TrainPageVM.Open += PageVM_Open;
                 TrainPageVM.Save += PageVM_Save;
                 TrainPageVM.SaveAs += PageVM_SaveAs;
-               
+
                 Pages = new ReadOnlyCollection<PageViewModelBase?>([EditPageVM, TestPageVM, TrainPageVM]);
                 CurrentPage = Pages[Settings.Default.CurrentPage];
             }
@@ -180,7 +180,7 @@ namespace Convnet.PageViewModels
         {
             Settings.Default.Save();
         }
-       
+
         private async void PageVM_Open(object? sender, EventArgs e)
         {
             var path = string.Empty;
@@ -190,7 +190,7 @@ namespace Convnet.PageViewModels
                 var folder = DefinitionsDirectory;
                 if (Directory.Exists(Path.Combine(DefinitionsDirectory, Model.Name)))
                     folder = Path.Combine(DefinitionsDirectory, Model.Name);
-               
+
                 var provider = App.MainWindow?.StorageProvider;
 
                 if (provider != null && provider.CanOpen)
@@ -230,7 +230,7 @@ namespace Convnet.PageViewModels
                     if (CurrentPage is EditPageViewModel)
                     {
                         filterList?.AddRange([typeDefinition, typeCSharp]);
-                                               
+
                         if (Settings.Default.FocusedEditor == 0)
                             defaultFileType = typeDefinition;
                         else
@@ -368,7 +368,7 @@ namespace Convnet.PageViewModels
                 var path = Path.Combine(DefinitionsDirectory, Model.Name);
                 var shortFileName = @"(" + Model.Dataset.ToString().ToLower() + @")" + (Settings.Default.PersistOptimizer ? @"(" + Model.Optimizer.ToString().ToLower() + @").bin" : @".bin");
                 var fileName = Model.Name + @"-" + shortFileName;
-                               
+
                 MessageBoxResult result = MessageBoxResult.Yes;
                 if (File.Exists(Path.Combine(StateDirectory, fileName)))
                     result = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Do you want to overwrite the existing file?", "File already exists", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button2)).ConfigureAwait(false);
@@ -391,7 +391,7 @@ namespace Convnet.PageViewModels
                 var folder = DefinitionsDirectory;
                 if (Directory.Exists(Path.Combine(DefinitionsDirectory, Model.Name)))
                     folder = Path.Combine(DefinitionsDirectory, Model.Name);
-               
+
                 var provider = App.MainWindow?.StorageProvider;
 
                 if (provider != null && provider.CanSave)
@@ -594,7 +594,6 @@ namespace Convnet.PageViewModels
             get => duration;
             set => this.RaiseAndSetIfChanged(ref duration, value);
         }
-       
 
         public double ProgressBarMinimum
         {
@@ -602,15 +601,12 @@ namespace Convnet.PageViewModels
             set => this.RaiseAndSetIfChanged(ref progressBarMinimum, value);
         }
 
-       
         public double ProgressBarMaximum
         {
             get => progressBarMaximum;
             set => this.RaiseAndSetIfChanged(ref progressBarMaximum, value);
         }
         
-
-
         public double ProgressBarValue
         {
             get => progressBarValue;
@@ -635,8 +631,20 @@ namespace Convnet.PageViewModels
                     this.RaiseAndSetIfChanged(ref shuffle, value);
                     Model?.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
                 }
-            }
-        
+            }        
+        }
+
+        public bool LockingDisabled
+        {
+            get => disableLocking;
+            set
+            {
+                if (value != disableLocking)
+                {
+                    Settings.Default.DisableLocking = value;
+                    Model?.SetDisableLocking(value);
+                }
+            }        
         }
 
         public ReadOnlyCollection<PageViewModelBase?>? Pages { get; }

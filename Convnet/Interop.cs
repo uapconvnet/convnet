@@ -3686,7 +3686,7 @@ namespace Interop
                     }
                 }
             }
-	        catch (IOException)
+            catch (IOException)
             {
             }
 		
@@ -3694,9 +3694,9 @@ namespace Interop
         }
 
         static public ref DNNLayerInfo? GetLayerInfo(ref DNNLayerInfo? infoManaged, UInt layerIndex)
-	    {
+        {
             if (infoManaged == null)
-	            infoManaged = new DNNLayerInfo();
+                infoManaged = new DNNLayerInfo();
 
             var infoNative = new LayerInfo();
             DNNGetLayerInfo(layerIndex, ref infoNative);
@@ -3787,6 +3787,7 @@ namespace Interop
             Hierarchies = info.Hierarchies;
             TrainingSamples = info.TrainSamplesCount;
             TestingSamples = info.TestSamplesCount;
+            DisableLocking = info.DisableLocking;
             MeanStdNormalization = info.MeanStdNormalization;
 
             LabelsCollection = new string[Hierarchies][];

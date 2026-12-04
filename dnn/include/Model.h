@@ -349,6 +349,7 @@ namespace dnn
 		UInt Hierarchies;
 		UInt TrainSamplesCount;
 		UInt TestSamplesCount;
+        bool DisableLocking;
 		bool MeanStdNormalization;
 		Float MeanTrainSet[3];
 		Float StdTrainSet[3];
