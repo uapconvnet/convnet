@@ -52,12 +52,22 @@
                 <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
             </MenuItem> -->
             <MenuItem Header="_Settings">
-                <MenuItem Header="_Format"/>
-                <MenuItem Header="_Locking"/>
+                <MenuItem Header="_Format">
+                    <MenuItem Header="Auto" ToggleType="Radio" GroupName="DataFormat" IsChecked="True" />
+                    <MenuItem Header="Blocked" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
+                    <MenuItem Header="Plain" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
+                </MenuItem>
+                <MenuItem Header="_Locking" ToggleType="CheckBox" IsChecked="{Binding}"/>
                 <MenuItem Header="_Shuffle Dataset">
                     <Slider Width="128" Minimum="1" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" TickPlacement="Outside" Value="{Binding Shuffle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </MenuItem>
-                <MenuItem Header="_Priority"/>
+                <MenuItem Header="_Priority">
+                    <MenuItem Header="Highest" ToggleType="Radio" GroupName="Priority" IsChecked="{Binding}" />
+                    <MenuItem Header="Above normal" ToggleType="Radio" GroupName="Priority" IsChecked="{Binding}" />
+                    <MenuItem Header="Normal" ToggleType="Radio" GroupName="Priority" IsChecked="True" />
+                    <MenuItem Header="Below normal" ToggleType="Radio" GroupName="Priority" IsChecked="{Binding}" />
+                    <MenuItem Header="Lowest" ToggleType="Radio" GroupName="Priority" IsChecked="{Binding}" />
+                </MenuItem>
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Documentation" Command="{Binding DocumentationCommand}"/>
