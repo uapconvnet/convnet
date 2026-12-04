@@ -4401,7 +4401,7 @@ namespace Interop
                     if (Layers[(int)i].Lockable)
                         Layers[(int)i].LockUpdate = locked;
                 
-                for (var i = LayerCount - 1; i >= 0; i--)
+                for (var i = LayerCount - 1; i > 0; i--)
                     if (Layers[(int)i].Lockable)
                     {
                         Layers[(int)i].LockUpdate = false;
