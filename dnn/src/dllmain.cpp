@@ -595,8 +595,6 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
-				info->Momentum = bn->Momentum;
-				info->Eps = bn->Eps;
 			}
 		}
 		break;
@@ -607,8 +605,6 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
-				info->Momentum = bn->Momentum;
-				info->Eps = bn->Eps;
 				info->Alpha = bn->Alpha;
 				info->Beta = bn->Beta;
 				info->Activation = bn->ActivationFunction;
@@ -622,8 +618,6 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
-				info->Momentum = bn->Momentum;
-				info->Eps = bn->Eps;
 				info->Dropout = Float(1) - bn->Keep;
 				info->Alpha = bn->Alpha;
 				info->Beta = bn->Beta;
@@ -638,8 +632,6 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 			if (bn)
 			{
 				info->Scaling = bn->Scaling;
-				info->Momentum = bn->Momentum;
-				info->Eps = bn->Eps;
 			}
 		}
 		break;
