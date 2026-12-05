@@ -320,12 +320,6 @@ extern "C" DNN_API void DNNSetUseTrainingStrategy(const bool enable)
 		model->UseTrainingStrategy = enable;
 }
 
-extern "C" DNN_API void DNNDisableLocking(const bool disable)
-{
-	if (model)
-		model->DisableLocking = disable;
-}
-
 extern "C" DNN_API void DNNResetWeights()
 {
 	if (model)
@@ -1037,6 +1031,12 @@ extern "C" DNN_API int DNNSaveLayerWeights(const char* fileName, const UInt laye
 		return model->SaveLayerWeights(std::string(fileName), layerIndex, persistOptimizer);
 
 	return -10;
+}
+
+extern "C" DNN_API void DNNDisableLocking(const bool disable)
+{
+	if (model)
+		model->DisableLocking = disable;
 }
 
 extern "C" DNN_API void DNNSetLocked(const bool locked)

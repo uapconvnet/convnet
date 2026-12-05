@@ -3789,8 +3789,9 @@ namespace Interop
             Hierarchies = info.Hierarchies;
             TrainingSamples = info.TrainSamplesCount;
             TestingSamples = info.TestSamplesCount;
-            DisableLocking = info.DisableLocking;
             MeanStdNormalization = info.MeanStdNormalization;
+            DisableLocking = info.DisableLocking;
+            DNNDisableLocking(DisableLocking);
 
             LabelsCollection = new string[Hierarchies][];
 
