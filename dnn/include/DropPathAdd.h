@@ -7,15 +7,15 @@ namespace dnn
 	{
 	private:
 		std::unordered_map<int, dnnl::memory> fwdArgs;
-		std::unordered_map<int, dnnl::memory> bwdArgsFirst;
-        std::unordered_map<int, dnnl::memory> bwdArgsSecond;
+		//std::unordered_map<int, dnnl::memory> bwdArgsFirst;
+        //std::unordered_map<int, dnnl::memory> bwdArgsSecond;
 		std::unique_ptr<dnnl::binary::primitive_desc> fwdDesc;
-        std::unique_ptr<dnnl::binary::primitive_desc> bwdDescFirst;
-		std::unique_ptr<dnnl::binary::primitive_desc> bwdDescSecond;
+        //std::unique_ptr<dnnl::binary::primitive_desc> bwdDescFirst;
+		//std::unique_ptr<dnnl::binary::primitive_desc> bwdDescSecond;
 #ifdef DNN_CACHE_PRIMITIVES
 		std::unique_ptr<dnnl::binary> fwd;
-        std::unique_ptr<dnnl::binary> bwdFirst;
-        std::unique_ptr<dnnl::binary> bwdSecond;
+        //std::unique_ptr<dnnl::binary> bwdFirst;
+        //std::unique_ptr<dnnl::binary> bwdSecond;
 #endif
 		std::vector<Float> scales;
 		dnnl::memory scaleFirst;
@@ -99,16 +99,16 @@ namespace dnn
 			DstMemDesc = std::make_unique<dnnl::memory::desc>(fwdDesc->dst_desc());
 			DiffDstMemDesc = std::make_unique<dnnl::memory::desc>(fwdDesc->dst_desc());
 			
-            bwdDescFirst = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputsBwd[first]->DiffDstMemDesc, *DiffDstMemDesc, *InputsBwd[first]->DiffDstMemDesc, attr));
-            bwdDescSecond = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputsBwd[second]->DiffDstMemDesc, *DiffDstMemDesc, *InputsBwd[second]->DiffDstMemDesc, attr));		
+            //bwdDescFirst = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputsBwd[first]->DiffDstMemDesc, *DiffDstMemDesc, *InputsBwd[first]->DiffDstMemDesc, attr));
+            //bwdDescSecond = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputsBwd[second]->DiffDstMemDesc, *DiffDstMemDesc, *InputsBwd[second]->DiffDstMemDesc, attr));		
 
 			// const auto fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_0, dnnl::memory(dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(1) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::x), Device.engine, scale0.data()) }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_1, dnnl::memory(dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(1) }), dnnl::memory::data_type::f32, dnnl::memory::format_tag::x), Device.engine, scale1.data()) } };
 			// fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) } };
 
 #ifdef DNN_CACHE_PRIMITIVES
 			fwd = std::make_unique<dnnl::binary>(dnnl::binary(*fwdDesc));
-            bwdFirst = std::make_unique<dnnl::binary>(dnnl::binary(*bwdDescFirst));
-            bwdSecond = std::make_unique<dnnl::binary>(dnnl::binary(*bwdDescSecond));
+            //bwdFirst = std::make_unique<dnnl::binary>(dnnl::binary(*bwdDescFirst));
+            //bwdSecond = std::make_unique<dnnl::binary>(dnnl::binary(*bwdDescSecond));
 #endif
 		}
 		
