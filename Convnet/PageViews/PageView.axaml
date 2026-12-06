@@ -53,7 +53,7 @@
             </MenuItem> -->
             <MenuItem Header="_Settings">
                 <MenuItem Header="_Format">
-                    <MenuItem Header="Auto" ToggleType="Radio" GroupName="DataFormat" IsChecked="True" />
+                    <MenuItem Header="Any" ToggleType="Radio" GroupName="DataFormat" IsChecked="True" />
                     <MenuItem Header="Blocked" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
                     <MenuItem Header="Plain" ToggleType="Radio" GroupName="DataFormat" IsChecked="{Binding}" />
                 </MenuItem>
