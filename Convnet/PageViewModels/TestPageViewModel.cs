@@ -1,4 +1,7 @@
-﻿using Avalonia.Controls;
+﻿using System;
+using System.Data;
+using System.Linq;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -8,13 +11,6 @@ using Convnet.Properties;
 using CustomMessageBox.Avalonia;
 using Interop;
 using ReactiveUI;
-using System;
-using System.ComponentModel;
-using System.Data;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Timers;
-
 using Float = System.Single;
 using UInt64 = System.UInt64;
 

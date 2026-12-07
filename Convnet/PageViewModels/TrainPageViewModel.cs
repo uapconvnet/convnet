@@ -1,34 +1,30 @@
-using Avalonia.Interactivity;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Runtime;
+using System.Text;
+using System.Timers;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Convnet.Common;
 using Convnet.Dialogs;
 using Convnet.Properties;
+using CustomMessageBox.Avalonia;
 using Interop;
 using OxyPlot;
+using OxyPlot.Axes;
 using OxyPlot.Legends;
 using ReactiveUI;
-using System;
-using System.Collections.ObjectModel;
-using System.Reactive;
-using System.Text;
-using System.Timers;
-using System.Linq;
-using Avalonia.Data;
-using Avalonia.Controls.Templates;
-using Avalonia.Media;
-using Avalonia.Threading;
-using CustomMessageBox.Avalonia;
-using System.IO;
-using System.Runtime;
-using OxyPlot.Avalonia;
-using OxyPlot.Axes;
-using Avalonia.Platform.Storage;
-using System.Collections.Generic;
-
+using ReactiveUI.Primitives;
 using Float = System.Single;
 using UInt64 = System.UInt64;
-using ReactiveUI.Primitives.Advanced;
-using ReactiveUI.Primitives;
 
 namespace Convnet.PageViewModels
 {
