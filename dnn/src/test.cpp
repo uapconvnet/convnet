@@ -1,11 +1,11 @@
 #ifndef _WIN32
-  #include <stdlib.h>
-  #define DNN_API extern "C" 
+    #include <stdlib.h>
+    #define DNN_API extern "C" 
 #else
 #ifdef DNN_DLL
-  #define DNN_API extern "C" __declspec(dllimport)
+    #define DNN_API extern "C" __declspec(dllimport)
 #else
-  #define DNN_API extern "C"
+    #define DNN_API extern "C"
 #endif
 #endif
 
@@ -125,7 +125,7 @@ void NewEpoch(UInt64 CurrentCycle, UInt64 CurrentEpoch, UInt64 TotalEpochs, UInt
 void GetTrainingProgress(int seconds = 5, UInt64 trainingSamples = 50000, UInt64 testingSamples = 10000)
 {
     auto info = new dnn::TrainingInfo();
-   
+
     info->State = States::Idle;
     do
     {
@@ -136,13 +136,13 @@ void GetTrainingProgress(int seconds = 5, UInt64 trainingSamples = 50000, UInt64
 
     int barWidth = 40;
     float progress = 0.0f;
-  
+
     while (info->State != States::Completed)
     {
         std::this_thread::sleep_for(std::chrono::seconds(seconds));
         
         DNNGetTrainingInfo(info);
-       
+
         if (info->State == States::Testing || info->State == States::Training)
         {
             if (info->State == States::Testing)
@@ -173,7 +173,7 @@ void GetTrainingProgress(int seconds = 5, UInt64 trainingSamples = 50000, UInt64
             std::cout.flush();
         }
     }
-   
+
     delete info;
 }
 
@@ -194,7 +194,7 @@ int main(int argc, char* argv[])
 #ifdef _WIN32
             gotoEpoch = static_cast<UInt64>(_wtoll(argv[1]));
 #else
-            gotoEpoch = static_cast<UInt>(atoll(argv[1]));
+            gotoEpoch = static_cast<UInt64>(atoll(argv[1]));
 #endif
         }
         catch (std::exception e) 
@@ -212,8 +212,8 @@ int main(int argc, char* argv[])
             gotoEpoch = static_cast<UInt64>(_wtoll(argv[1]));
             gotoCycle = static_cast<UInt64>(_wtoll(argv[2]));
 #else
-            gotoEpoch = static_cast<UInt>(atoll(argv[1]));
-            gotoCycle = static_cast<UInt>(atoll(argv[2]));
+            gotoEpoch = static_cast<UInt64>(atoll(argv[1]));
+            gotoCycle = static_cast<UInt64>(atoll(argv[2]));
 #endif
         }
         catch (std::exception e)

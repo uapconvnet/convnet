@@ -726,10 +726,10 @@ namespace dnn
 		if (sysinfo(&info) == 0)
 		{
 			std::cout << std::string("Available memory: ") << std::to_string(info.freeram*info.mem_unit/1024/1024) << std::string("/") << std::to_string(info.totalram*info.mem_unit/1024/1024) << std::string(" MB") << std::endl;
-			return static_cast<UInt>(info.freeram * info.mem_unit);
+			return static_cast<UInt64>(info.freeram * info.mem_unit);
 		}
 		else
-			return static_cast<UInt>(0);
+			return static_cast<UInt64>(0);
 #endif
 	}
 	
