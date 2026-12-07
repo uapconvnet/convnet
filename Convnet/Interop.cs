@@ -4377,10 +4377,11 @@ namespace Interop
 
         public void SetLocked(bool locked)
         {
-            DNNSetLocked(locked);
             if (Layers == null || LayerCount == 0)
                 return;
-            
+
+            DNNSetLocked(locked);
+
             for (var i = (UInt64)0; i < LayerCount; i++)
                 if (Layers[(int)i].Lockable)
                     Layers[(int)i].LockUpdate = locked;
