@@ -641,6 +641,7 @@ namespace Convnet.PageViewModels
             {
                 if (value != disableLocking)
                 {
+                    this.RaiseAndSetIfChanged(ref disableLocking, value);
                     Settings.Default.DisableLocking = value;
                     Model?.SetDisableLocking(value);
                 }
