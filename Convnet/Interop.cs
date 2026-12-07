@@ -1527,7 +1527,7 @@ namespace Interop
             get { return n; }
             set
             {
-                if (value == n && value == 0)
+                if (value == n || value == 0)
                     return;
 
                 n = value;
@@ -2803,7 +2803,7 @@ namespace Interop
                 if (value == layerIndex)
                     return;
 
-                c = value;
+                layerIndex = value;
                 OnPropertyChanged(nameof(LayerIndex));
             }
         }
@@ -3008,7 +3008,7 @@ namespace Interop
                     return;
 
                 group = value;
-                OnPropertyChanged(nameof(C));
+                OnPropertyChanged(nameof(Group));
             }
         }
         public UInt64 LocalSize
@@ -3570,7 +3570,7 @@ namespace Interop
                 TotalCycles = info.TotalCycles;
                 TotalEpochs = info.TotalEpochs;
                 Cycle = info.Cycle;
-                Epoch = info.Epoch; ;
+                Epoch = info.Epoch;
                 SampleIndex = info.SampleIndex;
 
                 Rate = info.Rate;
@@ -4378,19 +4378,19 @@ namespace Interop
         public void SetLocked(bool locked)
         {
             DNNSetLocked(locked);
-            if (Layers != null)
-            {
-                for (var i = (UInt64)0; i < LayerCount; i++)
-                    if (Layers[(int)i].Lockable)
-                        Layers[(int)i].LockUpdate = locked;
+            if (Layers == null || LayerCount == 0)
+                return;
+            
+            for (var i = (UInt64)0; i < LayerCount; i++)
+                if (Layers[(int)i].Lockable)
+                    Layers[(int)i].LockUpdate = locked;
                 
-                for (var i = LayerCount - 1; i > 0; i--)
-                    if (Layers[(int)i].Lockable)
-                    {
-                        Layers[(int)i].LockUpdate = false;
-                        return;
-                    }
-            }
+            for (var i = LayerCount - 1; i > 0; i--)
+                if (Layers[(int)i].Lockable)
+                {
+                    Layers[(int)i].LockUpdate = false;
+                    return;
+                }            
         }
 
         public void SetLayerLocked(UInt64 layerIndex, bool locked)
