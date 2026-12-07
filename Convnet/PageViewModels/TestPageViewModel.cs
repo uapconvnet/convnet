@@ -16,7 +16,7 @@ using System.Runtime.CompilerServices;
 using System.Timers;
 
 using Float = System.Single;
-using UInt = System.UInt64;
+using UInt64 = System.UInt64;
 
 namespace Convnet.PageViewModels
 {
@@ -249,7 +249,7 @@ namespace Convnet.PageViewModels
             //Dispatcher.UIThread.Post(() => LayerIndexChanged(this, null), DispatcherPriority.Render);
         }
 
-        private void TestProgress(UInt BatchSize, UInt SampleIndex, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, DNNStates State, DNNTaskStates TaskState)
+        private void TestProgress(UInt64 BatchSize, UInt64 SampleIndex, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState)
         {
             if (State != DNNStates.Completed)
             {
@@ -274,7 +274,7 @@ namespace Convnet.PageViewModels
                         ProgressText = string.Format(stringTesting, SampleIndex, PageVM.Model.BatchSize, AvgTestLoss, TestErrors, TestErrorPercentage, 100 - TestErrorPercentage);
 
                         PageVM.Model.Stop();
-                        PageVM.Model.SetCostIndex((UInt)costLayersComboBox.SelectedIndex);
+                        PageVM.Model.SetCostIndex((UInt64)costLayersComboBox.SelectedIndex);
                         PageVM.Model.GetConfusionMatrix();
                         
                         if (ConfusionDataView != null)

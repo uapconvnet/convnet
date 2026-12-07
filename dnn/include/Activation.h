@@ -683,7 +683,7 @@ namespace dnn
 							auto fwd = std::make_unique<dnnl::eltwise_forward>(dnnl::eltwise_forward(*fwdDesc));
 							auto bwd = std::make_unique<dnnl::eltwise_backward>(dnnl::eltwise_backward(*bwdDesc));
 #endif							
-							const auto size = UInt(N * C * H * W);
+							const auto size = UInt64(N * C * H * W);
 							const auto part = (size / 2ull) + (size / 4ull);
 
 							const auto margin = Float(1.5);
@@ -874,17 +874,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			auto alpha = Alpha;
 			auto beta = Beta;
@@ -1005,7 +1005,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			switch (ActivationFunction)
 			{
@@ -1066,7 +1066,7 @@ namespace dnn
 							if (!plain)
 							{
 								if (!InplaceBwd)
-									for_i(batchSize, threads, [=](UInt n)
+									for_i(batchSize, threads, [=](UInt64 n)
 									{
 										const auto start = n * PaddedC;
 										for (auto c = start; c < start + PaddedC; c += VectorSize)
@@ -1079,7 +1079,7 @@ namespace dnn
 										}
 									});
 								else
-									for_i(batchSize, threads, [=](UInt n)
+									for_i(batchSize, threads, [=](UInt64 n)
 									{
 										const auto start = n * PaddedC;
 										for (auto c = start; c < start + PaddedC; c += VectorSize)
@@ -1087,7 +1087,7 @@ namespace dnn
 									});
 							}
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * C;
 									for (auto c = start; c < start + C; c++)
@@ -1105,14 +1105,14 @@ namespace dnn
 							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
 
 							if (!plain)
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * PaddedC;
 									for (auto c = start; c < start + PaddedC; c += VectorSize)
 										Func.fVec(VecFloat().load_a(&InputLayer->Neurons[c]), Alpha, Beta).store_a(&Neurons[c]);
 								});
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * C;
 									for (auto c = start; c < start + C; c++)
@@ -1185,7 +1185,7 @@ namespace dnn
 							if (!plain)
 							{
 								if (!InplaceBwd)
-									for_i(batchSize, threads, [=](UInt n)
+									for_i(batchSize, threads, [=](UInt64 n)
 									{
 										for (auto c = 0ull; c < PaddedC; c += VectorSize)
 										{
@@ -1200,7 +1200,7 @@ namespace dnn
 										}
 									});
 								else
-									for_i(batchSize, threads, [=](UInt n)
+									for_i(batchSize, threads, [=](UInt64 n)
 									{
 										for (auto c = 0ull; c < PaddedC; c += VectorSize)
 										{
@@ -1211,7 +1211,7 @@ namespace dnn
 									});
 							}
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{
@@ -1233,7 +1233,7 @@ namespace dnn
 
 							if (!plain)
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
 									{
@@ -1245,7 +1245,7 @@ namespace dnn
 							}
 							else
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{
@@ -1289,7 +1289,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);
@@ -1345,14 +1345,14 @@ namespace dnn
 						if (InplaceBwd)
 						{
 							if (!plain)
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * PaddedC;
 									for (auto c = start; c < start + PaddedC; c += VectorSize)
 										(Func.dfVec(VecFloat().load_a(&InputLayer->Neurons[c]), Alpha, Beta), VecFloat().load_a(&InputLayerBwd->NeuronsD1[c])).store_a(&InputLayerBwd->NeuronsD1[c]);
 								});
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * C;
 									for (auto c = start; c < start + C; c++)
@@ -1362,14 +1362,14 @@ namespace dnn
 						else
 						{
 							if (!plain)
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * PaddedC;
 									for (auto c = start; c < start + PaddedC; c += VectorSize)
 										mul_add(Func.dfVec(VecFloat().load_a(&InputLayer->Neurons[c]), Alpha, Beta), VecFloat().load_a(&NeuronsD1[c]), VecFloat().load_a(&InputLayerBwd->NeuronsD1[c])).store_a(&InputLayerBwd->NeuronsD1[c]);
 								});
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto start = n * C;
 									for (auto c = start; c < start + C; c++)
@@ -1430,7 +1430,7 @@ namespace dnn
 						if (InplaceBwd)
 						{
 							if (!plain)
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
 									{
@@ -1440,7 +1440,7 @@ namespace dnn
 									}
 								});
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{
@@ -1453,7 +1453,7 @@ namespace dnn
 						else
 						{
 							if (!plain)
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
 									{
@@ -1463,7 +1463,7 @@ namespace dnn
 									}
 								});
 							else
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{

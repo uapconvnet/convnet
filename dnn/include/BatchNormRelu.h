@@ -85,17 +85,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -161,7 +161,7 @@ namespace dnn
 			return WeightCount > 0 && Scaling;
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			if (!training)
 			{
@@ -245,7 +245,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

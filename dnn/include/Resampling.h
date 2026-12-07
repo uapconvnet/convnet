@@ -27,7 +27,7 @@ namespace dnn
 		const Float FactorW;
 
 		Resampling(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const Algorithms algorithm, const Float factorH, const Float factorW) :
-			Layer(device, format, name, LayerTypes::Resampling, 0, 0, inputs[0]->C, inputs[0]->D, static_cast<UInt>(inputs[0]->H * double(factorH)), static_cast<UInt>(inputs[0]->W * double(factorW)), 0, 0, 0, inputs),
+			Layer(device, format, name, LayerTypes::Resampling, 0, 0, inputs[0]->C, inputs[0]->D, static_cast<UInt64>(inputs[0]->H * double(factorH)), static_cast<UInt64>(inputs[0]->W * double(factorW)), 0, 0, 0, inputs),
 			Algorithm(algorithm),
 			FactorH(factorH),
 			FactorW(factorW)
@@ -37,8 +37,8 @@ namespace dnn
 
 		void UpdateResolution() final override
 		{
-			H = static_cast<UInt>(std::trunc(double(InputLayer->H) * double(FactorH)));
-			W = static_cast<UInt>(std::trunc(double(InputLayer->W) * double(FactorW)));
+			H = static_cast<UInt64>(std::trunc(double(InputLayer->H) * double(FactorH)));
+			W = static_cast<UInt64>(std::trunc(double(InputLayer->W) * double(FactorW)));
 		}
 
 		std::string GetDescription() const final override
@@ -51,17 +51,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			dnnl::algorithm algorithm;
 			switch (Algorithm)
@@ -102,7 +102,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto dstMem = dnnl::memory(*DstMemDesc, Device.engine, Neurons.data());
@@ -123,7 +123,7 @@ namespace dnn
 #endif
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

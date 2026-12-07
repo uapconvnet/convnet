@@ -23,20 +23,20 @@ using namespace dnn;
 
 DNN_API bool DNNStochasticEnabled();
 DNN_API void DNNSetLocked(const bool locked);
-DNN_API bool DNNSetLayerLocked(const UInt layerIndex, const bool locked);
+DNN_API bool DNNSetLayerLocked(const UInt64 layerIndex, const bool locked);
 DNN_API void DNNPersistOptimizer(const bool persist);
 DNN_API void DNNDisableLocking(const bool disable);
-DNN_API void DNNGetConfusionMatrix(const UInt costLayerIndex, UInt* confusionMatrix);
-DNN_API void DNNGetLayerInputs(const UInt layerIndex, UInt* inputs);
-DNN_API void DNNGetLayerInfo(const UInt layerIndex, dnn::LayerInfo* info);
+DNN_API void DNNGetConfusionMatrix(const UInt64 costLayerIndex, UInt64* confusionMatrix);
+DNN_API void DNNGetLayerInputs(const UInt64 layerIndex, UInt64* inputs);
+DNN_API void DNNGetLayerInfo(const UInt64 layerIndex, dnn::LayerInfo* info);
 DNN_API void DNNSetNewEpochDelegate(void* newEpoch);
 DNN_API void DNNModelDispose();
 DNN_API void DNNDataproviderDispose();
 DNN_API bool DNNBatchNormUsed();
 DNN_API void DNNResetWeights();
-DNN_API void DNNResetLayerWeights(const UInt layerIndex);
-DNN_API void DNNAddTrainingRate(const dnn::TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt trainSamples);
-DNN_API void DNNAddTrainingRateSGDR(const dnn::TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt gotoCycle, const UInt trainSamples);
+DNN_API void DNNResetLayerWeights(const UInt64 layerIndex);
+DNN_API void DNNAddTrainingRate(const dnn::TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 trainSamples);
+DNN_API void DNNAddTrainingRateSGDR(const dnn::TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 gotoCycle, const UInt64 trainSamples);
 DNN_API void DNNClearTrainingStrategies();
 DNN_API void DNNSetUseTrainingStrategy(const bool enable);
 DNN_API void DNNAddTrainingStrategy(const dnn::TrainingStrategy& strategy);
@@ -51,26 +51,26 @@ DNN_API void DNNGetTestingInfo(dnn::TestingInfo* info);
 DNN_API void DNNGetModelInfo(dnn::ModelInfo* info);
 DNN_API void DNNSetOptimizer(const dnn::Optimizers strategy);
 DNN_API void DNNResetOptimizer();
-DNN_API void DNNRefreshStatistics(const UInt layerIndex, dnn::StatsInfo* info);
-DNN_API bool DNNGetInputSnapShot(Float* snapshot, UInt* label);
+DNN_API void DNNRefreshStatistics(const UInt64 layerIndex, dnn::StatsInfo* info);
+DNN_API bool DNNGetInputSnapShot(Float* snapshot, UInt64* label);
 DNN_API bool DNNCheck(char* definition, dnn::CheckMsg& checkMsg);
 DNN_API int DNNLoad(const char* fileName, dnn::CheckMsg& checkMsg);
 DNN_API int DNNRead(const char* definition, dnn::CheckMsg& checkMsg);
 DNN_API void DNNDataprovider(const char* directory);
 DNN_API int DNNLoadWeights(const char* fileName, const bool persistOptimizer);
 DNN_API int DNNSaveWeights(const char* fileName, const bool persistOptimizer);
-DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt layerIndex, const bool persistOptimizer);
-DNN_API int DNNSaveLayerWeights(const char* fileName, const UInt layerIndex, const bool persistOptimizer);
-DNN_API void DNNGetLayerWeights(const UInt layerIndex, Float* weights, Float* biases);
-DNN_API void DNNSetCostIndex(const UInt index);
-DNN_API void DNNGetCostInfo(const UInt costIndex, dnn::CostInfo* info);
-DNN_API void DNNGetImage(const UInt layer, const Byte fillColor, Byte* image);
+DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt64 layerIndex, const bool persistOptimizer);
+DNN_API int DNNSaveLayerWeights(const char* fileName, const UInt64 layerIndex, const bool persistOptimizer);
+DNN_API void DNNGetLayerWeights(const UInt64 layerIndex, Float* weights, Float* biases);
+DNN_API void DNNSetCostIndex(const UInt64 index);
+DNN_API void DNNGetCostInfo(const UInt64 costIndex, dnn::CostInfo* info);
+DNN_API void DNNGetImage(const UInt64 layer, const Byte fillColor, Byte* image);
 DNN_API bool DNNSetFormat(const bool plain);
 DNN_API dnn::Optimizers GetOptimizer();
 DNN_API bool DNNClearLog();
 //DNN_API void DNNPrintModel(const char* fileName);
 
-std::string ToTime(UInt nanoseconds)
+std::string ToTime(UInt64 nanoseconds)
 {
     auto seconds = nanoseconds / 1000000000ull;
     auto hours = seconds / 3600ull;
@@ -80,7 +80,7 @@ std::string ToTime(UInt nanoseconds)
     return  ((hours <  10ull ? std::string("0") : std::string("")) + std::to_string(hours) + std::string(":") + (minutes < 10ull ? std::string("0") : std::string("")) + std::to_string(minutes) + std::string(":") + (seconds < 10ull ? std::string("0") : std::string("")) + std::to_string(seconds));
 }
 
-void NewEpoch(UInt CurrentCycle, UInt CurrentEpoch, UInt TotalEpochs, UInt Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt ColorAngle, Float Distortion, UInt Interpolation, Float Scaling, Float Rotation, Float MaximumRate, UInt N, UInt D, UInt H, UInt W, UInt PadD, UInt PadH, UInt PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, UInt ElapsedNanoSeconds)
+void NewEpoch(UInt64 CurrentCycle, UInt64 CurrentEpoch, UInt64 TotalEpochs, UInt64 Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, UInt64 Interpolation, Float Scaling, Float Rotation, Float MaximumRate, UInt64 N, UInt64 D, UInt64 H, UInt64 W, UInt64 PadD, UInt64 PadH, UInt64 PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, UInt64 ElapsedNanoSeconds)
 {
     std::cout << std::string("Cycle: ") << std::to_string(CurrentCycle) << std::string("  Epoch: ") << std::to_string(CurrentEpoch) << std::string("  Train Accuracy: ") << FloatToStringFixed(TrainAccuracy, 2) << std::string("%  Test Accuracy: ") << FloatToStringFixed(TestAccuracy, 2) << std::string("%  Duration: ") + ToTime(ElapsedNanoSeconds) + std::string("                                                                           ") << std::endl;
     std::cout.flush();
@@ -122,7 +122,7 @@ void NewEpoch(UInt CurrentCycle, UInt CurrentEpoch, UInt TotalEpochs, UInt Optim
     DNN_UNREF_PAR(TestErrors);
 }
 
-void GetTrainingProgress(int seconds = 5, UInt trainingSamples = 50000, UInt testingSamples = 10000)
+void GetTrainingProgress(int seconds = 5, UInt64 trainingSamples = 50000, UInt64 testingSamples = 10000)
 {
     auto info = new dnn::TrainingInfo();
    
@@ -192,7 +192,7 @@ int main(int argc, char* argv[])
         try
         {
 #ifdef _WIN32
-            gotoEpoch = static_cast<UInt>(_wtoll(argv[1]));
+            gotoEpoch = static_cast<UInt64>(_wtoll(argv[1]));
 #else
             gotoEpoch = static_cast<UInt>(atoll(argv[1]));
 #endif
@@ -209,8 +209,8 @@ int main(int argc, char* argv[])
         try
         {
 #ifdef _WIN32
-            gotoEpoch = static_cast<UInt>(_wtoll(argv[1]));
-            gotoCycle = static_cast<UInt>(_wtoll(argv[2]));
+            gotoEpoch = static_cast<UInt64>(_wtoll(argv[1]));
+            gotoCycle = static_cast<UInt64>(_wtoll(argv[2]));
 #else
             gotoEpoch = static_cast<UInt>(atoll(argv[1]));
             gotoCycle = static_cast<UInt>(atoll(argv[2]));

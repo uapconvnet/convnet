@@ -24,7 +24,7 @@ namespace dnn
 		bool reorderBwdDataDiffDst;
 		
 	public:
-		Dense(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const UInt c, const std::vector<Layer*>& inputs, const bool hasBias) :
+		Dense(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const UInt64 c, const std::vector<Layer*>& inputs, const bool hasBias) :
 			Layer(device, format, name, LayerTypes::Dense, c * inputs[0]->CDHW(), c, c, 1, 1, 1, 0, 0, 0, inputs, hasBias),
 			reorderFwdSrc(false),
 			reorderBwdWeightsSrc(false),
@@ -48,17 +48,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return InputLayer->CDHW();
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return CDHW();
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			std::vector<dnnl::memory::desc> memDesc;
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
@@ -125,7 +125,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderFwdSrc ? dnnl::memory(fwdDesc->src_desc(), Device.engine) : memSrc;
@@ -157,7 +157,7 @@ namespace dnn
 #endif		
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

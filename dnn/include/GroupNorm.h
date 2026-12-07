@@ -23,12 +23,12 @@ namespace dnn
 		bool reorderBwdDiffDst;
 
 	public:
-		const UInt Groups;
+		const UInt64 Groups;
 		const Float Eps;
 		FloatVector Mean;
 		FloatVector Variance;
 
-		GroupNorm(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const bool scaling = true, const UInt groups = 32ull, const Float eps = Float(1e-06), const bool hasBias = true) :
+		GroupNorm(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const bool scaling = true, const UInt64 groups = 32ull, const Float eps = Float(1e-06), const bool hasBias = true) :
 			Layer(device, format, name, LayerTypes::GroupNorm, inputs[0]->C, inputs[0]->C, inputs[0]->C, inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs, hasBias, scaling),
 			Groups(groups),
 			Eps(eps),
@@ -76,17 +76,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -153,7 +153,7 @@ namespace dnn
 			return WeightCount > 0 && Scaling;
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			if (!training)
 			{
@@ -242,7 +242,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

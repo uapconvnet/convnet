@@ -11,7 +11,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using CsvHelper;
 using Float = System.Single;
-using UInt = System.UInt64;
+using UInt64 = System.UInt64;
 
 
 namespace Interop
@@ -205,21 +205,21 @@ namespace Interop
         public Float L2Penalty;
         public Float Dropout;
         public Float Eps;
-        public UInt N;
-        public UInt D;
-        public UInt H;
-        public UInt W;
-        public UInt PadD;
-        public UInt PadH;
-        public UInt PadW;
-        public UInt Cycles;
-        public UInt Epochs;
-        public UInt EpochMultiplier;
+        public UInt64 N;
+        public UInt64 D;
+        public UInt64 H;
+        public UInt64 W;
+        public UInt64 PadD;
+        public UInt64 PadH;
+        public UInt64 PadW;
+        public UInt64 Cycles;
+        public UInt64 Epochs;
+        public UInt64 EpochMultiplier;
         public Float MaximumRate;
         public Float MinimumRate;
         public Float FinalRate;
         public Float Gamma;
-        public UInt DecayAfterEpochs;
+        public UInt64 DecayAfterEpochs;
         public Float DecayFactor;
         [MarshalAs(UnmanagedType.U1)]
         public bool HorizontalFlip;
@@ -231,7 +231,7 @@ namespace Interop
         public bool CutMix;
         public Float AutoAugment;
         public Float ColorCast;
-        public UInt ColorAngle;
+        public UInt64 ColorAngle;
         public Float Distortion;
         public Interpolations Interpolation;
         public Float Scaling;
@@ -275,7 +275,7 @@ namespace Interop
             Rotation = (Float)10.0;
 		}
 
-        public TrainingRate(Optimizers optimizer, Float momentum, Float beta2, Float l2penalty, Float dropout, Float eps, UInt n, UInt d, UInt h, UInt w, UInt padD, UInt padH, UInt padW, UInt cycles, UInt epochs, UInt epochMultiplier, Float maximumRate, Float minimumRate, Float finalRate, Float gamma, UInt decayAfterEpochs, Float decayFactor, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt colorAngle, Float distortion, Interpolations interpolation, Float scaling, Float rotation)
+        public TrainingRate(Optimizers optimizer, Float momentum, Float beta2, Float l2penalty, Float dropout, Float eps, UInt64 n, UInt64 d, UInt64 h, UInt64 w, UInt64 padD, UInt64 padH, UInt64 padW, UInt64 cycles, UInt64 epochs, UInt64 epochMultiplier, Float maximumRate, Float minimumRate, Float finalRate, Float gamma, UInt64 decayAfterEpochs, Float decayFactor, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt64 colorAngle, Float distortion, Interpolations interpolation, Float scaling, Float rotation)
         {
             Optimizer = optimizer;
             Momentum = momentum;
@@ -318,13 +318,13 @@ namespace Interop
     public struct TrainingStrategy
     {
         public Float Epochs;
-        public UInt N;
-        public UInt D;
-        public UInt H;
-        public UInt W;
-        public UInt PadD;
-        public UInt PadH;
-        public UInt PadW;
+        public UInt64 N;
+        public UInt64 D;
+        public UInt64 H;
+        public UInt64 W;
+        public UInt64 PadD;
+        public UInt64 PadH;
+        public UInt64 PadW;
         public Float Momentum;
         public Float Beta2;
         public Float Gamma;
@@ -340,7 +340,7 @@ namespace Interop
         public bool CutMix;
         public Float AutoAugment;
         public Float ColorCast;
-        public UInt ColorAngle;
+        public UInt64 ColorAngle;
         public Float Distortion;
         public Interpolations Interpolation;
         public Float Scaling;
@@ -375,7 +375,7 @@ namespace Interop
             Rotation = (Float)10.0;
 		}
 
-		public TrainingStrategy(Float epochs, UInt n, UInt d, UInt h, UInt w, UInt padD, UInt padH, UInt padW, Float momentum, Float beta2, Float gamma, Float l2penalty, Float dropout, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt colorAngle, Float distortion, Interpolations interpolation, Float scaling, Float rotation)
+		public TrainingStrategy(Float epochs, UInt64 n, UInt64 d, UInt64 h, UInt64 w, UInt64 padD, UInt64 padH, UInt64 padW, Float momentum, Float beta2, Float gamma, Float l2penalty, Float dropout, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt64 colorAngle, Float distortion, Interpolations interpolation, Float scaling, Float rotation)
         {
             Epochs = epochs;
             N = n;
@@ -433,14 +433,14 @@ namespace Interop
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     struct CheckMsg
     {
-        public UInt Row;
-        public UInt Column;
+        public UInt64 Row;
+        public UInt64 Column;
         [MarshalAs(UnmanagedType.U1)]
         public bool Error;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 512)]
         public string Message;
 
-        public CheckMsg(UInt row = 0, UInt column = 0, string message = "", bool error = true)
+        public CheckMsg(UInt64 row = 0, UInt64 column = 0, string message = "", bool error = true)
         {
             Row = row;
             Column = column;
@@ -456,14 +456,14 @@ namespace Interop
         public string Name;
         public Datasets Dataset;
         public Costs CostFunction;
-        public UInt LayerCount;
-        public UInt CostLayerCount;
-        public UInt CostIndex;
-        public UInt GroupIndex;
-        public UInt LabelIndex;
-        public UInt Hierarchies;
-        public UInt TrainSamplesCount;
-        public UInt TestSamplesCount;
+        public UInt64 LayerCount;
+        public UInt64 CostLayerCount;
+        public UInt64 CostIndex;
+        public UInt64 GroupIndex;
+        public UInt64 LabelIndex;
+        public UInt64 Hierarchies;
+        public UInt64 TrainSamplesCount;
+        public UInt64 TestSamplesCount;
         [MarshalAs(UnmanagedType.U1)]
         public bool DisableLocking;
         [MarshalAs(UnmanagedType.U1)]
@@ -477,11 +477,11 @@ namespace Interop
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     public struct TrainingInfo
     {
-        public UInt TotalCycles;
-        public UInt TotalEpochs;
-        public UInt Cycle;
-        public UInt Epoch;
-        public UInt SampleIndex;
+        public UInt64 TotalCycles;
+        public UInt64 TotalEpochs;
+        public UInt64 Cycle;
+        public UInt64 Epoch;
+        public UInt64 SampleIndex;
         public Float Rate;
         public Optimizers Optimizer;
         public Float Momentum;
@@ -489,11 +489,11 @@ namespace Interop
         public Float Gamma;
         public Float L2Penalty;
         public Float Dropout;
-        public UInt BatchSize;
-        public UInt Height;
-        public UInt Width;
-        public UInt PadH;
-        public UInt PadW;
+        public UInt64 BatchSize;
+        public UInt64 Height;
+        public UInt64 Width;
+        public UInt64 PadH;
+        public UInt64 PadW;
         [MarshalAs(UnmanagedType.U1)]
         public bool HorizontalFlip;
         [MarshalAs(UnmanagedType.U1)]
@@ -504,17 +504,17 @@ namespace Interop
         public bool CutMix;
         public Float AutoAugment;
         public Float ColorCast;
-        public UInt ColorAngle;
+        public UInt64 ColorAngle;
         public Float Distortion;
         public Interpolations Interpolation;
         public Float Scaling;
         public Float Rotation;
         public Float AvgTrainLoss;
         public Float TrainErrorPercentage;
-        public UInt TrainErrors;
+        public UInt64 TrainErrors;
         public Float AvgTestLoss;
         public Float TestErrorPercentage;
-        public UInt TestErrors;
+        public UInt64 TestErrors;
         public Float SampleSpeed;
         public States State;
         public TaskStates TaskState;
@@ -523,19 +523,19 @@ namespace Interop
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     public struct TestingInfo
     {
-        public UInt TotalCycles;
-        public UInt TotalEpochs;
-        public UInt Cycle;
-        public UInt Epoch;
-        public UInt SampleIndex;
-        public UInt BatchSize;
-        public UInt Height;
-        public UInt Width;
-        public UInt PadH;
-        public UInt PadW;
+        public UInt64 TotalCycles;
+        public UInt64 TotalEpochs;
+        public UInt64 Cycle;
+        public UInt64 Epoch;
+        public UInt64 SampleIndex;
+        public UInt64 BatchSize;
+        public UInt64 Height;
+        public UInt64 Width;
+        public UInt64 PadH;
+        public UInt64 PadW;
         public Float AvgTestLoss;
         public Float TestErrorPercentage;
-        public UInt TestErrors;
+        public UInt64 TestErrors;
         public Float SampleSpeed;
         public States State;
         public TaskStates TaskState;
@@ -553,35 +553,35 @@ namespace Interop
         public Algorithms Algorithm;
         public ReduceOperations ReduceOperation;
         public Costs Cost;
-        public UInt NeuronCount;
-        public UInt WeightCount;
-        public UInt BiasesCount;
-        public UInt LayerIndex;
-        public UInt InputsCount;
-        public UInt C;
-        public UInt D;
-        public UInt H;
-        public UInt W;
-        public UInt PadD;
-        public UInt PadH;
-        public UInt PadW;
-        public UInt KernelH;
-        public UInt KernelW;
-        public UInt StrideH;
-        public UInt StrideW;
-        public UInt DilationH;
-        public UInt DilationW;
-        public UInt Multiplier;
-        public UInt Groups;
-        public UInt Group;
-        public UInt LocalSize;
+        public UInt64 NeuronCount;
+        public UInt64 WeightCount;
+        public UInt64 BiasesCount;
+        public UInt64 LayerIndex;
+        public UInt64 InputsCount;
+        public UInt64 C;
+        public UInt64 D;
+        public UInt64 H;
+        public UInt64 W;
+        public UInt64 PadD;
+        public UInt64 PadH;
+        public UInt64 PadW;
+        public UInt64 KernelH;
+        public UInt64 KernelW;
+        public UInt64 StrideH;
+        public UInt64 StrideW;
+        public UInt64 DilationH;
+        public UInt64 DilationW;
+        public UInt64 Multiplier;
+        public UInt64 Groups;
+        public UInt64 Group;
+        public UInt64 LocalSize;
         public Float Dropout;
         public Float LabelTrue;
         public Float LabelFalse;
         public Float Weight;
-        public UInt GroupIndex;
-        public UInt LabelIndex;
-        public UInt InputC;
+        public UInt64 GroupIndex;
+        public UInt64 LabelIndex;
+        public UInt64 InputC;
         public Float Alpha;
         public Float Beta;
         public Float K;
@@ -604,11 +604,11 @@ namespace Interop
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     struct CostInfo
     {
-        public UInt TrainErrors;
+        public UInt64 TrainErrors;
         public Float TrainLoss;
         public Float AvgTrainLoss;
         public Float TrainErrorPercentage;
-        public UInt TestErrors;
+        public UInt64 TestErrors;
         public Float TestLoss;
         public Float AvgTestLoss;
         public Float TestErrorPercentage;
@@ -852,24 +852,24 @@ namespace Interop
     public class DNNCostLayer
     {
         public DNNCosts CostFunction;
-        public UInt LayerIndex;
-        public UInt GroupIndex;
-        public UInt LabelIndex;
-        public UInt ClassCount;
+        public UInt64 LayerIndex;
+        public UInt64 GroupIndex;
+        public UInt64 LabelIndex;
+        public UInt64 ClassCount;
         public string Name;
         public Float Weight;
-        public UInt TrainErrors;
+        public UInt64 TrainErrors;
         public Float TrainLoss;
         public Float AvgTrainLoss;
         public Float TrainErrorPercentage;
         public Float TrainAccuracy;
-        public UInt TestErrors;
+        public UInt64 TestErrors;
         public Float TestLoss;
         public Float AvgTestLoss;
         public Float TestErrorPercentage;
         public Float TestAccuracy;
 
-        public DNNCostLayer(DNNCosts costFunction, UInt layerIndex, UInt groupIndex, UInt labelIndex, UInt classCount, string name, Float weight)
+        public DNNCostLayer(DNNCosts costFunction, UInt64 layerIndex, UInt64 groupIndex, UInt64 labelIndex, UInt64 classCount, string name, Float weight)
         {
             CostFunction = costFunction;
             LayerIndex = layerIndex;
@@ -905,21 +905,21 @@ namespace Interop
         private Float l2Penalty = (Float)0.0005;
         private Float dropout = (Float)0;
         private Float eps = (Float)1E-08;
-        private UInt n = 128;
-        private UInt d = 1;
-        private UInt h = 32;
-        private UInt w = 32;
-        private UInt padD = 0;
-        private UInt padH = 4;
-        private UInt padW = 4;
-        private UInt cycles = 1;
-        private UInt epochs = 200;
-        private UInt epochMultiplier = 1;
+        private UInt64 n = 128;
+        private UInt64 d = 1;
+        private UInt64 h = 32;
+        private UInt64 w = 32;
+        private UInt64 padD = 0;
+        private UInt64 padH = 4;
+        private UInt64 padW = 4;
+        private UInt64 cycles = 1;
+        private UInt64 epochs = 200;
+        private UInt64 epochMultiplier = 1;
         private Float maximumRate = (Float)0.05;
         private Float minimumRate = (Float)0.0001;
         private Float finalRate = (Float)0.1;
         private Float gamma = (Float)0.003;
-        private UInt decayAfterEpochs = 1;
+        private UInt64 decayAfterEpochs = 1;
         private Float decayFactor = (Float)1;
         private bool horizontalFlip = false;
         private bool verticalFlip = false;
@@ -928,7 +928,7 @@ namespace Interop
         private bool cutMix = false;
         private Float autoAugment = (Float)0;
         private Float colorCast = (Float)0;
-        private UInt colorAngle = 0;
+        private UInt64 colorAngle = 0;
         private Float distortion = (Float)0;
         private DNNInterpolations interpolation = DNNInterpolations.Linear;
         private Float scaling = (Float)10;
@@ -1016,7 +1016,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Eps));
             }
         }
-        public UInt N
+        public UInt64 N
         {
             get { return n; }
             set
@@ -1030,7 +1030,7 @@ namespace Interop
                 OnPropertyChanged(nameof(N));
             }
         }
-        public UInt D
+        public UInt64 D
         {
             get { return d; }
             set
@@ -1044,7 +1044,7 @@ namespace Interop
                 OnPropertyChanged(nameof(D));
             }
         }
-        public UInt H
+        public UInt64 H
         {
             get { return h; }
             set
@@ -1058,7 +1058,7 @@ namespace Interop
                 OnPropertyChanged(nameof(H));
             }
         }
-        public UInt W
+        public UInt64 W
         {
             get { return w; }
             set
@@ -1072,7 +1072,7 @@ namespace Interop
                 OnPropertyChanged(nameof(W));
             }
         }
-        public UInt PadD
+        public UInt64 PadD
         {
             get { return padD; }
             set
@@ -1084,7 +1084,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadD));
             }
         }
-        public UInt PadH
+        public UInt64 PadH
         {
             get { return padH; }
             set
@@ -1098,7 +1098,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadH));
             }
         }
-        public UInt PadW
+        public UInt64 PadW
         {
             get { return padW; }
             set
@@ -1109,7 +1109,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadW));
             }
         }
-        public UInt Cycles
+        public UInt64 Cycles
         {
             get { return cycles; }
             set
@@ -1123,7 +1123,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Cycles));
             }
         }
-        public UInt Epochs
+        public UInt64 Epochs
         {
             get { return epochs; }
             set
@@ -1137,7 +1137,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Epochs));
             }
         }
-        public UInt EpochMultiplier
+        public UInt64 EpochMultiplier
         {
             get { return epochMultiplier; }
             set
@@ -1207,7 +1207,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Gamma));
             }
         }
-        public UInt DecayAfterEpochs
+        public UInt64 DecayAfterEpochs
         {
             get { return decayAfterEpochs; }
             set
@@ -1326,7 +1326,7 @@ namespace Interop
                 OnPropertyChanged(nameof(ColorCast));
             }
         }
-        public UInt ColorAngle
+        public UInt64 ColorAngle
         {
             get { return colorAngle; }
             set
@@ -1434,7 +1434,7 @@ namespace Interop
             rotation = 12;
         }
 
-        public DNNTrainingRate(DNNOptimizers optimizer, Float momentum, Float beta2, Float l2penalty, Float dropout, Float eps, UInt n, UInt d, UInt h, UInt w, UInt padD, UInt padH, UInt padW, UInt cycles, UInt epochs, UInt epochMultiplier, Float maximumRate, Float minimumRate, Float finalRate, Float gamma, UInt decayAfterEpochs, Float decayFactor, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation)
+        public DNNTrainingRate(DNNOptimizers optimizer, Float momentum, Float beta2, Float l2penalty, Float dropout, Float eps, UInt64 n, UInt64 d, UInt64 h, UInt64 w, UInt64 padD, UInt64 padH, UInt64 padW, UInt64 cycles, UInt64 epochs, UInt64 epochMultiplier, Float maximumRate, Float minimumRate, Float finalRate, Float gamma, UInt64 decayAfterEpochs, Float decayFactor, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt64 colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation)
         {
             Optimizer = optimizer;
             Momentum = momentum;
@@ -1485,13 +1485,13 @@ namespace Interop
         public virtual event PropertyChangedEventHandler? PropertyChanged;
 
         private Float epochs = (Float)1;
-        private UInt n = 128;
-        private UInt d = 1;
-        private UInt h = 32;
-        private UInt w = 32;
-        private UInt padD = 0;
-        private UInt padH = 4;
-        private UInt padW = 4;
+        private UInt64 n = 128;
+        private UInt64 d = 1;
+        private UInt64 h = 32;
+        private UInt64 w = 32;
+        private UInt64 padD = 0;
+        private UInt64 padH = 4;
+        private UInt64 padW = 4;
         private Float momentum = (Float)0.9;
         private Float beta2 = (Float)0.999;
         private Float gamma = (Float)0.003;
@@ -1504,7 +1504,7 @@ namespace Interop
         private bool cutMix = false;
         private Float autoAugment = (Float)0;
         private Float colorCast = (Float)0;
-        private UInt colorAngle = 0;
+        private UInt64 colorAngle = 0;
         private Float distortion = (Float)0;
         private DNNInterpolations interpolation = DNNInterpolations.Linear;
         private Float scaling = (Float)10;
@@ -1522,7 +1522,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Epochs));
             }
         }
-        public UInt N
+        public UInt64 N
         {
             get { return n; }
             set
@@ -1534,7 +1534,7 @@ namespace Interop
                 OnPropertyChanged(nameof(N));
             }
         }
-        public UInt D
+        public UInt64 D
         {
             get { return d; }
             set
@@ -1546,7 +1546,7 @@ namespace Interop
                 OnPropertyChanged(nameof(D));
             }
         }
-        public UInt H
+        public UInt64 H
         {
             get { return h; }
             set
@@ -1558,7 +1558,7 @@ namespace Interop
                 OnPropertyChanged(nameof(H));
             }
         }
-        public UInt W
+        public UInt64 W
         {
             get { return w; }
             set
@@ -1570,7 +1570,7 @@ namespace Interop
                 OnPropertyChanged(nameof(W));
             }
         }
-        public UInt PadD
+        public UInt64 PadD
         {
             get { return padD; }
             set
@@ -1582,7 +1582,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadD));
             }
         }
-        public UInt PadH
+        public UInt64 PadH
         {
             get { return padH; }
             set
@@ -1594,7 +1594,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadH));
             }
         }
-        public UInt PadW
+        public UInt64 PadW
         {
             get { return padW; }
             set
@@ -1750,7 +1750,7 @@ namespace Interop
                 OnPropertyChanged(nameof(ColorCast));
             }
         }
-        public UInt ColorAngle
+        public UInt64 ColorAngle
         {
             get { return colorAngle; }
             set
@@ -1842,7 +1842,7 @@ namespace Interop
             rotation = (Float)12;
         }
 
-        public DNNTrainingStrategy(Float epochs, UInt n, UInt d, UInt h, UInt w, UInt padD, UInt padH, UInt padW, Float momentum, Float beta2, Float gamma, Float l2penalty, Float dropout, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation)
+        public DNNTrainingStrategy(Float epochs, UInt64 n, UInt64 d, UInt64 h, UInt64 w, UInt64 padD, UInt64 padH, UInt64 padW, Float momentum, Float beta2, Float gamma, Float l2penalty, Float dropout, bool horizontalFlip, bool verticalFlip, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, Float colorCast, UInt64 colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation)
         {
             Epochs = epochs;
             N = n;
@@ -1884,7 +1884,7 @@ namespace Interop
         [field: NonSerializedAttribute()]
         public virtual event PropertyChangedEventHandler? PropertyChanged;
 
-        public UInt Cycle
+        public UInt64 Cycle
         {
             get { return cycle; }
             set
@@ -1896,7 +1896,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Cycle));
             }
         }
-        public UInt Epoch
+        public UInt64 Epoch
         {
             get { return epoch; }
             set
@@ -1908,7 +1908,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Epoch));
             }
         }
-        public UInt GroupIndex
+        public UInt64 GroupIndex
         {
             get { return groupIndex; }
             set
@@ -1920,7 +1920,7 @@ namespace Interop
                 OnPropertyChanged(nameof(GroupIndex));
             }
         }
-        public UInt CostIndex
+        public UInt64 CostIndex
         {
             get { return costIndex; }
             set
@@ -1944,7 +1944,7 @@ namespace Interop
                 OnPropertyChanged(nameof(CostName));
             }
         }
-        public UInt N
+        public UInt64 N
         {
             get { return n; }
             set
@@ -1956,7 +1956,7 @@ namespace Interop
                 OnPropertyChanged(nameof(N));
             }
         }
-        public UInt D
+        public UInt64 D
         {
             get { return d; }
             set
@@ -1968,7 +1968,7 @@ namespace Interop
                 OnPropertyChanged(nameof(D));
             }
         }
-        public UInt H
+        public UInt64 H
         {
             get { return h; }
             set
@@ -1980,7 +1980,7 @@ namespace Interop
                 OnPropertyChanged(nameof(H));
             }
         }
-        public UInt W
+        public UInt64 W
         {
             get { return w; }
             set
@@ -1992,7 +1992,7 @@ namespace Interop
                 OnPropertyChanged(nameof(W));
             }
         }
-        public UInt PadD
+        public UInt64 PadD
         {
             get { return padD; }
             set
@@ -2004,7 +2004,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadD));
             }
         }
-        public UInt PadH
+        public UInt64 PadH
         {
             get { return padH; }
             set
@@ -2016,7 +2016,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadH));
             }
         }
-        public UInt PadW
+        public UInt64 PadW
         {
             get { return padW; }
             set
@@ -2208,7 +2208,7 @@ namespace Interop
                 OnPropertyChanged(nameof(ColorCast));
             }
         }
-        public UInt ColorAngle
+        public UInt64 ColorAngle
         {
             get { return colorAngle; }
             set
@@ -2280,7 +2280,7 @@ namespace Interop
                 OnPropertyChanged(nameof(AvgTrainLoss));
             }
         }
-        public UInt TrainErrors
+        public UInt64 TrainErrors
         {
             get { return trainErrors; }
             set
@@ -2328,7 +2328,7 @@ namespace Interop
                 OnPropertyChanged(nameof(AvgTestLoss));
             }
         }
-        public UInt TestErrors
+        public UInt64 TestErrors
         {
             get { return testErrors; }
             set
@@ -2393,7 +2393,7 @@ namespace Interop
         { 
         }
 
-        public DNNTrainingResult(UInt cycle, UInt epoch, UInt groupIndex, UInt costIndex, string costName, UInt n, UInt d, UInt h, UInt w, UInt padD, UInt padH, UInt padW, DNNOptimizers optimizer, Float rate, Float eps, Float momentum, Float beta2, Float gamma, Float l2Penalty, Float dropout, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, bool horizontalFlip, bool verticalFlip, Float colorCast, UInt colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation, Float avgTrainLoss, UInt trainErrors, Float trainErrorPercentage, Float trainAccuracy, Float avgTestLoss, UInt testErrors, Float testErrorPercentage, Float testAccuracy, long elapsedMilliSeconds, TimeSpan elapsedTime)
+        public DNNTrainingResult(UInt64 cycle, UInt64 epoch, UInt64 groupIndex, UInt64 costIndex, string costName, UInt64 n, UInt64 d, UInt64 h, UInt64 w, UInt64 padD, UInt64 padH, UInt64 padW, DNNOptimizers optimizer, Float rate, Float eps, Float momentum, Float beta2, Float gamma, Float l2Penalty, Float dropout, Float inputDropout, Float cutout, bool cutMix, Float autoAugment, bool horizontalFlip, bool verticalFlip, Float colorCast, UInt64 colorAngle, Float distortion, DNNInterpolations interpolation, Float scaling, Float rotation, Float avgTrainLoss, UInt64 trainErrors, Float trainErrorPercentage, Float trainAccuracy, Float avgTestLoss, UInt64 testErrors, Float testErrorPercentage, Float testAccuracy, long elapsedMilliSeconds, TimeSpan elapsedTime)
         {
             Cycle = cycle;
             Epoch = epoch;
@@ -2439,18 +2439,18 @@ namespace Interop
             ElapsedTime = elapsedTime;
         }
 
-        private UInt cycle;
-        private UInt epoch;
-        private UInt groupIndex;
-        private UInt costIndex;
+        private UInt64 cycle;
+        private UInt64 epoch;
+        private UInt64 groupIndex;
+        private UInt64 costIndex;
         private string? costName;
-        private UInt n;
-        private UInt d;
-        private UInt h;
-        private UInt w;
-        private UInt padD;
-        private UInt padH;
-        private UInt padW;
+        private UInt64 n;
+        private UInt64 d;
+        private UInt64 h;
+        private UInt64 w;
+        private UInt64 padD;
+        private UInt64 padH;
+        private UInt64 padW;
         private DNNOptimizers optimizer;
         private Float rate;
         private Float eps;
@@ -2466,17 +2466,17 @@ namespace Interop
         private bool horizontalFlip;
         private bool verticalFlip;
         private Float colorCast;
-        private UInt colorAngle;
+        private UInt64 colorAngle;
         private Float distortion;
         private DNNInterpolations interpolation;
         private Float scaling;
         private Float rotation;
         private Float avgTrainLoss;
-        private UInt trainErrors;
+        private UInt64 trainErrors;
         private Float trainErrorPercentage;
         private Float trainAccuracy;
         private Float avgTestLoss;
-        private UInt testErrors;
+        private UInt64 testErrors;
         private Float testErrorPercentage;
         private Float testAccuracy;
         private long elapsedMilliSeconds;
@@ -2489,10 +2489,10 @@ namespace Interop
     };
 
     [Serializable()]
-    public struct DNNCheckMsg(UInt row, UInt column, string message, bool error, string definition)
+    public struct DNNCheckMsg(UInt64 row, UInt64 column, string message, bool error, string definition)
     {
-        public UInt Row = row;
-        public UInt Column = column;
+        public UInt64 Row = row;
+        public UInt64 Column = column;
         public bool Error = error;
         public string Message = message;
         public string Definition = definition;
@@ -2509,7 +2509,7 @@ namespace Interop
         private DNNLayerTypes layerType;
         private DNNActivations activation;
         private DNNCosts cost;
-        private System.Collections.Generic.List<UInt> inputs;
+        private System.Collections.Generic.List<UInt64> inputs;
         private System.Collections.Generic.List<string> inputsNames;
         private Avalonia.Media.Imaging.WriteableBitmap weightsSnapshot;
         private bool lockable;
@@ -2522,32 +2522,32 @@ namespace Interop
         private bool acrossChannels;
         private int weightsSnapshotX;
         private int weightsSnapshotY;
-        private UInt inputCount;
-        private UInt layerIndex;
-        private UInt neuronCount;
-        private UInt c;
-        private UInt d;
-        private UInt w;
-        private UInt h;
-        private UInt kernelH;
-        private UInt kernelW;
-        private UInt dilationH;
-        private UInt dilationW;
-        private UInt strideH;
-        private UInt strideW;
-        private UInt padD;
-        private UInt padH;
-        private UInt padW;
-        private UInt multiplier;
-        private UInt groups;
-        private UInt group;
-        private UInt localSize;
-        private UInt weightCount;
-        private UInt biasCount;
-        private UInt groupSize;
-        private UInt inputC;
-        private UInt groupIndex;
-        private UInt labelIndex;
+        private UInt64 inputCount;
+        private UInt64 layerIndex;
+        private UInt64 neuronCount;
+        private UInt64 c;
+        private UInt64 d;
+        private UInt64 w;
+        private UInt64 h;
+        private UInt64 kernelH;
+        private UInt64 kernelW;
+        private UInt64 dilationH;
+        private UInt64 dilationW;
+        private UInt64 strideH;
+        private UInt64 strideW;
+        private UInt64 padD;
+        private UInt64 padH;
+        private UInt64 padW;
+        private UInt64 multiplier;
+        private UInt64 groups;
+        private UInt64 group;
+        private UInt64 localSize;
+        private UInt64 weightCount;
+        private UInt64 biasCount;
+        private UInt64 groupSize;
+        private UInt64 inputC;
+        private UInt64 groupIndex;
+        private UInt64 labelIndex;
         private Float dropout;
         private Float cutout;
         private DNNStats neuronsStats;
@@ -2627,7 +2627,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Cost));
             }
         }
-        public System.Collections.Generic.List<UInt> Inputs
+        public System.Collections.Generic.List<UInt64> Inputs
         {
             get { return inputs; }
             set
@@ -2783,7 +2783,7 @@ namespace Interop
                 OnPropertyChanged(nameof(WeightsSnapshotY));
             }
         }
-        public UInt InputCount
+        public UInt64 InputCount
         {
             get { return inputCount; }
             set
@@ -2795,7 +2795,7 @@ namespace Interop
                 OnPropertyChanged(nameof(InputCount));
             }
         }
-        public UInt LayerIndex
+        public UInt64 LayerIndex
         {
             get { return layerIndex; }
             set
@@ -2807,7 +2807,7 @@ namespace Interop
                 OnPropertyChanged(nameof(LayerIndex));
             }
         }
-        public UInt NeuronCount
+        public UInt64 NeuronCount
         {
             get { return neuronCount; }
             set
@@ -2819,7 +2819,7 @@ namespace Interop
                 OnPropertyChanged(nameof(NeuronCount));
             }
         }
-        public UInt C
+        public UInt64 C
         {
             get { return c; }
             set
@@ -2831,7 +2831,7 @@ namespace Interop
                 OnPropertyChanged(nameof(C));
             }
         }
-        public UInt D
+        public UInt64 D
         {
             get { return d; }
             set
@@ -2843,7 +2843,7 @@ namespace Interop
                 OnPropertyChanged(nameof(D));
             }
         }
-        public UInt H
+        public UInt64 H
         {
             get { return h; }
             set
@@ -2855,7 +2855,7 @@ namespace Interop
                 OnPropertyChanged(nameof(H));
             }
         }
-        public UInt W
+        public UInt64 W
         {
             get { return w; }
             set
@@ -2867,7 +2867,7 @@ namespace Interop
                 OnPropertyChanged(nameof(W));
             }
         }
-        public UInt KernelW
+        public UInt64 KernelW
         {
             get { return kernelW; }
             set
@@ -2879,7 +2879,7 @@ namespace Interop
                 OnPropertyChanged(nameof(KernelW));
             }
         }
-        public UInt KernelH
+        public UInt64 KernelH
         {
             get { return kernelH; }
             set
@@ -2891,7 +2891,7 @@ namespace Interop
                 OnPropertyChanged(nameof(KernelH));
             }
         }
-        public UInt DilationW
+        public UInt64 DilationW
         {
             get { return dilationW; }
             set
@@ -2903,7 +2903,7 @@ namespace Interop
                 OnPropertyChanged(nameof(DilationW));
             }
         }
-        public UInt DilationH
+        public UInt64 DilationH
         {
             get { return dilationH; }
             set
@@ -2915,7 +2915,7 @@ namespace Interop
                 OnPropertyChanged(nameof(DilationH));
             }
         }
-        public UInt StrideW
+        public UInt64 StrideW
         {
             get { return strideW; }
             set
@@ -2927,7 +2927,7 @@ namespace Interop
                 OnPropertyChanged(nameof(StrideW));
             }
         }
-        public UInt StrideH
+        public UInt64 StrideH
         {
             get { return strideH; }
             set
@@ -2939,7 +2939,7 @@ namespace Interop
                 OnPropertyChanged(nameof(StrideH));
             }
         }
-        public UInt PadD
+        public UInt64 PadD
         {
             get { return padD; }
             set
@@ -2951,7 +2951,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadD));
             }
         }
-        public UInt PadH
+        public UInt64 PadH
         {
             get { return padH; }
             set
@@ -2963,7 +2963,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadH));
             }
         }
-        public UInt PadW
+        public UInt64 PadW
         {
             get { return padW; }
             set
@@ -2975,7 +2975,7 @@ namespace Interop
                 OnPropertyChanged(nameof(PadW));
             }
         }
-        public UInt Multiplier
+        public UInt64 Multiplier
         {
             get { return multiplier; }
             set
@@ -2987,7 +2987,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Multiplier));
             }
         }
-        public UInt Groups
+        public UInt64 Groups
         {
             get { return groups; }
             set
@@ -2999,7 +2999,7 @@ namespace Interop
                 OnPropertyChanged(nameof(Groups));
             }
         }
-        public UInt Group
+        public UInt64 Group
         {
             get { return group; }
             set
@@ -3011,7 +3011,7 @@ namespace Interop
                 OnPropertyChanged(nameof(C));
             }
         }
-        public UInt LocalSize
+        public UInt64 LocalSize
         {
             get { return localSize; }
             set
@@ -3023,7 +3023,7 @@ namespace Interop
                 OnPropertyChanged(nameof(LocalSize));
             }
         }
-        public UInt WeightCount
+        public UInt64 WeightCount
         {
             get { return weightCount; }
             set
@@ -3038,7 +3038,7 @@ namespace Interop
 
         public bool HasWeights { get { return WeightCount > 0; } }
         
-        public UInt BiasCount
+        public UInt64 BiasCount
         {
             get { return biasCount; }
             set
@@ -3050,7 +3050,7 @@ namespace Interop
                 OnPropertyChanged(nameof(BiasCount));
             }
         }
-        public UInt GroupSize
+        public UInt64 GroupSize
         {
             get { return groupSize; }
             set
@@ -3062,7 +3062,7 @@ namespace Interop
                 OnPropertyChanged(nameof(GroupSize));
             }
         }
-        public UInt InputC
+        public UInt64 InputC
         {
             get { return inputC; }
             set
@@ -3074,7 +3074,7 @@ namespace Interop
                 OnPropertyChanged(nameof(InputC));
             }
         }
-        public UInt GroupIndex
+        public UInt64 GroupIndex
         {
             get { return groupIndex; }
             set
@@ -3086,7 +3086,7 @@ namespace Interop
                 OnPropertyChanged(nameof(GroupIndex));
             }
         }
-        public UInt LabelIndex
+        public UInt64 LabelIndex
         {
             get { return labelIndex; }
             set
@@ -3319,7 +3319,7 @@ namespace Interop
         {
             name = string.Empty;
             description = string.Empty;
-            inputs = new System.Collections.Generic.List<UInt>();
+            inputs = new System.Collections.Generic.List<UInt64>();
             inputsNames = new System.Collections.Generic.List<string>();
             weightsSnapshotX = 0;
             weightsSnapshotY = 0;
@@ -3327,8 +3327,6 @@ namespace Interop
             neuronsStats = new DNNStats((Float)0, (Float)0, (Float)0, (Float)0);
             weightsStats = new DNNStats((Float)0, (Float)0, (Float)0, (Float)0);
             biasesStats = new DNNStats((Float)0, (Float)0, (Float)0, (Float)0);
-            Name = "";
-            Description = "";
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
@@ -3358,9 +3356,9 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetModelInfo([In, Out] ref ModelInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerInfo(UInt layerIndex, [In, Out] ref LayerInfo info);
+        private static extern void DNNGetLayerInfo(UInt64 layerIndex, [In, Out] ref LayerInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerInputs(UInt layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10, SizeParamIndex = 0)][In,Out] UInt[] inputs);
+        private static extern void DNNGetLayerInputs(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10, SizeParamIndex = 0)][In,Out] UInt64[] inputs);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern Optimizers GetOptimizer();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3372,17 +3370,17 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNDisableLocking(bool disable);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern bool DNNSetShuffleCount(UInt count);
+        private static extern bool DNNSetShuffleCount(UInt64 count);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern bool DNNBatchNormUsed();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern bool DNNStochasticEnabled();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNRefreshStatistics(UInt layerIndex, [In,Out] ref StatsInfo info);
+        private static extern void DNNRefreshStatistics(UInt64 layerIndex, [In,Out] ref StatsInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeParamIndex = 0, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10)][In,Out] UInt[] label);
+        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeParamIndex = 0, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10)][In,Out] UInt64[] label);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetImage(UInt layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000, SizeParamIndex = 0)][In,Out] Byte[] image);
+        private static extern void DNNGetImage(UInt64 layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000, SizeParamIndex = 0)][In,Out] Byte[] image);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern bool DNNSetFormat(bool plain);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3392,13 +3390,13 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNSetUseTrainingStrategy(bool enable);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNSetCostIndex(UInt costLayerIndex);
+        private static extern void DNNSetCostIndex(UInt64 costLayerIndex);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetCostInfo(UInt index, [In, Out] ref CostInfo info);
+        private static extern void DNNGetCostInfo(UInt64 index, [In, Out] ref CostInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNAddTrainingRate(ref TrainingRate rate, bool clear, UInt gotoEpoch, UInt trainSamples);
+        private static extern void DNNAddTrainingRate(ref TrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 trainSamples);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNAddTrainingRateSGDR(ref TrainingRate rate, bool clear, UInt gotoEpoch, UInt gotoCycle, UInt trainSamples);
+        private static extern void DNNAddTrainingRateSGDR(ref TrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 gotoCycle, UInt64 trainSamples);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNClearTrainingStrategies();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3418,7 +3416,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNSetLocked(bool locked);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNSetLayerLocked(UInt layerIndex, bool locked);
+        private static extern void DNNSetLayerLocked(UInt64 layerIndex, bool locked);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern bool DNNCheck([MarshalAs(stringType)][In, Out] StringBuilder definition, [In, Out] ref CheckMsg checkMsg);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3440,22 +3438,22 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern int DNNSaveWeights([MarshalAs(stringType)] string fileName, bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNLoadLayerWeights([MarshalAs(stringType)] string fileName, UInt layerIndex, bool persistOptimizer);
+        private static extern int DNNLoadLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNSaveLayerWeights([MarshalAs(stringType)] string fileName, UInt layerIndex, bool persistOptimizer);
+        private static extern int DNNSaveLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNResetLayerWeights(UInt layerIndex);
+        private static extern void DNNResetLayerWeights(UInt64 layerIndex);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetConfusionMatrix(UInt costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10000000)][In, Out] UInt[] confusionMatrix);
+        private static extern void DNNGetConfusionMatrix(UInt64 costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10000000)][In, Out] UInt64[] confusionMatrix);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerWeights(UInt layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000, SizeParamIndex = 0)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000, SizeParamIndex = 0)][In, Out] Float[] biases);
+        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000, SizeParamIndex = 0)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000, SizeParamIndex = 0)][In, Out] Float[] biases);
 
         private static Byte FloatSaturate(Float value) => value > (Float)255 ? (Byte)255 : value < (Float)0 ? (Byte)0 : (Byte)value;
         private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
-        public delegate void TrainProgressEventDelegate(DNNOptimizers Optim, UInt BatchSize, UInt Cycle, UInt TotalCycles, UInt Epoch, UInt TotalEpochs, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt ColorAngle, Float Distortion, DNNInterpolations Interpolation, Float Scaling, Float Rotation, UInt SampleIndex, Float Rate, Float Momentum, Float Beta2, Float Gamma, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, DNNStates State, DNNTaskStates TaskState);
-        public delegate void TestProgressEventDelegate(UInt BatchSize, UInt SampleIndex, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, DNNStates State, DNNTaskStates TaskState);
-        public delegate void NewEpochEventDelegate(UInt Cycle, UInt Epoch, UInt TotalEpochs, UInt Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt ColorAngle, Float Distortion, UInt Interpolation, Float Scaling, Float Rotation, Float Rate, UInt N, UInt D, UInt H, UInt W, UInt PadD, UInt PadH, UInt PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, UInt ElapsedNanoSecondes);
+        public delegate void TrainProgressEventDelegate(DNNOptimizers Optim, UInt64 BatchSize, UInt64 Cycle, UInt64 TotalCycles, UInt64 Epoch, UInt64 TotalEpochs, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, DNNInterpolations Interpolation, Float Scaling, Float Rotation, UInt64 SampleIndex, Float Rate, Float Momentum, Float Beta2, Float Gamma, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState);
+        public delegate void TestProgressEventDelegate(UInt64 BatchSize, UInt64 SampleIndex, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState);
+        public delegate void NewEpochEventDelegate(UInt64 Cycle, UInt64 Epoch, UInt64 TotalEpochs, UInt64 Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, UInt64 Interpolation, Float Scaling, Float Rotation, Float Rate, UInt64 N, UInt64 D, UInt64 H, UInt64 W, UInt64 PadD, UInt64 PadH, UInt64 PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, UInt64 ElapsedNanoSecondes);
         
 		private readonly System.Timers.Timer WorkerTimer;
 		private readonly StringBuilder sb;
@@ -3473,7 +3471,7 @@ namespace Interop
 		public DNNCostLayer[]? CostLayers = null;
         public Float[] MeanTrainSet;
         public Float[] StdTrainSet;
-        public UInt[]? ConfusionMatrix;
+        public UInt64[]? ConfusionMatrix;
         public string[][]? LabelsCollection = null;
         public bool UseTrainingStrategy;
         public System.Collections.ObjectModel.ObservableCollection<DNNTrainingStrategy>? TrainingStrategies = null;
@@ -3493,35 +3491,35 @@ namespace Interop
         public bool VerticalFlip;
         public bool MeanStdNormalization;
         public bool IsTraining;
-        public UInt CostIndex;
-		public UInt Hierarchies;
-		public UInt ClassCount;
-		public UInt GroupIndex;
-		public UInt LabelIndex;
-		public UInt BatchSize;
-		public UInt Height;
-		public UInt Width;
-		public UInt PadH;
-		public UInt PadW;
-		public UInt LayerCount;
-		public UInt Multiplier;
-		public UInt CostLayerCount;
-		public UInt TrainingSamples;
-		public UInt AdjustedTrainSamplesCount;
-		public UInt TestingSamples;
-		public UInt AdjustedTestSamplesCount;
-		public UInt Cycle;
-		public UInt TotalCycles;
-		public UInt Epoch;
-		public UInt TotalEpochs;
+        public UInt64 CostIndex;
+		public UInt64 Hierarchies;
+		public UInt64 ClassCount;
+		public UInt64 GroupIndex;
+		public UInt64 LabelIndex;
+		public UInt64 BatchSize;
+		public UInt64 Height;
+		public UInt64 Width;
+		public UInt64 PadH;
+		public UInt64 PadW;
+		public UInt64 LayerCount;
+		public UInt64 Multiplier;
+		public UInt64 CostLayerCount;
+		public UInt64 TrainingSamples;
+		public UInt64 AdjustedTrainSamplesCount;
+		public UInt64 TestingSamples;
+		public UInt64 AdjustedTestSamplesCount;
+		public UInt64 Cycle;
+		public UInt64 TotalCycles;
+		public UInt64 Epoch;
+		public UInt64 TotalEpochs;
 		public Float Gamma;
 		public Float ColorCast;
-		public UInt ColorAngle;
+		public UInt64 ColorAngle;
 		public DNNInterpolations Interpolation;
-		public UInt SampleIndex;
-		public UInt TrainErrors;
-		public UInt TestErrors;
-		public UInt BlockSize;
+		public UInt64 SampleIndex;
+		public UInt64 TrainErrors;
+		public UInt64 TestErrors;
+		public UInt64 BlockSize;
 		public Float InputDropout;
 		public Float Cutout;
 		public bool CutMix;
@@ -3695,7 +3693,7 @@ namespace Interop
             return list;
         }
 
-        static public ref DNNLayerInfo? GetLayerInfo(ref DNNLayerInfo? infoManaged, UInt layerIndex)
+        static public ref DNNLayerInfo? GetLayerInfo(ref DNNLayerInfo? infoManaged, UInt64 layerIndex)
         {
             if (infoManaged == null)
                 infoManaged = new DNNLayerInfo();
@@ -3706,14 +3704,13 @@ namespace Interop
             infoManaged.Name = (string)infoNative.Name;
             infoManaged.Description = (string)infoNative.Description;
 
-            var layerType = (DNNLayerTypes)infoNative.LayerType;
-            infoManaged.LayerType = layerType;
+            infoManaged.LayerType = (DNNLayerTypes)infoNative.LayerType;
             infoManaged.IsNormLayer =
-                layerType == DNNLayerTypes.BatchNorm ||
-                layerType == DNNLayerTypes.BatchNormActivation ||
-                layerType == DNNLayerTypes.BatchNormActivationDropout ||
-                layerType == DNNLayerTypes.BatchNormRelu ||
-                layerType == DNNLayerTypes.LayerNorm;
+                infoManaged.LayerType == DNNLayerTypes.BatchNorm ||
+                infoManaged.LayerType == DNNLayerTypes.BatchNormActivation ||
+                infoManaged.LayerType == DNNLayerTypes.BatchNormActivationDropout ||
+                infoManaged.LayerType == DNNLayerTypes.BatchNormRelu ||
+                infoManaged.LayerType == DNNLayerTypes.LayerNorm;
 
             infoManaged.Activation = (DNNActivations)infoNative.Activation;
             infoManaged.Algorithm = (DNNAlgorithms)infoNative.Algorithm;
@@ -3724,7 +3721,7 @@ namespace Interop
             infoManaged.BiasCount = infoNative.BiasesCount;
             infoManaged.LayerIndex = layerIndex; // infoNative.LayerIndex;
             infoManaged.InputCount = infoNative.InputsCount;
-            UInt[] inputs = new UInt[infoNative.InputsCount];
+            UInt64[] inputs = new UInt64[infoNative.InputsCount];
             DNNGetLayerInputs(layerIndex, inputs);
             infoManaged.Inputs = [.. inputs];
             infoManaged.C = infoNative.C;
@@ -3868,8 +3865,8 @@ namespace Interop
             TrainingStrategies = new System.Collections.ObjectModel.ObservableCollection<DNNTrainingStrategy>();
             CostLayers = new DNNCostLayer[CostLayerCount];
 
-            UInt counter = 0;
-            for (UInt layer = 0; layer < LayerCount; layer++)
+            UInt64 counter = 0;
+            for (UInt64 layer = 0; layer < LayerCount; layer++)
             {
                 DNNLayerInfo? inf = null;
                 inf = GetLayerInfo(ref inf, layer);
@@ -3942,12 +3939,12 @@ namespace Interop
             if (CostLayers != null)
             {
                 var classCount = CostLayers[CostIndex].ClassCount;
-                ConfusionMatrix = new UInt[classCount * classCount];
+                ConfusionMatrix = new UInt64[classCount * classCount];
                 DNNGetConfusionMatrix(CostIndex, ConfusionMatrix);
             }
         }
 
-        public bool SetShuffleCount(UInt count)
+        public bool SetShuffleCount(UInt64 count)
         {
             return DNNSetShuffleCount(count);
         }
@@ -3962,7 +3959,7 @@ namespace Interop
             return DNNStochasticEnabled();
         }
 
-        public void UpdateLayerStatistics(ref DNNLayerInfo? info, UInt layerIndex, bool updateUI)
+        public void UpdateLayerStatistics(ref DNNLayerInfo? info, UInt64 layerIndex, bool updateUI)
         {
             if (info != null)
             {
@@ -4007,12 +4004,12 @@ namespace Interop
                                     {
                                         var img = new Byte[nativeTotalSize];
                                         if (MeanStdNormalization)
-                                            for (UInt channel = 0; channel < channels; channel++)
-                                                for (UInt hw = 0; hw < area; hw++)
+                                            for (UInt64 channel = 0; channel < channels; channel++)
+                                                for (UInt64 hw = 0; hw < area; hw++)
                                                     img[(hw * channels) + channel] = pictureLoaded ? FloatSaturate((snapshot[hw + channel * area] * StdTrainSet[channel]) + MeanTrainSet[channel]) : FloatSaturate(MeanTrainSet[channel]);
                                         else
-                                            for (UInt channel = 0; channel < channels; channel++)
-                                                for (UInt hw = 0; hw < area; hw++)
+                                            for (UInt64 channel = 0; channel < channels; channel++)
+                                                for (UInt64 hw = 0; hw < area; hw++)
                                                     img[(hw * channels) + channel] = pictureLoaded ? FloatSaturate((snapshot[hw + channel * area] + (Float)(2)) * 64) : FloatSaturate(128);
 
                                         var newImg = new Byte[totalSize];
@@ -4057,7 +4054,7 @@ namespace Interop
                             {
                                 var depthwise = info.LayerType == DNNLayerTypes.DepthwiseConvolution;
                                 var color = !depthwise && info.InputC == 3;
-                                var border = (info.InputC != 3 && info.KernelH == 1 && info.KernelW == 1) ? (UInt)0 : (UInt)1;
+                                var border = (info.InputC != 3 && info.KernelH == 1 && info.KernelW == 1) ? (UInt64)0 : (UInt64)1;
                                 var pitchH = info.KernelH + border;
                                 var pitchW = info.KernelW + border;
                                 var width = info.C * pitchH + border;
@@ -4190,7 +4187,7 @@ namespace Interop
                         case DNNLayerTypes.PRelu:
                             {
                                 var width = info.WeightCount;
-                                var height = (UInt)4;
+                                var height = (UInt64)4;
                                 var area = width * height;
                                 var nativeTotalSize = area;
                                 var totalSize = 4 * area;
@@ -4227,7 +4224,7 @@ namespace Interop
             }
         }
 
-        public void UpdateLayerInfo(UInt layerIndex, bool updateUI)
+        public void UpdateLayerInfo(UInt64 layerIndex, bool updateUI)
         {
             if (Layers != null)
             {
@@ -4270,7 +4267,7 @@ namespace Interop
             UseTrainingStrategy = enable;
         }
 
-        public void SetCostIndex(UInt index)
+        public void SetCostIndex(UInt64 index)
         {
             DNNSetCostIndex(index);
 
@@ -4284,7 +4281,7 @@ namespace Interop
             }
         }
 
-        public void UpdateCostInfo(UInt index)
+        public void UpdateCostInfo(UInt64 index)
         {
             var info = new CostInfo();
             DNNGetCostInfo(index, ref info);
@@ -4305,14 +4302,14 @@ namespace Interop
             }
         }
 
-        public void AddTrainingRate(DNNTrainingRate rate, bool clear, UInt gotoEpoch, UInt trainSamples)
+        public void AddTrainingRate(DNNTrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 trainSamples)
         {
             var nativeRate = new TrainingRate((Optimizers)rate.Optimizer, rate.Momentum, rate.Beta2, rate.L2Penalty, rate.Dropout, rate.Eps, rate.N, rate.D, rate.H, rate.W, rate.PadD, rate.PadH, rate.PadW, rate.Cycles, rate.Epochs, rate.EpochMultiplier, rate.MaximumRate, rate.MinimumRate, rate.FinalRate, rate.Gamma, rate.DecayAfterEpochs, rate.DecayFactor, rate.HorizontalFlip, rate.VerticalFlip, rate.InputDropout, rate.Cutout, rate.CutMix, rate.AutoAugment, rate.ColorCast, rate.ColorAngle, rate.Distortion, (Interpolations)rate.Interpolation, rate.Scaling, rate.Rotation);
 
             DNNAddTrainingRate(ref nativeRate, clear, gotoEpoch, trainSamples);
         }
 
-        public void AddTrainingRateSGDR(DNNTrainingRate rate, bool clear, UInt gotoEpoch, UInt gotoCycle, UInt trainSamples)
+        public void AddTrainingRateSGDR(DNNTrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 gotoCycle, UInt64 trainSamples)
         {
             var nativeRate = new TrainingRate((Optimizers)rate.Optimizer, rate.Momentum, rate.Beta2, rate.L2Penalty, rate.Dropout, rate.Eps, rate.N, rate.D, rate.H, rate.W, rate.PadD, rate.PadH, rate.PadW, rate.Cycles, rate.Epochs, rate.EpochMultiplier, rate.MaximumRate, rate.MinimumRate, rate.FinalRate, rate.Gamma, rate.DecayAfterEpochs, rate.DecayFactor, rate.HorizontalFlip, rate.VerticalFlip, rate.InputDropout, rate.Cutout, rate.CutMix, rate.AutoAugment, rate.ColorCast, rate.ColorAngle, rate.Distortion, (Interpolations)rate.Interpolation, rate.Scaling, rate.Rotation);
 
@@ -4383,7 +4380,7 @@ namespace Interop
             DNNSetLocked(locked);
             if (Layers != null)
             {
-                for (var i = (UInt)0; i < LayerCount; i++)
+                for (var i = (UInt64)0; i < LayerCount; i++)
                     if (Layers[(int)i].Lockable)
                         Layers[(int)i].LockUpdate = locked;
                 
@@ -4391,12 +4388,12 @@ namespace Interop
                     if (Layers[(int)i].Lockable)
                     {
                         Layers[(int)i].LockUpdate = false;
-                        break;
+                        return;
                     }
             }
         }
 
-        public void SetLayerLocked(UInt layerIndex, bool locked)
+        public void SetLayerLocked(UInt64 layerIndex, bool locked)
         {
             DNNSetLayerLocked(layerIndex, locked);
         }
@@ -4477,7 +4474,7 @@ namespace Interop
             if (ret == 0 && SelectedIndex > 0 && Layers != null)
             {
                 var layerInfo = Layers[SelectedIndex];
-                UpdateLayerStatistics(ref layerInfo, (UInt)SelectedIndex, true);
+                UpdateLayerStatistics(ref layerInfo, (UInt64)SelectedIndex, true);
             }
 
             return ret;
@@ -4493,25 +4490,25 @@ namespace Interop
             DNNResetWeights();
         }
 
-        public int LoadLayerWeights(string fileName, UInt layerIndex)
+        public int LoadLayerWeights(string fileName, UInt64 layerIndex)
         {
             var ret = DNNLoadLayerWeights(fileName, layerIndex, false);
 
             if (ret == 0 && SelectedIndex > 0 && Layers != null)
             {
                 var layerInfo = Layers[(int)layerIndex];
-                UpdateLayerStatistics(ref layerInfo, layerIndex, layerIndex == (UInt)SelectedIndex);
+                UpdateLayerStatistics(ref layerInfo, layerIndex, layerIndex == (UInt64)SelectedIndex);
             }
 
             return ret;
         }
 
-        public int SaveLayerWeights(string fileName, UInt layerIndex)
+        public int SaveLayerWeights(string fileName, UInt64 layerIndex)
         {
             return DNNSaveLayerWeights(fileName, layerIndex, false);
         }
 
-        public void ResetLayerWeights(UInt layerIndex)
+        public void ResetLayerWeights(UInt64 layerIndex)
         {
             DNNResetLayerWeights(layerIndex);
         }

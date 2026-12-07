@@ -48,10 +48,10 @@ namespace dnn
 		VectorT Data;
 
 	public:
-		UInt Channels;
-		UInt Depth;
-		UInt Height;
-		UInt Width;
+		UInt64 Channels;
+		UInt64 Depth;
+		UInt64 Height;
+		UInt64 Width;
 		
 		Image() :
 			Channels(0),
@@ -62,7 +62,7 @@ namespace dnn
 		{
 		}
 
-		Image(const UInt c, const UInt d, const UInt h, const UInt w, const VectorT& image) :
+		Image(const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w, const VectorT& image) :
 			Channels(c),
 			Depth(d),
 			Height(h),
@@ -71,7 +71,7 @@ namespace dnn
 		{
 		}
 
-		Image(const UInt c, const UInt d, const UInt h, const UInt w, const T* image) :
+		Image(const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w, const T* image) :
 			Channels(c),
 			Depth(d),
 			Height(h),
@@ -81,7 +81,7 @@ namespace dnn
 			std::memcpy(Data.data(), image, c * d * h * w * sizeof(T));
 		}
 
-		Image(const UInt c, const UInt d, const UInt h, const UInt w) :
+		Image(const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w) :
 			Channels(c),
 			Depth(d),
 			Height(h),
@@ -92,12 +92,12 @@ namespace dnn
 
 		~Image() = default;
 
-		T& operator()(const UInt c, const UInt d, const UInt h, const UInt w)
+		T& operator()(const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w)
 		{
 			return Data[w + (h * Width) + (d * Height * Width) + (c * Depth * Height * Width)];
 		}
 
-		const T& operator()(const UInt c, const UInt d, const UInt h, const UInt w) const
+		const T& operator()(const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w) const
 		{
 			return Data[w + (h * Width) + (d * Height * Width) + (c * Depth * Height * Width)];
 		}
@@ -170,7 +170,7 @@ namespace dnn
 			return Image(image._spectrum, image._depth, image._height, image._width, image.data());
 		}
 
-		static Image AutoAugment(const Image& image, const UInt padD, const UInt padH, const UInt padW, const std::vector<Float>& mean, const bool mirrorPad)
+		static Image AutoAugment(const Image& image, const UInt64 padD, const UInt64 padH, const UInt64 padW, const std::vector<Float>& mean, const bool mirrorPad)
 		{
 			Image dstImage(image);
 
@@ -643,7 +643,7 @@ namespace dnn
 			return dstImage;
 		}
 
-		static Image ColorCast(const Image& image, const UInt angle)
+		static Image ColorCast(const Image& image, const UInt64 angle)
 		{
 			auto srcImage = ImageToCImgFloat(image);
 
@@ -694,7 +694,7 @@ namespace dnn
 			return dstImage;
 		}
 
-		static Image Crop(const Image& image, const Positions position, const UInt depth, const UInt height, const UInt width, const std::vector<Float>& mean)
+		static Image Crop(const Image& image, const Positions position, const UInt64 depth, const UInt64 height, const UInt64 width, const std::vector<Float>& mean)
 		{
 			Image dstImage(image.Channels, depth, height, width);
 
@@ -789,8 +789,8 @@ namespace dnn
 		static Image Distorted(const Image& image, const Float scale, const Float angle, const Interpolations interpolation, const std::vector<Float>& mean)
 		{
 			const auto zoom = Double(scale) / Double(100) * UniformReal<Double>(Double(-1), Double(1));
-			const auto height = image.Height + UInt(Int(std::round(Double(image.Height) * zoom)));
-			const auto width = image.Width + UInt(Int(std::round(Double(image.Width) * zoom)));
+			const auto height = image.Height + UInt64(Int(std::round(Double(image.Height) * zoom)));
+			const auto width = image.Width + UInt64(Int(std::round(Double(image.Width) * zoom)));
 
 			return Image::Crop(Image::Rotate(Image::Resize(image, image.Depth, height, width, interpolation), angle * UniformReal<Float>( Float(-1), Float(1)), interpolation, mean), Positions::Center, image.Depth, image.Height, image.Width, mean);
 		}
@@ -827,7 +827,7 @@ namespace dnn
 			return dstImage;
 		}
 
-		static Float GetChannelMean(const Image& image, const UInt c)
+		static Float GetChannelMean(const Image& image, const UInt64 c)
 		{
 			auto mean = Float(0);
 			auto correction = Float(0);
@@ -842,7 +842,7 @@ namespace dnn
 			return mean;
 		}
 
-		static Float GetChannelVariance(const Image& image, const UInt c)
+		static Float GetChannelVariance(const Image& image, const UInt64 c)
 		{
 			const auto mean = Image::GetChannelMean(image, c);
 
@@ -861,7 +861,7 @@ namespace dnn
 			return variance;
 		}
 
-		static Float GetChannelStdDev(const Image& image, const UInt c)
+		static Float GetChannelStdDev(const Image& image, const UInt64 c)
 		{
 			return std::max(std::sqrt(GetChannelVariance(image, c)), Float(1) / std::sqrt(Float(image.ChannelSize())));
 		}
@@ -939,7 +939,7 @@ namespace dnn
 		}
 #endif
 
-		static Image MirrorPad(const Image& image, const UInt depth, const UInt height, const UInt width)
+		static Image MirrorPad(const Image& image, const UInt64 depth, const UInt64 height, const UInt64 width)
 		{
 			Image dstImage(image.Channels, image.Depth + (depth * 2), image.Height + (height * 2), image.Width + (width * 2));
 
@@ -1040,12 +1040,12 @@ namespace dnn
 			return dstImage;
 		}
 
-		inline static Image Padding(const Image& image, const UInt padD, const UInt padH, const UInt padW, const std::vector<Float>& mean, const bool mirrorPad = false)
+		inline static Image Padding(const Image& image, const UInt64 padD, const UInt64 padH, const UInt64 padW, const std::vector<Float>& mean, const bool mirrorPad = false)
 		{
 			return mirrorPad ? Image::MirrorPad(image, padD, padH, padW) : Image::ZeroPad(image, padD, padH, padW, mean);
 		}
 
-		static Image Posterize(const Image& image, const UInt levels = 16)
+		static Image Posterize(const Image& image, const UInt64 levels = 16)
 		{
 			Image dstImage(image.Channels, image.Depth, image.Height, image.Width);
 
@@ -1064,7 +1064,7 @@ namespace dnn
 			return dstImage;
 		}
 		
-		static Image RandomCrop(const Image& image, const UInt depth, const UInt height, const UInt width, const std::vector<Float>& mean)
+		static Image RandomCrop(const Image& image, const UInt64 depth, const UInt64 height, const UInt64 width, const std::vector<Float>& mean)
 		{
 			Image dstImage(image.Channels, depth, height, width);
 
@@ -1084,13 +1084,13 @@ namespace dnn
 			const auto minH = std::min(dstImage.Height, image.Height);
 			const auto minW = std::min(dstImage.Width, image.Width);
 			
-			const auto srcDdelta = dstImage.Depth < image.Depth ? UniformInt<UInt>(0, image.Depth - dstImage.Depth) : 0ull;
-			const auto srcHdelta = dstImage.Height < image.Height ? UniformInt<UInt>(0, image.Height - dstImage.Height) : 0ull;
-			const auto srcWdelta = dstImage.Width < image.Width ? UniformInt<UInt>(0, image.Width - dstImage.Width) : 0ull;
+			const auto srcDdelta = dstImage.Depth < image.Depth ? UniformInt<UInt64>(0, image.Depth - dstImage.Depth) : 0ull;
+			const auto srcHdelta = dstImage.Height < image.Height ? UniformInt<UInt64>(0, image.Height - dstImage.Height) : 0ull;
+			const auto srcWdelta = dstImage.Width < image.Width ? UniformInt<UInt64>(0, image.Width - dstImage.Width) : 0ull;
 			
-			const auto dstDdelta = dstImage.Depth > image.Depth ? UniformInt<UInt>(0, dstImage.Depth - image.Depth) : 0ull;
-			const auto dstHdelta = dstImage.Height > image.Height ? UniformInt<UInt>(0, dstImage.Height - image.Height) : 0ull;
-			const auto dstWdelta = dstImage.Width > image.Width ? UniformInt<UInt>(0, dstImage.Width - image.Width) : 0ull;
+			const auto dstDdelta = dstImage.Depth > image.Depth ? UniformInt<UInt64>(0, dstImage.Depth - image.Depth) : 0ull;
+			const auto dstHdelta = dstImage.Height > image.Height ? UniformInt<UInt64>(0, dstImage.Height - image.Height) : 0ull;
+			const auto dstWdelta = dstImage.Width > image.Width ? UniformInt<UInt64>(0, dstImage.Width - image.Width) : 0ull;
 
 			for (auto c = 0ull; c < dstImage.Channels; c++)
 				for (auto d = 0ull; d < minD; d++)
@@ -1105,10 +1105,10 @@ namespace dnn
 		{
 			Image dstImage(image);
 
-			const auto centerH = UniformInt<UInt>(0, dstImage.Height);
-			const auto centerW = UniformInt<UInt>(0, dstImage.Width);
-			const auto rangeH = UniformInt<UInt>(dstImage.Height / 8, dstImage.Height / 4);
-			const auto rangeW = UniformInt<UInt>(dstImage.Width / 8, dstImage.Width / 4);
+			const auto centerH = UniformInt<UInt64>(0, dstImage.Height);
+			const auto centerW = UniformInt<UInt64>(0, dstImage.Width);
+			const auto rangeH = UniformInt<UInt64>(dstImage.Height / 8, dstImage.Height / 4);
+			const auto rangeW = UniformInt<UInt64>(dstImage.Width / 8, dstImage.Width / 4);
 			const auto startH = long(centerH) - long(rangeH) > 0 ? centerH - rangeH : 0ull;
 			const auto startW = long(centerW) - long(rangeW) > 0 ? centerW - rangeW : 0ull;
 			const auto endH = centerH + rangeH < dstImage.Height ? centerH + rangeH : dstImage.Height;
@@ -1154,7 +1154,7 @@ namespace dnn
 			return dstImage;
 		}
 
-		static Image Resize(const Image& image, const UInt depth, const UInt height, const UInt width, const Interpolations interpolation)
+		static Image Resize(const Image& image, const UInt64 depth, const UInt64 height, const UInt64 width, const Interpolations interpolation)
 		{
 			auto srcImage = ImageToCImg(image);
 
@@ -1258,7 +1258,7 @@ namespace dnn
 				if (deltaW < 0)
 					cimg_forYZC(srcImage, y, z, c)
 					{
-						std::memmove(srcImage.data(0, y, z, c), srcImage.data(-deltaW, y, z, c), UInt(srcImage._width + deltaW) * sizeof(T));
+						std::memmove(srcImage.data(0, y, z, c), srcImage.data(-deltaW, y, z, c), UInt64(srcImage._width + deltaW) * sizeof(T));
 						if constexpr (std::is_floating_point_v<T>)
 							fast_memset(srcImage.data(srcImage._width + deltaW, y, z, c), 0, -deltaW * sizeof(T));
 						else
@@ -1267,7 +1267,7 @@ namespace dnn
 				else
 					cimg_forYZC(srcImage, y, z, c)
 					{
-						std::memmove(srcImage.data(deltaW, y, z, c), srcImage.data(0, y, z, c), UInt(srcImage._width - deltaW) * sizeof(T));
+						std::memmove(srcImage.data(deltaW, y, z, c), srcImage.data(0, y, z, c), UInt64(srcImage._width - deltaW) * sizeof(T));
 						if constexpr (std::is_floating_point_v<T>)
 							fast_memset(srcImage.data(0, y, z, c), 0, deltaW * sizeof(T));
 						else
@@ -1280,20 +1280,20 @@ namespace dnn
 				if (deltaH < 0)
 					cimg_forZC(srcImage, z, c)
 					{
-						std::memmove(srcImage.data(0, 0, z, c), srcImage.data(0, -deltaH, z, c), UInt(srcImage._width) * UInt(srcImage._height + deltaH) * sizeof(T));
+						std::memmove(srcImage.data(0, 0, z, c), srcImage.data(0, -deltaH, z, c), UInt64(srcImage._width) * UInt64(srcImage._height + deltaH) * sizeof(T));
 						if constexpr (std::is_floating_point_v<T>)
-							fast_memset(srcImage.data(0, srcImage._height + deltaH, z, c), 0, -deltaH * UInt(srcImage._width) * sizeof(T));
+							fast_memset(srcImage.data(0, srcImage._height + deltaH, z, c), 0, -deltaH * UInt64(srcImage._width) * sizeof(T));
 						else
-							fast_memset(srcImage.data(0, srcImage._height + deltaH, z, c), (uint8_t)std::clamp(mean[c], Float(0), Float(255)), -deltaH * UInt(srcImage._width) * sizeof(T));
+							fast_memset(srcImage.data(0, srcImage._height + deltaH, z, c), (uint8_t)std::clamp(mean[c], Float(0), Float(255)), -deltaH * UInt64(srcImage._width) * sizeof(T));
 					}
 				else
 					cimg_forZC(srcImage, z, c)
 					{
-						std::memmove(srcImage.data(0, deltaH, z, c), srcImage.data(0, 0, z, c), UInt(srcImage._width) * UInt(srcImage._height - deltaH) * sizeof(T));
+						std::memmove(srcImage.data(0, deltaH, z, c), srcImage.data(0, 0, z, c), UInt64(srcImage._width) * UInt64(srcImage._height - deltaH) * sizeof(T));
 						if constexpr (std::is_floating_point_v<T>)
-							fast_memset(srcImage.data(0, 0, z, c), 0, deltaH * UInt(srcImage._width) * sizeof(T));
+							fast_memset(srcImage.data(0, 0, z, c), 0, deltaH * UInt64(srcImage._width) * sizeof(T));
 						else
-							fast_memset(srcImage.data(0, 0, z, c), (uint8_t)std::clamp(mean[c], Float(0), Float(255)), deltaH * UInt(srcImage._width) * sizeof(T));
+							fast_memset(srcImage.data(0, 0, z, c), (uint8_t)std::clamp(mean[c], Float(0), Float(255)), deltaH * UInt64(srcImage._width) * sizeof(T));
 					}
 			}
 
@@ -1315,7 +1315,7 @@ namespace dnn
 			return dstImage;
 		}
 		
-		static Image ZeroPad(const Image& image, const UInt depth, const UInt height, const UInt width, const std::vector<Float>& mean)
+		static Image ZeroPad(const Image& image, const UInt64 depth, const UInt64 height, const UInt64 width, const std::vector<Float>& mean)
 		{
 			Image dstImage(image.Channels, image.Depth + (depth * 2), image.Height + (height * 2), image.Width + (width * 2));
 

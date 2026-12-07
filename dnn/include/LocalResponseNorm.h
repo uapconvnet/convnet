@@ -22,12 +22,12 @@ namespace dnn
 	public:
 		const bool AcrossChannels;
 		const dnnl::algorithm Algorithm;
-		const UInt LocalSize;
+		const UInt64 LocalSize;
 		const Float Alpha;
 		const Float Beta;
 		const Float K;
 
-		LocalResponseNorm(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const bool acrossChannels = false, const UInt localSize = 5, const Float alpha = Float(1), const Float beta = Float(5), const Float k = Float(1)) :
+		LocalResponseNorm(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const bool acrossChannels = false, const UInt64 localSize = 5, const Float alpha = Float(1), const Float beta = Float(5), const Float k = Float(1)) :
 			Layer(device, format, name, LayerTypes::LocalResponseNorm, 0, 0, inputs[0]->C, inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs),
 			AcrossChannels(acrossChannels),
 			Algorithm(acrossChannels ? dnnl::algorithm::lrn_across_channels : dnnl::algorithm::lrn_within_channel),
@@ -61,17 +61,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -111,7 +111,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training)  final override
+		void ForwardProp(const UInt64 batchSize, const bool training)  final override
 		{
 			auto memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderFwdSrc ? dnnl::memory(fwdDesc->src_desc(), Device.engine) : memSrc;
@@ -135,7 +135,7 @@ namespace dnn
 #endif
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

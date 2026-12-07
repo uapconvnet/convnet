@@ -64,7 +64,7 @@ BOOL APIENTRY DllMain([[maybe_unused]] HMODULE hModule, DWORD fdwReason, [[maybe
 
 extern "C" DNN_API void DNNSetNewEpochDelegate(void* newEpoch)
 {
-	typedef void(*newEpochDelegate)(UInt, UInt, UInt, UInt, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt, Float, UInt, Float, Float, Float, UInt, UInt, UInt, UInt, UInt, UInt, UInt, Float, Float, Float, Float, Float, Float, UInt, Float, Float, Float, UInt, UInt);
+	typedef void(*newEpochDelegate)(UInt64, UInt64, UInt64, UInt64, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt64, Float, UInt64, Float, Float, Float, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, Float, Float, Float, Float, Float, Float, UInt64, Float, Float, Float, UInt64, UInt64);
 
 	if (model)
 		model->NewEpoch = reinterpret_cast<newEpochDelegate>(newEpoch);
@@ -122,7 +122,7 @@ extern "C" DNN_API bool DNNLoadDataset()
 	return false;
 }
 
-extern "C" DNN_API bool DNNSetShuffleCount(const UInt count)
+extern "C" DNN_API bool DNNSetShuffleCount(const UInt64 count)
 {
 	if (dataprovider)
 	{
@@ -236,7 +236,7 @@ extern "C" DNN_API bool DNNSaveLog(const char* fileName)
 	return false;
 }
 
-extern "C" DNN_API void DNNGetLayerInputs(const UInt layerIndex, UInt* inputs)
+extern "C" DNN_API void DNNGetLayerInputs(const UInt64 layerIndex, UInt64* inputs)
 {
 	if (model && layerIndex < model->Layers.size())
 	{
@@ -275,7 +275,7 @@ extern "C" DNN_API bool DNNSetFormat(const bool plain)
 	return false;
 }
 
-extern "C" DNN_API void DNNGetConfusionMatrix(const UInt costLayerIndex, UInt* confusionMatrix)
+extern "C" DNN_API void DNNGetConfusionMatrix(const UInt64 costLayerIndex, UInt64* confusionMatrix)
 {
 	if (model && costLayerIndex < model->CostLayers.size())
 	{
@@ -326,13 +326,13 @@ extern "C" DNN_API void DNNResetWeights()
 		model->ResetWeights();
 }
 
-extern "C" DNN_API void DNNResetLayerWeights(const UInt layerIndex)
+extern "C" DNN_API void DNNResetLayerWeights(const UInt64 layerIndex)
 {
 	if (model && layerIndex < model->Layers.size())
 		model->Layers[layerIndex]->ResetWeights(model->WeightsFiller, model->WeightsFillerMode, model->WeightsGain, model->WeightsScale, model->BiasesFiller, model->BiasesFillerMode, model->BiasesGain, model->BiasesScale);
 }
 
-extern "C" DNN_API void DNNGetImage(const UInt layerIndex, const Byte fillColor, Byte* image)
+extern "C" DNN_API void DNNGetImage(const UInt64 layerIndex, const Byte fillColor, Byte* image)
 {
 	if (model && layerIndex < model->Layers.size() && !model->BatchSizeChanging.load() && !model->ResettingWeights.load())
 	{
@@ -363,7 +363,7 @@ extern "C" DNN_API void DNNGetImage(const UInt layerIndex, const Byte fillColor,
 	}
 }
 
-extern "C" DNN_API bool DNNGetInputSnapShot(Float* snapshot, UInt* label)
+extern "C" DNN_API bool DNNGetInputSnapShot(Float* snapshot, UInt64* label)
 {
 	if (model)
 		if (model->TaskState.load() == TaskStates::Running && (model->State.load() == States::Training || model->State.load() == States::Testing))
@@ -372,7 +372,7 @@ extern "C" DNN_API bool DNNGetInputSnapShot(Float* snapshot, UInt* label)
 	return false;
 }
 
-extern "C" DNN_API void DNNGetLayerWeights(const UInt layerIndex, Float* weights, Float* biases)
+extern "C" DNN_API void DNNGetLayerWeights(const UInt64 layerIndex, Float* weights, Float* biases)
 {
 	if (model && layerIndex < model->Layers.size() && model->Layers[layerIndex]->HasWeights)
 	{
@@ -385,13 +385,13 @@ extern "C" DNN_API void DNNGetLayerWeights(const UInt layerIndex, Float* weights
 	}
 }
 
-extern "C" DNN_API void DNNAddTrainingRate(const TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt trainSamples)
+extern "C" DNN_API void DNNAddTrainingRate(const TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 trainSamples)
 {
 	if (model)
 		model->AddTrainingRate(rate, clear, gotoEpoch, trainSamples);
 }
 
-extern "C" DNN_API void DNNAddTrainingRateSGDR(const TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt gotoCycle, const UInt trainSamples)
+extern "C" DNN_API void DNNAddTrainingRateSGDR(const TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 gotoCycle, const UInt64 trainSamples)
 {
 	if (model)
 		model->AddTrainingRateSGDR(rate, clear, gotoEpoch, gotoCycle, trainSamples);
@@ -445,13 +445,13 @@ extern "C" DNN_API void DNNResume()
 		model->ResumeTask();
 }
 
-extern "C" DNN_API void DNNSetCostIndex(const UInt costLayerIndex)
+extern "C" DNN_API void DNNSetCostIndex(const UInt64 costLayerIndex)
 {
 	if (model && costLayerIndex < model->CostLayers.size())
 		model->CostIndex = costLayerIndex;
 }
 
-extern "C" DNN_API void DNNGetCostInfo(const UInt index, CostInfo* info)
+extern "C" DNN_API void DNNGetCostInfo(const UInt64 index, CostInfo* info)
 {
 	if (model && index < model->CostLayers.size())
 	{
@@ -506,7 +506,7 @@ extern "C" DNN_API void DNNGetModelInfo(ModelInfo* info)
 	}
 }
 
-extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
+extern "C" DNN_API void DNNGetLayerInfo(const UInt64 layerIndex, LayerInfo* info)
 {
 	if (model && layerIndex < model->Layers.size())
 	{
@@ -827,7 +827,7 @@ extern "C" DNN_API void DNNGetLayerInfo(const UInt layerIndex, LayerInfo* info)
 	}
 }
 
-extern "C" DNN_API void DNNGetResolution(UInt* N, UInt* C, UInt* D, UInt* H, UInt* W)
+extern "C" DNN_API void DNNGetResolution(UInt64* N, UInt64* C, UInt64* D, UInt64* H, UInt64* W)
 {
 	if (model)
 	{
@@ -839,7 +839,7 @@ extern "C" DNN_API void DNNGetResolution(UInt* N, UInt* C, UInt* D, UInt* H, UIn
 	}
 }
 
-extern "C" DNN_API void DNNRefreshStatistics(const UInt layerIndex, StatsInfo* info)
+extern "C" DNN_API void DNNRefreshStatistics(const UInt64 layerIndex, StatsInfo* info)
 {
 	if (model && layerIndex < model->Layers.size())
 	{
@@ -1012,7 +1012,7 @@ extern "C" DNN_API int DNNSaveWeights(const char* fileName, const bool persistOp
 	return -10;
 }
 
-extern "C" DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt layerIndex, const bool persistOptimizer)
+extern "C" DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt64 layerIndex, const bool persistOptimizer)
 {
 	if (model)
 	{
@@ -1025,7 +1025,7 @@ extern "C" DNN_API int DNNLoadLayerWeights(const char* fileName, const UInt laye
 	return -10;
 }
 
-extern "C" DNN_API int DNNSaveLayerWeights(const char* fileName, const UInt layerIndex, const bool persistOptimizer)
+extern "C" DNN_API int DNNSaveLayerWeights(const char* fileName, const UInt64 layerIndex, const bool persistOptimizer)
 {
 	if (model && layerIndex < model->Layers.size())
 		return model->SaveLayerWeights(std::string(fileName), layerIndex, persistOptimizer);
@@ -1045,7 +1045,7 @@ extern "C" DNN_API void DNNSetLocked(const bool locked)
 		model->SetLocking(locked);
 }
 
-extern "C" DNN_API void DNNSetLayerLocked(const UInt layerIndex, const bool locked)
+extern "C" DNN_API void DNNSetLayerLocked(const UInt64 layerIndex, const bool locked)
 {
 	if (model)
 		model->SetLayerLocking(layerIndex, locked);

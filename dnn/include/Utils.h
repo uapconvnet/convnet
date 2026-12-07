@@ -130,7 +130,7 @@ namespace dnn
 	typedef float Float;
 	typedef double Double;
 	typedef long long Int;
-	typedef std::size_t UInt;
+	typedef std::size_t UInt64;
 	typedef unsigned char Byte;
 	
     typedef AlignedMemory<Float> FloatArray;
@@ -141,9 +141,9 @@ namespace dnn
 	constexpr auto WeightsLimit = Float(500);	// limit for all the weights and biases [-WeightsLimit,WeightsLimit]
 	constexpr auto PlainFmt = dnnl::memory::format_tag::abcd;
 	
-	auto GetThreads(const UInt elements, const Float weight = Float(1)) NOEXCEPT
+	auto GetThreads(const UInt64 elements, const Float weight = Float(1)) NOEXCEPT
 	{
-		static const auto maxThreads = static_cast<UInt>(omp_get_max_threads());
+		static const auto maxThreads = static_cast<UInt64>(omp_get_max_threads());
 
 		constexpr auto ultraLightThreshold =   2097152ull;
 		constexpr auto lightThreshold =        8338608ull;
@@ -157,7 +157,7 @@ namespace dnn
 		const auto heavy      = maxThreads >= 32ull ? 16ull : maxThreads >= 24ull ?  16ll : maxThreads >= 16ull ? 16ull : maxThreads >= 12ull ? 12ull : maxThreads >= 8ull ? 8ull : maxThreads >= 6ull ? 6ull : maxThreads >= 4ull ? 4ull : 2ull;
 		const auto ultraHeavy = maxThreads >= 32ull ? 32ull : maxThreads >= 24ull ? 24ull : maxThreads >= 16ull ? 16ull : maxThreads >= 12ull ? 12ull : maxThreads >= 8ull ? 8ull : maxThreads >= 6ull ? 6ull : maxThreads >= 4ull ? 4ull : 2ull;
 
-		const auto load = static_cast<UInt>(Float(elements) * weight);
+		const auto load = static_cast<UInt64>(Float(elements) * weight);
 
 		return
 			load < ultraLightThreshold ? ultraLight :
@@ -201,8 +201,8 @@ namespace dnn
 	static DNN_INLINE constexpr auto GetColorRange(const T& min, const T& max) NOEXCEPT { return (min == max) ? T(0) : T(255) / ((std::signbit(min) && std::signbit(max)) ? -(min + max) : (max - min)); }
 	static auto DNN_INLINE ClampVecFloat(const VecFloat& v, const Float& lo, const Float& hi) NOEXCEPT { return min(VecFloat(hi), max(v, VecFloat(lo))); }
 	
-	constexpr auto GetVectorPart(const UInt& elements) NOEXCEPT { return (elements / VectorSize) * VectorSize; }
-	constexpr auto DivUp(const UInt& c) NOEXCEPT { if (c == 0ull) return 0ull; else return (((c - 1) / VectorSize) + 1) * VectorSize; }
+	constexpr auto GetVectorPart(const UInt64& elements) NOEXCEPT { return (elements / VectorSize) * VectorSize; }
+	constexpr auto DivUp(const UInt64& c) NOEXCEPT { if (c == 0ull) return 0ull; else return (((c - 1) / VectorSize) + 1) * VectorSize; }
 	
 	auto IsPlainDataFmt(const dnnl::memory::desc& md) NOEXCEPT { return md.get_format_kind() == dnnl::memory::format_kind::blocked && md.get_inner_nblks() == 0; }
 	auto GetMemoryNDims(const dnnl::memory::desc& md) NOEXCEPT
@@ -833,8 +833,8 @@ namespace dnn
 
 	struct LabelInfo
 	{
-		UInt LabelA;
-		UInt LabelB;
+		UInt64 LabelA;
+		UInt64 LabelB;
 		Float Lambda;
 	};
 }

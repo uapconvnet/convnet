@@ -9,12 +9,12 @@ namespace dnn
 		std::unique_ptr<dnnl::memory::desc> MemDesc;
 
 	public:
-		const UInt Group;
-		const UInt Groups;
-		const UInt ChannelsLeft;
+		const UInt64 Group;
+		const UInt64 Groups;
+		const UInt64 ChannelsLeft;
 		const bool Padded;
 		
-		ChannelSplit(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt group, const UInt groups) :
+		ChannelSplit(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt64 group, const UInt64 groups) :
 			Layer(device, format, name, LayerTypes::ChannelSplit, 0, 0, inputs[0]->C / groups, inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs),
 			Group(group),
 			Groups(groups),
@@ -48,17 +48,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -89,7 +89,7 @@ namespace dnn
 			}
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 
 			if (Padded)
@@ -182,7 +182,7 @@ namespace dnn
 						const auto threads = GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
 
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 									for (auto h = 0ull; h < H; h++)
@@ -205,7 +205,7 @@ namespace dnn
 										}
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 									for (auto h = 0ull; h < H; h++)
@@ -224,7 +224,7 @@ namespace dnn
 						const auto threads = GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
 
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 									for (auto h = 0ull; h < H; h++)
@@ -237,7 +237,7 @@ namespace dnn
 											Neurons[OffsetPaddedMem(n, c, h, w)] = Float(0);
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 									for (auto h = 0ull; h < H; h++)
@@ -252,7 +252,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);
@@ -283,7 +283,7 @@ namespace dnn
 				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						for (auto c = 0ull; c < C; c++)
 							for (auto h = 0ull; h < H; h++)
@@ -291,7 +291,7 @@ namespace dnn
 									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c + ChannelsLeft, h, w)] += NeuronsD1[OffsetPaddedMem(n, c, h, w)];
 					});
 				else
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						for (auto c = 0ull; c < C; c++)
 							for (auto h = 0ull; h < H; h++)

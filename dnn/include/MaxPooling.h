@@ -19,20 +19,20 @@ namespace dnn
 		bool reorderBwdDiffSrc;
 
 	public:
-		const UInt KernelH;
-		const UInt KernelW;
-		const UInt StrideH;
-		const UInt StrideW;
-		const UInt DilationH;
-		const UInt DilationW;
-		const UInt DilationKernelH;
-		const UInt DilationKernelW;
+		const UInt64 KernelH;
+		const UInt64 KernelW;
+		const UInt64 StrideH;
+		const UInt64 StrideW;
+		const UInt64 DilationH;
+		const UInt64 DilationW;
+		const UInt64 DilationKernelH;
+		const UInt64 DilationKernelW;
 		const dnnl::memory::dims Kernel;
 		const dnnl::memory::dims Strides;
 		const dnnl::memory::dims Dilation;
 		const dnnl::memory::dims Padding;
 				
-		MaxPooling(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt kernelH = 2, const UInt kernelW = 2, const UInt strideH = 2, const UInt strideW = 2, const UInt dilationH = 1, const UInt dilationW = 1, const UInt padH = 0, const UInt padW = 0) :
+		MaxPooling(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt64 kernelH = 2, const UInt64 kernelW = 2, const UInt64 strideH = 2, const UInt64 strideW = 2, const UInt64 dilationH = 1, const UInt64 dilationW = 1, const UInt64 padH = 0, const UInt64 padW = 0) :
 			Layer(device, format, name, LayerTypes::MaxPooling, 0, 0, inputs[0]->C, inputs[0]->D, (((inputs[0]->H - (1 + (kernelH - 1) * dilationH)) + (padH * 2)) / strideH) + 1, (((inputs[0]->W - (1 + (kernelW - 1) * dilationW)) + (padW * 2)) / strideW) + 1, 0, padH, padW, inputs),
 			KernelH(kernelH),
 			KernelW(kernelW),
@@ -77,17 +77,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return StrideH * StrideW;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -124,7 +124,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training)  final override
+		void ForwardProp(const UInt64 batchSize, const bool training)  final override
 		{
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderFwdSrc ? dnnl::memory(fwdDesc->src_desc(), Device.engine) : memSrc;
@@ -150,7 +150,7 @@ namespace dnn
 #endif
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

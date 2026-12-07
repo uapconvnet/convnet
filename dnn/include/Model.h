@@ -61,12 +61,12 @@ namespace dnn
 
 	struct CheckMsg
 	{
-		UInt Row;
-		UInt Column;
+		UInt64 Row;
+		UInt64 Column;
 		bool Error;
 		char Message[512];
 				
-		CheckMsg(const UInt row = 0, const UInt column = 0, const std::string& message = "", const bool error = true) :
+		CheckMsg(const UInt64 row = 0, const UInt64 column = 0, const std::string& message = "", const bool error = true) :
 			Row(row),
 			Column(column),
 			Error(error)
@@ -85,13 +85,13 @@ namespace dnn
 	struct TrainingStrategy
 	{
 		Float Epochs;
-		UInt N;
-		UInt D;
-		UInt H;
-		UInt W;
-		UInt PadD;
-		UInt PadH;
-		UInt PadW;
+		UInt64 N;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		UInt64 PadD;
+		UInt64 PadH;
+		UInt64 PadW;
 		Float Momentum;
 		Float Beta2;
 		Float Gamma;
@@ -104,7 +104,7 @@ namespace dnn
 		bool CutMix;
 		Float AutoAugment;
 		Float ColorCast;
-		UInt ColorAngle;
+		UInt64 ColorAngle;
 		Float Distortion;
 		Interpolations Interpolation;
 		Float Scaling;
@@ -147,7 +147,7 @@ namespace dnn
 		{
 		}
 
-		TrainingStrategy(const Float epochs, const UInt n, const UInt d, const UInt h, const UInt w, const UInt padD, const UInt padH, const UInt padW, const Float momentum, const Float beta2, const Float gamma, const Float l2penalty, const Float dropout, const bool horizontalFlip, const bool verticalFlip, const Float inputDropout, const Float cutout, const bool cutMix, const Float autoAugment, const Float colorCast, const UInt colorAngle, const Float distortion, const Interpolations interpolation, const Float scaling, const Float rotation) :
+		TrainingStrategy(const Float epochs, const UInt64 n, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW, const Float momentum, const Float beta2, const Float gamma, const Float l2penalty, const Float dropout, const bool horizontalFlip, const bool verticalFlip, const Float inputDropout, const Float cutout, const bool cutMix, const Float autoAugment, const Float colorCast, const UInt64 colorAngle, const Float distortion, const Interpolations interpolation, const Float scaling, const Float rotation) :
 			Epochs(epochs),
 			N(n),
 			D(d),
@@ -221,11 +221,11 @@ namespace dnn
 
 	struct TrainingInfo
 	{
-		UInt TotalCycles;
-		UInt TotalEpochs;
-		UInt Cycle;
-		UInt Epoch;
-		UInt SampleIndex;
+		UInt64 TotalCycles;
+		UInt64 TotalEpochs;
+		UInt64 Cycle;
+		UInt64 Epoch;
+		UInt64 SampleIndex;
 		Float Rate;
 		Optimizers Optimizer;
 		Float Momentum;
@@ -233,11 +233,11 @@ namespace dnn
 		Float Gamma;
 		Float L2Penalty;
 		Float Dropout;
-		UInt BatchSize;
-		UInt Height;
-		UInt Width;
-		UInt PadH;
-		UInt PadW;
+		UInt64 BatchSize;
+		UInt64 Height;
+		UInt64 Width;
+		UInt64 PadH;
+		UInt64 PadW;
 		bool HorizontalFlip;
 		bool VerticalFlip;
 		Float InputDropout;
@@ -245,17 +245,17 @@ namespace dnn
 		bool CutMix;
 		Float AutoAugment;
 		Float ColorCast;
-		UInt ColorAngle;
+		UInt64 ColorAngle;
 		Float Distortion;
 		Interpolations Interpolation;
 		Float Scaling;
 		Float Rotation;
 		Float AvgTrainLoss;
 		Float TrainErrorPercentage;
-		UInt TrainErrors;
+		UInt64 TrainErrors;
 		Float AvgTestLoss;
 		Float TestErrorPercentage;
-		UInt TestErrors;
+		UInt64 TestErrors;
 		Float SampleSpeed;
 		States State;
 		TaskStates TaskState;
@@ -263,19 +263,19 @@ namespace dnn
 
 	struct TestingInfo
 	{
-		UInt TotalCycles;
-		UInt TotalEpochs;
-		UInt Cycle;
-		UInt Epoch;
-		UInt SampleIndex;
-		UInt BatchSize;
-		UInt Height;
-		UInt Width;
-		UInt PadH;
-		UInt PadW;
+		UInt64 TotalCycles;
+		UInt64 TotalEpochs;
+		UInt64 Cycle;
+		UInt64 Epoch;
+		UInt64 SampleIndex;
+		UInt64 BatchSize;
+		UInt64 Height;
+		UInt64 Width;
+		UInt64 PadH;
+		UInt64 PadW;
 		Float AvgTestLoss;
 		Float TestErrorPercentage;
-		UInt TestErrors;
+		UInt64 TestErrors;
 		Float SampleSpeed;
 		States State;
 		TaskStates TaskState;
@@ -292,35 +292,35 @@ namespace dnn
 		Algorithms Algorithm;
 		ReduceOperations ReduceOperation;
 		Costs Cost;
-		UInt NeuronCount;
-		UInt WeightCount;
-		UInt BiasesCount;
-		UInt LayerIndex;
-		UInt InputsCount;
-		UInt C;
-		UInt D;
-		UInt H;
-		UInt W;
-		UInt PadD;
-		UInt PadH;
-		UInt PadW;
-		UInt KernelH;
-		UInt KernelW;
-		UInt StrideH;
-		UInt StrideW;
-		UInt DilationH;
-		UInt DilationW;
-		UInt Multiplier;
-		UInt Groups;
-		UInt Group;
-		UInt LocalSize;
+		UInt64 NeuronCount;
+		UInt64 WeightCount;
+		UInt64 BiasesCount;
+		UInt64 LayerIndex;
+		UInt64 InputsCount;
+		UInt64 C;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		UInt64 PadD;
+		UInt64 PadH;
+		UInt64 PadW;
+		UInt64 KernelH;
+		UInt64 KernelW;
+		UInt64 StrideH;
+		UInt64 StrideW;
+		UInt64 DilationH;
+		UInt64 DilationW;
+		UInt64 Multiplier;
+		UInt64 Groups;
+		UInt64 Group;
+		UInt64 LocalSize;
 		Float Dropout;
 		Float LabelTrue;
 		Float LabelFalse;
 		Float Weight;
-		UInt GroupIndex;
-		UInt LabelIndex;
-		UInt InputC;
+		UInt64 GroupIndex;
+		UInt64 LabelIndex;
+		UInt64 InputC;
 		Float Alpha;
 		Float Beta;
 		Float K;
@@ -341,14 +341,14 @@ namespace dnn
 		char Name[512];
 		Datasets Dataset;
 		Costs CostFunction;
-		UInt LayerCount;
-		UInt CostLayerCount;
-		UInt CostIndex;
-		UInt GroupIndex;
-		UInt LabelIndex;
-		UInt Hierarchies;
-		UInt TrainSamplesCount;
-		UInt TestSamplesCount;
+		UInt64 LayerCount;
+		UInt64 CostLayerCount;
+		UInt64 CostIndex;
+		UInt64 GroupIndex;
+		UInt64 LabelIndex;
+		UInt64 Hierarchies;
+		UInt64 TrainSamplesCount;
+		UInt64 TestSamplesCount;
         bool DisableLocking;
 		bool MeanStdNormalization;
 		Float MeanTrainSet[3];
@@ -357,12 +357,12 @@ namespace dnn
 
 	struct CostInfo
 	{
-		UInt TrainErrors;
+		UInt64 TrainErrors;
 		Float TrainLoss;
 		Float AvgTrainLoss;
 		Float TrainErrorPercentage;
 		
-		UInt TestErrors;
+		UInt64 TestErrors;
 		Float TestLoss;
 		Float AvgTestLoss;
 		Float TestErrorPercentage;
@@ -385,19 +385,19 @@ namespace dnn
 
 	struct LogRecord
 	{
-		UInt Cycle;
-		UInt Epoch;
-		UInt GroupIndex;
-		UInt CostIndex;
+		UInt64 Cycle;
+		UInt64 Epoch;
+		UInt64 GroupIndex;
+		UInt64 CostIndex;
 		std::string CostName;
 		// Resolution
-		UInt N;
-		UInt D;
-		UInt H;
-		UInt W;
-		UInt PadD;
-		UInt PadH;
-		UInt PadW;
+		UInt64 N;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		UInt64 PadD;
+		UInt64 PadH;
+		UInt64 PadW;
 		// Regularization
 		Optimizers Optimizer;
 		Float Rate;
@@ -415,19 +415,19 @@ namespace dnn
 		bool HorizontalFlip;
 		bool VerticalFlip;
 		Float ColorCast;
-		UInt ColorAngle;
+		UInt64 ColorAngle;
 		Float Distortion;
 		Interpolations Interpolation;
 		Float Scaling;
 		Float Rotation;
 		// Train
 		Float AvgTrainLoss;
-		UInt TrainErrors;
+		UInt64 TrainErrors;
 		Float TrainErrorPercentage;
 		Float TrainAccuracy;
 		// Test
 		Float AvgTestLoss;
-		UInt TestErrors;
+		UInt64 TestErrors;
 		Float TestErrorPercentage;
 		Float TestAccuracy;
 		// Duration
@@ -487,32 +487,32 @@ namespace dnn
 		std::atomic<TaskStates> TaskState;
 		Costs CostFunc;
 		Optimizers Optimizer;
-		UInt CostIndex;
-		UInt LabelIndex;
-		UInt GroupIndex;
-		UInt TotalCycles;
-		UInt TotalEpochs;
-		UInt CurrentCycle;
-		UInt CurrentEpoch;
-		UInt SampleIndex;
+		UInt64 CostIndex;
+		UInt64 LabelIndex;
+		UInt64 GroupIndex;
+		UInt64 TotalCycles;
+		UInt64 TotalEpochs;
+		UInt64 CurrentCycle;
+		UInt64 CurrentEpoch;
+		UInt64 SampleIndex;
 		//UInt LogInterval;
-		UInt GotoEpoch;
-		UInt GotoCycle;
-		UInt AdjustedTrainSamplesCount;
-		UInt AdjustedTestSamplesCount;
-		UInt TrainSkipCount;
-		UInt TestSkipCount;
-		UInt TrainOverflowCount;
-		UInt TestOverflowCount;
-		UInt N;
-		UInt C;
-		UInt D;
-		UInt H;
-		UInt W;
-		UInt PadC;
-		UInt PadD;
-		UInt PadH;
-		UInt PadW;
+		UInt64 GotoEpoch;
+		UInt64 GotoCycle;
+		UInt64 AdjustedTrainSamplesCount;
+		UInt64 AdjustedTestSamplesCount;
+		UInt64 TrainSkipCount;
+		UInt64 TestSkipCount;
+		UInt64 TrainOverflowCount;
+		UInt64 TestOverflowCount;
+		UInt64 N;
+		UInt64 C;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		UInt64 PadC;
+		UInt64 PadD;
+		UInt64 PadH;
+		UInt64 PadW;
 		bool MirrorPad;
 		bool RandomCrop;
 		bool MeanStdNormalization;
@@ -537,8 +537,8 @@ namespace dnn
 		Float BatchNormEps;
 		Float Dropout;
 		//CostInfo CostInfo;
-		UInt TrainErrors;
-		UInt TestErrors;
+		UInt64 TrainErrors;
+		UInt64 TestErrors;
 		Float TrainLoss;
 		Float TestLoss;
 		Float AvgTrainLoss;
@@ -555,7 +555,7 @@ namespace dnn
 		bool DisableLocking;
 		std::vector<Flip> TrainSamplesFlip;
 		std::vector<Flip> TestSamplesFlip;
-		std::vector<UInt> RandomTrainSamples;
+		std::vector<UInt64> RandomTrainSamples;
 		TrainingRate CurrentTrainingRate;
 		std::vector<TrainingRate> TrainingRates;
 		std::vector<TrainingStrategy> TrainingStrategies;
@@ -566,11 +566,11 @@ namespace dnn
 		std::chrono::duration<Float> fpropTime;
 		std::chrono::duration<Float> bpropTime;
 		std::chrono::duration<Float> updateTime;
-		std::atomic<UInt> FirstUnlockedLayer;
+		std::atomic<UInt64> FirstUnlockedLayer;
 		std::atomic<bool> BatchSizeChanging;
 		std::atomic<bool> ResettingWeights;
 		
-		void(*NewEpoch)(UInt, UInt, UInt, UInt, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt, Float, UInt, Float, Float, Float, UInt, UInt, UInt, UInt, UInt, UInt, UInt, Float, Float, Float, Float, Float, Float, UInt, Float, Float, Float, UInt, UInt);
+		void(*NewEpoch)(UInt64, UInt64, UInt64, UInt64, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt64, Float, UInt64, Float, Float, Float, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, Float, Float, Float, Float, Float, Float, UInt64, Float, Float, Float, UInt64, UInt64);
 
 		auto GetModelName(const std::string& definition) const
 		{
@@ -737,9 +737,9 @@ namespace dnn
 			return weightsSize;
 		}
 
-		auto GetNeuronsSize(const UInt batchSize) const
+		auto GetNeuronsSize(const UInt64 batchSize) const
 		{
-			auto neuronsSize = UInt(0);
+			auto neuronsSize = UInt64(0);
 
 			for (const auto& layer : Layers)
 				neuronsSize += layer->GetNeuronsSize(batchSize);
@@ -756,7 +756,7 @@ namespace dnn
 			return false;
 		}
 
-		bool ChangeResolution(const UInt n, const UInt d, const UInt h, const UInt w, const UInt padD, const UInt padH, const UInt padW)
+		bool ChangeResolution(const UInt64 n, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW)
 		{
 			if (n < 1 || d < 1 || h < 1 || w < 1)
 				return false;
@@ -839,7 +839,7 @@ namespace dnn
 			return true;
 		}
 
-		void ChangeDropout(const Float dropout, const UInt batchSize)
+		void ChangeDropout(const Float dropout, const UInt64 batchSize)
 		{
 			if (dropout < 0 || dropout >= 1)
 				throw std::invalid_argument("Invalid dropout value in ChangeDropout function");
@@ -957,7 +957,7 @@ namespace dnn
 			}
 		}
 
-		void SetLayerLocking(const UInt layerIndex, const bool locked)
+		void SetLayerLocking(const UInt64 layerIndex, const bool locked)
 		{
 			if (layerIndex < Layers.size() && Layers[layerIndex]->Lockable() && !DisableLocking)
 			{
@@ -978,7 +978,7 @@ namespace dnn
 			}
 		}		
 
-		void AddTrainingRate(const TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt trainSamples)
+		void AddTrainingRate(const TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 trainSamples)
 		{
 			if (clear)
 				TrainingRates = std::vector<TrainingRate>();
@@ -1109,7 +1109,7 @@ namespace dnn
 			}
 		}
 
-		void AddTrainingRateSGDR(const TrainingRate& rate, const bool clear, const UInt gotoEpoch, const UInt gotoCycle, const UInt trainSamples)
+		void AddTrainingRateSGDR(const TrainingRate& rate, const bool clear, const UInt64 gotoEpoch, const UInt64 gotoCycle, const UInt64 trainSamples)
 		{
 			if (clear)
 				TrainingRates = std::vector<TrainingRate>();
@@ -1324,7 +1324,7 @@ namespace dnn
 		}
 #endif
 
-		bool CostFunctionBatch(const States state, const UInt batchSize, const bool overflow, const UInt skipCount)
+		bool CostFunctionBatch(const States state, const UInt64 batchSize, const bool overflow, const UInt64 skipCount)
 		{
 			for (auto cost : CostLayers)
 			{
@@ -1352,7 +1352,7 @@ namespace dnn
 			return false;
 		}
 
-		void RecognizedBatch(const States state, const UInt batchSize, const bool overflow, const UInt skipCount, const std::vector<std::vector<LabelInfo>>& sampleLabels)
+		void RecognizedBatch(const States state, const UInt64 batchSize, const bool overflow, const UInt64 skipCount, const std::vector<std::vector<LabelInfo>>& sampleLabels)
 		{
 			for (auto cost : CostLayers)
 			{
@@ -1433,7 +1433,7 @@ namespace dnn
 			return totalSkipConnections;
 		}
 
-		void StochasticDepth(const UInt totalSkipConnections, const Float dropRate = Float(0.5), const bool fixed = false)
+		void StochasticDepth(const UInt64 totalSkipConnections, const Float dropRate = Float(0.5), const bool fixed = false)
 		{
 			auto isSkipConnection = false;
 			auto endLayer = std::string("");
@@ -1617,7 +1617,7 @@ namespace dnn
 				auto learningRateEpochs = CurrentTrainingRate.Epochs;
 				auto learningRateIndex = 0ull;
 
-				RandomTrainSamples = std::vector<UInt>(DataProv->TrainSamplesCount);
+				RandomTrainSamples = std::vector<UInt64>(DataProv->TrainSamplesCount);
 				for (auto i = 0ull; i < DataProv->TrainSamplesCount; i++)
 					RandomTrainSamples[i] = i;
 
@@ -1689,7 +1689,7 @@ namespace dnn
 					{
 						State.store(States::Training);
 
-						const auto shuffleCount = UniformInt<UInt>(DataProv->ShuffleCount / 2ull, DataProv->ShuffleCount);
+						const auto shuffleCount = UniformInt<UInt64>(DataProv->ShuffleCount / 2ull, DataProv->ShuffleCount);
 						for (auto shuffle = 0ull; shuffle < shuffleCount; shuffle++)
 							std::shuffle(std::begin(RandomTrainSamples), std::end(RandomTrainSamples), std::mt19937(Seed<unsigned>()));
 
@@ -2048,7 +2048,7 @@ namespace dnn
 							std::filesystem::create_directories(DataProv->StorageDirectory / std::string("state"));
 							SaveLog((DataProv->StorageDirectory / std::string("state") / GetLogFileName(Name, Dataset)).string());
 
-							NewEpoch(CurrentCycle, CurrentEpoch, TotalEpochs, static_cast<UInt>(CurrentTrainingRate.Optimizer), CurrentTrainingRate.Beta2, CurrentTrainingRate.Gamma, CurrentTrainingRate.Eps, CurrentTrainingRate.HorizontalFlip, CurrentTrainingRate.VerticalFlip, CurrentTrainingRate.InputDropout, CurrentTrainingRate.Cutout, CurrentTrainingRate.CutMix, CurrentTrainingRate.AutoAugment, CurrentTrainingRate.ColorCast, CurrentTrainingRate.ColorAngle, CurrentTrainingRate.Distortion, static_cast<UInt>(CurrentTrainingRate.Interpolation), CurrentTrainingRate.Scaling, CurrentTrainingRate.Rotation, CurrentTrainingRate.MaximumRate, CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW, CurrentTrainingRate.Momentum, CurrentTrainingRate.L2Penalty, CurrentTrainingRate.Dropout, AvgTrainLoss, TrainErrorPercentage, Float(100) - TrainErrorPercentage, TrainErrors, AvgTestLoss, TestErrorPercentage, Float(100) - TestErrorPercentage, TestErrors, UInt(dur.count()));
+							NewEpoch(CurrentCycle, CurrentEpoch, TotalEpochs, static_cast<UInt64>(CurrentTrainingRate.Optimizer), CurrentTrainingRate.Beta2, CurrentTrainingRate.Gamma, CurrentTrainingRate.Eps, CurrentTrainingRate.HorizontalFlip, CurrentTrainingRate.VerticalFlip, CurrentTrainingRate.InputDropout, CurrentTrainingRate.Cutout, CurrentTrainingRate.CutMix, CurrentTrainingRate.AutoAugment, CurrentTrainingRate.ColorCast, CurrentTrainingRate.ColorAngle, CurrentTrainingRate.Distortion, static_cast<UInt64>(CurrentTrainingRate.Interpolation), CurrentTrainingRate.Scaling, CurrentTrainingRate.Rotation, CurrentTrainingRate.MaximumRate, CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW, CurrentTrainingRate.Momentum, CurrentTrainingRate.L2Penalty, CurrentTrainingRate.Dropout, AvgTrainLoss, TrainErrorPercentage, Float(100) - TrainErrorPercentage, TrainErrors, AvgTestLoss, TestErrorPercentage, Float(100) - TestErrorPercentage, TestErrors, UInt64(dur.count()));
 						}
 						else
 							break;
@@ -2101,7 +2101,7 @@ namespace dnn
 				//auto learningRateEpochs = CurrentTrainingRate.Epochs;
 				//auto learningRateIndex = 0ull;
 
-				RandomTrainSamples = std::vector<UInt>(DataProv->TrainSamplesCount);
+				RandomTrainSamples = std::vector<UInt64>(DataProv->TrainSamplesCount);
 				for (auto i = 0ull; i < DataProv->TrainSamplesCount; i++)
 					RandomTrainSamples[i] = i;
 
@@ -2359,11 +2359,11 @@ namespace dnn
 			}
 		}
 
-		bool GetInputSnapShot(Float* snapshot, UInt* label)
+		bool GetInputSnapShot(Float* snapshot, UInt64* label)
 		{
 			if (!Layers[0]->Neurons.empty() && !BatchSizeChanging.load() && !ResettingWeights.load() && !Layers[0]->Fwd.load())
 			{
-				const auto idx = UniformInt<UInt>(0ull, N - 1ull) + SampleIndex;
+				const auto idx = UniformInt<UInt64>(0ull, N - 1ull) + SampleIndex;
 				const auto size = Layers[0]->CDHW();
 				const auto offset = (idx - SampleIndex) * size;
 
@@ -2390,7 +2390,7 @@ namespace dnn
 			return false;
 		}
 
-		std::vector<LabelInfo> GetLabelInfo(std::vector<UInt> labels) const
+		std::vector<LabelInfo> GetLabelInfo(std::vector<UInt64> labels) const
 		{
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<LabelInfo>(hierarchies);
@@ -2405,7 +2405,7 @@ namespace dnn
 			return SampleLabels;
 		}
 
-		std::vector<LabelInfo> GetCutMixLabelInfo(std::vector<UInt> labels, std::vector<UInt> mixLabels, double lambda) const
+		std::vector<LabelInfo> GetCutMixLabelInfo(std::vector<UInt64> labels, std::vector<UInt64> mixLabels, double lambda) const
 		{
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<LabelInfo>(hierarchies);
@@ -2575,7 +2575,7 @@ namespace dnn
 		}
 #endif
 
-		std::vector<std::vector<LabelInfo>> TrainCheckBatch(const UInt index, const UInt batchSize)
+		std::vector<std::vector<LabelInfo>> TrainCheckBatch(const UInt64 index, const UInt64 batchSize)
 		{
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(hierarchies));
@@ -2584,11 +2584,11 @@ namespace dnn
 			const auto elements = batchSize * C * D * H * W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
 
-			for_i(batchSize, threads, [=, &SampleLabels](const UInt batchIndex)
+			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto sampleIndex = ((index + batchIndex) >= DataProv->TrainSamplesCount) ? batchIndex : index + batchIndex;
 
-				auto labels = std::vector<UInt>(DataProv->TrainLabels[sampleIndex]);
+				auto labels = std::vector<UInt64>(DataProv->TrainLabels[sampleIndex]);
 				SampleLabels[batchIndex] = GetLabelInfo(labels);
 
 				auto imgByte = Image<Byte>(DataProv->TrainSamples[sampleIndex]);
@@ -2614,7 +2614,7 @@ namespace dnn
 			return SampleLabels;
 		}
 
-		std::vector<std::vector<LabelInfo>> TrainBatch(const UInt index, const UInt batchSize)
+		std::vector<std::vector<LabelInfo>> TrainBatch(const UInt64 index, const UInt64 batchSize)
 		{
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(hierarchies));
@@ -2623,7 +2623,7 @@ namespace dnn
 			const auto elements = batchSize * C * D * H * W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
 
-            for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt batchIndex)
+            for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto randomIndex = (index + batchIndex >= DataProv->TrainSamplesCount) ? RandomTrainSamples[batchIndex] : RandomTrainSamples[index + batchIndex];
 				auto imgByte = Image<Byte>(DataProv->TrainSamples[randomIndex]);
@@ -2631,8 +2631,8 @@ namespace dnn
 				const auto randomIndexMix = (index + batchSize - (batchIndex + 1) >= DataProv->TrainSamplesCount) ? RandomTrainSamples[batchSize - (batchIndex + 1)] : RandomTrainSamples[index + batchSize - (batchIndex + 1)];
 				auto imgByteMix = Image<Byte>(DataProv->TrainSamples[randomIndexMix]);
 
-				auto labels = std::vector<UInt>(DataProv->TrainLabels[randomIndex]);
-				auto mixLabels = std::vector<UInt>(DataProv->TrainLabels[randomIndexMix]);
+				auto labels = std::vector<UInt64>(DataProv->TrainLabels[randomIndex]);
+				auto mixLabels = std::vector<UInt64>(DataProv->TrainLabels[randomIndexMix]);
 
 				auto cutout = false;
 				if (Bernoulli<bool>(CurrentTrainingRate.Cutout))
@@ -2696,7 +2696,7 @@ namespace dnn
 			return SampleLabels;
 		}
 
-		std::vector<std::vector<LabelInfo>> TestBatch(const UInt index, const UInt batchSize)
+		std::vector<std::vector<LabelInfo>> TestBatch(const UInt64 index, const UInt64 batchSize)
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
@@ -2704,11 +2704,11 @@ namespace dnn
 			const auto elements = batchSize * C * D * H * W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
 
-			for_i(batchSize, threads, [=, &SampleLabels](const UInt batchIndex)
+			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto sampleIndex = ((index + batchIndex) >= DataProv->TestSamplesCount) ? batchIndex : index + batchIndex;
 
-				auto labels = std::vector<UInt>(DataProv->TestLabels[sampleIndex]);
+				auto labels = std::vector<UInt64>(DataProv->TestLabels[sampleIndex]);
 				SampleLabels[batchIndex] = GetLabelInfo(labels);
 
 				auto imgByte = Image<Byte>(DataProv->TestSamples[sampleIndex]);
@@ -2735,7 +2735,7 @@ namespace dnn
 			return SampleLabels;
 		}
 
-		std::vector<std::vector<LabelInfo>> TestAugmentedBatch(const UInt index, const UInt batchSize)
+		std::vector<std::vector<LabelInfo>> TestAugmentedBatch(const UInt64 index, const UInt64 batchSize)
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
@@ -2743,11 +2743,11 @@ namespace dnn
 			const auto elements = batchSize * C * D * H * W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
 
-			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt batchIndex)
+			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto sampleIndex = ((index + batchIndex) >= DataProv->TestSamplesCount) ? batchIndex : index + batchIndex;
 
-				auto labels = std::vector<UInt>(DataProv->TestLabels[sampleIndex]);
+				auto labels = std::vector<UInt64>(DataProv->TestLabels[sampleIndex]);
 				SampleLabels[batchIndex] = GetLabelInfo(labels);
 
 				auto imgByte = Image<Byte>(DataProv->TestSamples[sampleIndex]);
@@ -2796,13 +2796,13 @@ namespace dnn
 			return SampleLabels;
 		}
 
-		void ForwardProp(const UInt batchSize)
+		void ForwardProp(const UInt64 batchSize)
 		{
 			for (auto &layer : Layers)
 				layer->ForwardProp(batchSize, State.load() == States::Training);
 		}
 
-		void BackwardProp(const UInt batchSize)
+		void BackwardProp(const UInt64 batchSize)
 		{
 			for (auto i = Layers.size() - 1; i > 0ull; --i)
 			{
@@ -3196,7 +3196,7 @@ namespace dnn
 			return -1;
 		}
 
-		int SaveLayerWeights(const std::string& fileName, const UInt layerIndex, const bool persistOptimizer = false) const
+		int SaveLayerWeights(const std::string& fileName, const UInt64 layerIndex, const bool persistOptimizer = false) const
 		{
 			auto os = std::ofstream(fileName, std::ios::out | std::ios::binary | std::ios::trunc);
 
@@ -3212,7 +3212,7 @@ namespace dnn
 			return -1;
 		}
 
-		int LoadLayerWeights(const std::string& fileName, const UInt layerIndex, const bool persistOptimizer = false)
+		int LoadLayerWeights(const std::string& fileName, const UInt64 layerIndex, const bool persistOptimizer = false)
 		{
 			if (GetFileSize(fileName) == Layers[layerIndex]->GetWeightsSize(persistOptimizer, Optimizer))
 			{

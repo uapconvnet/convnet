@@ -23,24 +23,24 @@ namespace dnn
 
 	public:
 		const Costs CostFunction;
-		const UInt GroupIndex;
-		const UInt LabelIndex;
+		const UInt64 GroupIndex;
+		const UInt64 LabelIndex;
 		const Float LabelTrue;
 		const Float LabelFalse;
 		const Float Weight;
 		const Float Eps;
 		const bool IsLogSoftmax;
-		UInt TrainErrors;
+		UInt64 TrainErrors;
 		Float TrainLoss;
 		Float AvgTrainLoss;
 		Float TrainErrorPercentage;
-		UInt TestErrors;
+		UInt64 TestErrors;
 		Float TestLoss;
 		Float AvgTestLoss;
 		Float TestErrorPercentage;
-		std::vector<std::vector<UInt>> ConfusionMatrix;
+		std::vector<std::vector<UInt64>> ConfusionMatrix;
 
-		Cost(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const Costs cost, const UInt groupIndex, const UInt labelIndex, const UInt c, const std::vector<Layer*>& inputs, const Float labelTrue, const Float labelFalse, const Float weight, const Float eps) :
+		Cost(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const Costs cost, const UInt64 groupIndex, const UInt64 labelIndex, const UInt64 c, const std::vector<Layer*>& inputs, const Float labelTrue, const Float labelFalse, const Float weight, const Float eps) :
 			Layer(device, format, name, LayerTypes::Cost, 0, 0, c, 1, 1, 1, 0, 0, 0, inputs),
 			reorderFwdSrc(false),
 			reorderBwdDiffSrc(false),
@@ -67,7 +67,7 @@ namespace dnn
 			TestLoss = Float(0);
 			AvgTestLoss = Float(0);
 
-			ConfusionMatrix = std::vector<std::vector<UInt>>(C, std::vector<UInt>(C, 0));
+			ConfusionMatrix = std::vector<std::vector<UInt64>>(C, std::vector<UInt64>(C, 0));
 		}
 
 		std::string GetDescription() const final override
@@ -85,17 +85,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -136,10 +136,10 @@ namespace dnn
 			TestLoss = Float(0);
 			AvgTestLoss = Float(0);
 
-			ConfusionMatrix = std::vector<std::vector<UInt>>(C, std::vector<UInt>(C, 0));
+			ConfusionMatrix = std::vector<std::vector<UInt64>>(C, std::vector<UInt64>(C, 0));
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			DNN_UNREF_PAR(training);
 
@@ -396,7 +396,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

@@ -26,7 +26,7 @@ using Avalonia.Platform.Storage;
 using System.Collections.Generic;
 
 using Float = System.Single;
-using UInt = System.UInt64;
+using UInt64 = System.UInt64;
 using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives;
 
@@ -662,7 +662,7 @@ namespace Convnet.PageViewModels
             RefreshTrainingPlot();
         }
 
-        private void NewEpoch(UInt Cycle, UInt Epoch, UInt TotalEpochs, UInt Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt ColorAngle, Float Distortion, UInt Interpolation, Float Scaling, Float Rotation, Float Rate, UInt N, UInt D, UInt H, UInt W, UInt PadD, UInt PadH, UInt PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, UInt ElapsedNanoSecondes)
+        private void NewEpoch(UInt64 Cycle, UInt64 Epoch, UInt64 TotalEpochs, UInt64 Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, UInt64 Interpolation, Float Scaling, Float Rotation, Float Rate, UInt64 N, UInt64 D, UInt64 H, UInt64 W, UInt64 PadD, UInt64 PadH, UInt64 PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, UInt64 ElapsedNanoSecondes)
         {
             Dispatcher.UIThread.Invoke(() =>
             {
@@ -670,7 +670,7 @@ namespace Convnet.PageViewModels
                 {
                     var span = pageVM.Model.Duration.Elapsed.Subtract(EpochDuration);
                     EpochDuration = pageVM.Model.Duration.Elapsed;
-                    for (UInt c = 0; c < pageVM.Model.CostLayerCount; c++)
+                    for (UInt64 c = 0; c < pageVM.Model.CostLayerCount; c++)
                     {
                         pageVM.Model.UpdateCostInfo(c);
                         DNNCostLayer cost = pageVM.Model.CostLayers[c];
@@ -716,7 +716,7 @@ namespace Convnet.PageViewModels
             return cutMix ? " CutMix:\t\t\t" : " Cutout:\t\t\t";
         }
 
-        private void TrainProgress(DNNOptimizers Optim, UInt BatchSize, UInt Cycle, UInt TotalCycles, UInt Epoch, UInt TotalEpochs, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt ColorAngle, Float Distortion, DNNInterpolations Interpolation, Float Scaling, Float Rotation, UInt SampleIndex, Float Rate, Float Momentum, Float Beta2, Float Gamma, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt TestErrors, DNNStates State, DNNTaskStates TaskState)
+        private void TrainProgress(DNNOptimizers Optim, UInt64 BatchSize, UInt64 Cycle, UInt64 TotalCycles, UInt64 Epoch, UInt64 TotalEpochs, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, DNNInterpolations Interpolation, Float Scaling, Float Rotation, UInt64 SampleIndex, Float Rate, Float Momentum, Float Beta2, Float Gamma, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState)
         {
             Dispatcher.UIThread.Invoke(() =>
             {
@@ -1948,9 +1948,9 @@ namespace Convnet.PageViewModels
                         ShowWeightsSnapshot = (pageVM.Model.Layers[index].IsNormLayer && pageVM.Model.Layers[index].Scaling) || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.DepthwiseConvolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.ConvolutionTranspose || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Convolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Dense || (pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Activation && pageVM.Model.Layers[index].WeightCount > 0);
 
                         if (index == 0)
-                            pageVM.Model.UpdateLayerInfo((UInt)index, ShowSample);
+                            pageVM.Model.UpdateLayerInfo((UInt64)index, ShowSample);
                         else
-                            pageVM.Model.UpdateLayerInfo((UInt)index, ShowWeightsSnapshot);
+                            pageVM.Model.UpdateLayerInfo((UInt64)index, ShowWeightsSnapshot);
 
                         if (ShowSample)
                         {

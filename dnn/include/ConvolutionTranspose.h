@@ -26,19 +26,19 @@ namespace dnn
 		bool sameDiffFormat;
 
 	public:
-		const UInt KernelH;
-		const UInt KernelW;
-		const UInt StrideH;
-		const UInt StrideW;
-		const UInt DilationH;
-		const UInt DilationW;
-		const UInt DilationKernelH;
-		const UInt DilationKernelW;
+		const UInt64 KernelH;
+		const UInt64 KernelW;
+		const UInt64 StrideH;
+		const UInt64 StrideW;
+		const UInt64 DilationH;
+		const UInt64 DilationW;
+		const UInt64 DilationKernelH;
+		const UInt64 DilationKernelW;
 		const dnnl::memory::dims Strides;
 		const dnnl::memory::dims Dilates;
 		const dnnl::memory::dims Padding;
 
-		ConvolutionTranspose(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt c, const UInt kernelH, const UInt kernelW, const UInt strideH, const UInt strideW, const UInt dilationH, const UInt dilationW, const UInt padH, const UInt padW, const bool hasBias) :
+		ConvolutionTranspose(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt64 c, const UInt64 kernelH, const UInt64 kernelW, const UInt64 strideH, const UInt64 strideW, const UInt64 dilationH, const UInt64 dilationW, const UInt64 padH, const UInt64 padW, const bool hasBias) :
 			Layer(device, format, name, LayerTypes::ConvolutionTranspose, inputs[0]->C * c * kernelH * kernelW, c, c, inputs[0]->D, strideH * ((inputs[0]->H - 1) + (1 + (kernelH - 1) * dilationH) - (padH * 2)), strideW * ((inputs[0]->W - 1) + (1 + (kernelW - 1) * dilationW) - (padW * 2)), 0, padH, padW, inputs, hasBias),
 			KernelH(kernelH),
 			KernelW(kernelW),
@@ -94,17 +94,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return InputLayer->C * KernelH * KernelW;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return C * (KernelH * StrideW) * (KernelH * StrideW);
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			std::vector<dnnl::memory::desc> memDesc = std::vector<dnnl::memory::desc>({
 				dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(InputLayer->C), dnnl::memory::dim(InputLayer->H), dnnl::memory::dim(InputLayer->W) }), dnnl::memory::data_type::f32, NeuronsFormat),
@@ -161,7 +161,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			const auto& memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderFwdSrc ? dnnl::memory(fwdDesc->src_desc(), Device.engine) : memSrc;
@@ -195,7 +195,7 @@ namespace dnn
 #endif // DNN_LEAN
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

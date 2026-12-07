@@ -39,17 +39,17 @@ namespace dnn
 			return GetDescriptionHeader();
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*Inputs[first]->DstMemDesc) == 2)
 			{
@@ -103,7 +103,7 @@ namespace dnn
 		}
 */
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			if (training)
 			{
@@ -129,7 +129,7 @@ namespace dnn
 						{
 							if (EqualDimensions(Inputs))
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
 									{
@@ -146,7 +146,7 @@ namespace dnn
 							}
 							else
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
 									{
@@ -167,7 +167,7 @@ namespace dnn
 						{
 							if (EqualDimensions(Inputs))
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, 0, 0);
 									for (auto c = 0ull; c < PaddedC; c += VectorSize)
@@ -195,7 +195,7 @@ namespace dnn
 						{
 							if (EqualDimensions(Inputs))
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{
@@ -213,7 +213,7 @@ namespace dnn
 							}
 							else
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									for (auto c = 0ull; c < C; c++)
 									{
@@ -235,7 +235,7 @@ namespace dnn
 						{
 							if (EqualDimensions(Inputs))
 							{
-								for_i(batchSize, threads, [=](UInt n)
+								for_i(batchSize, threads, [=](UInt64 n)
 								{
 									const auto channelOffset = Inputs[second]->OffsetPlainMem(n, 0, 0, 0);
 									for (auto c = 0ull; c < C; c++)
@@ -283,7 +283,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradientMulti(batchSize);
@@ -298,7 +298,7 @@ namespace dnn
 				if (EqualDimensions(Inputs))
 				{
 					if (!plain)
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							VecFloat neuronsD1;
 							for (auto c = 0ull; c < PaddedC; c += VectorSize)
@@ -313,7 +313,7 @@ namespace dnn
 							}
 						});
 					else
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < C; c++)
 							{
@@ -330,7 +330,7 @@ namespace dnn
 				else
 				{
 					if (!plain)
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							VecFloat neuronsD1;
 							for (auto c = 0ull; c < PaddedC; c += VectorSize)
@@ -346,7 +346,7 @@ namespace dnn
 							}
 						});
 					else
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < C; c++)
 							{
@@ -366,7 +366,7 @@ namespace dnn
 				if (EqualDimensions(Inputs))
 				{
 					if (!plain)
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							const auto channelOffset = InputsBwd[second]->OffsetPaddedMem(n, 0, 0, 0);
 							VecFloat neuronsD1;
@@ -382,7 +382,7 @@ namespace dnn
 							}
 						});
 					else
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, 0, 0, 0);
 							for (auto c = 0ull; c < C; c++)

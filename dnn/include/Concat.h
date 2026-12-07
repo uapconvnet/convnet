@@ -47,17 +47,17 @@ namespace dnn
 			return GetDescriptionHeader();
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void SetBatchSize(const UInt batchSize) final override
+		void SetBatchSize(const UInt64 batchSize) final override
 		{
 			Layer::SetBatchSize(batchSize);
 
@@ -65,7 +65,7 @@ namespace dnn
 				OutputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -117,7 +117,7 @@ namespace dnn
 		}
 		
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 #ifdef DNN_CACHE_PRIMITIVES
 			fwd->execute(Device.stream, fwdArgs);
@@ -329,7 +329,7 @@ namespace dnn
 		*/
 
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradientMulti(batchSize);
@@ -377,7 +377,7 @@ namespace dnn
 				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						auto channelOffset = 0ull;
 						for (auto inputLayer = 0ull; inputLayer < InputsBwd.size(); inputLayer++)
@@ -391,11 +391,11 @@ namespace dnn
 						}
 					});
 				else
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						const auto outputSampleOffset = n * CDHW();
 						auto channelOffset = 0ull;
-						UInt inputIndex, outputIndex;
+						UInt64 inputIndex, outputIndex;
 						for (auto inputLayer = 0ull; inputLayer < InputsBwd.size(); inputLayer++)
 						{
 							const auto inputSampleOffset = n * InputsBwd[inputLayer]->CDHW();

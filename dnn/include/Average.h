@@ -44,17 +44,17 @@ namespace dnn
 			return GetDescriptionHeader();
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -94,7 +94,7 @@ namespace dnn
 #endif
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 #ifdef DNN_CACHE_PRIMITIVES
 			fwd->execute(Device.stream, fwdArgs);
@@ -224,7 +224,7 @@ namespace dnn
 */
 		}
 
-		void BackwardProp(const UInt batchSize) final override
+		void BackwardProp(const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradientMulti(batchSize);
@@ -312,7 +312,7 @@ namespace dnn
 				{
 					if (plain)
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							const auto start = n * size;
 							const auto end = start + size;
@@ -326,7 +326,7 @@ namespace dnn
 					}
 					else
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							const auto start = n * size;
 
@@ -350,7 +350,7 @@ namespace dnn
 				{
 					if (plain)
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < C; c++)
 							{
@@ -369,7 +369,7 @@ namespace dnn
 					{
 						const auto strideHW = HW() * VectorSize;
 
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							VecFloat D1;
 							for (auto c = 0ull; c < PaddedC; c += VectorSize)

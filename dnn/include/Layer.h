@@ -123,21 +123,21 @@ namespace dnn
 		Float L2Penalty;
 		Float Dropout;
 		Float Eps;
-		UInt N;
-		UInt D;
-		UInt H;
-		UInt W;
-		UInt PadD;
-		UInt PadH;
-		UInt PadW;
-		UInt Cycles;
-		UInt Epochs;
-		UInt EpochMultiplier;
+		UInt64 N;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		UInt64 PadD;
+		UInt64 PadH;
+		UInt64 PadW;
+		UInt64 Cycles;
+		UInt64 Epochs;
+		UInt64 EpochMultiplier;
 		Float MaximumRate;
 		Float MinimumRate;
 		Float FinalRate;
 		Float Gamma;
-		UInt DecayAfterEpochs;
+		UInt64 DecayAfterEpochs;
 		Float DecayFactor;
 		bool HorizontalFlip;
 		bool VerticalFlip;
@@ -146,7 +146,7 @@ namespace dnn
 		bool CutMix;
 		Float AutoAugment;
 		Float ColorCast;
-		UInt ColorAngle;
+		UInt64 ColorAngle;
 		Float Distortion;
 		Interpolations Interpolation;
 		Float Scaling;
@@ -198,7 +198,7 @@ namespace dnn
 		{
 		}
 
-		TrainingRate(const dnn::Optimizers optimizer, const Float momentum, const Float beta2, const Float l2Penalty, const Float dropout, const Float eps, const UInt n, const UInt d, const UInt h, const UInt w, const UInt padD, const UInt padH, const UInt padW, const UInt cycles, const UInt epochs, const UInt epochMultiplier, const Float maximumRate, const Float minimumRate, const Float finalRate, const Float gamma, const UInt decayAfterEpochs, const Float decayFactor, const bool horizontalFlip, const bool verticalFlip, const Float inputDropout, const Float cutout, const bool cutMix, const Float autoAugment, const Float colorCast, const UInt colorAngle, const Float distortion, const Interpolations interpolation, const Float scaling, const Float rotation) :
+		TrainingRate(const dnn::Optimizers optimizer, const Float momentum, const Float beta2, const Float l2Penalty, const Float dropout, const Float eps, const UInt64 n, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW, const UInt64 cycles, const UInt64 epochs, const UInt64 epochMultiplier, const Float maximumRate, const Float minimumRate, const Float finalRate, const Float gamma, const UInt64 decayAfterEpochs, const Float decayFactor, const bool horizontalFlip, const bool verticalFlip, const Float inputDropout, const Float cutout, const bool cutMix, const Float autoAugment, const Float colorCast, const UInt64 colorAngle, const Float distortion, const Interpolations interpolation, const Float scaling, const Float rotation) :
 			Optimizer(optimizer),
 			Momentum(momentum),
 			Beta2(beta2),
@@ -471,16 +471,16 @@ namespace dnn
 	public:
 		const std::string Name;
 		const LayerTypes LayerType;
-		const UInt WeightCount;
-		const UInt BiasCount;
-		const UInt C;
-		UInt D;
-		UInt H;
-		UInt W;
-		const UInt PaddedC;
-		const UInt PadD;
-		const UInt PadH;
-		const UInt PadW;
+		const UInt64 WeightCount;
+		const UInt64 BiasCount;
+		const UInt64 C;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
+		const UInt64 PaddedC;
+		const UInt64 PadD;
+		const UInt64 PadH;
+		const UInt64 PadW;
 		const bool HasPadding;
 		const bool Scaling;
 		const bool HasBias;
@@ -544,7 +544,7 @@ namespace dnn
 		std::unique_ptr<dnnl::memory::desc> PersistWeightsMemDesc;
 		
 
-		Layer(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const LayerTypes layerType, const UInt weightCount, const UInt biasCount, const UInt c, const UInt d, const UInt h, const UInt w, const UInt padD, const UInt padH, const UInt padW, const std::vector<Layer*>& inputs, const bool hasBias = false, const bool scaling = false, const bool enabled = true) :
+		Layer(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const LayerTypes layerType, const UInt64 weightCount, const UInt64 biasCount, const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW, const std::vector<Layer*>& inputs, const bool hasBias = false, const bool scaling = false, const bool enabled = true) :
 			Device(device),
 			ChosenFormat(format),
 			Name(name),
@@ -622,8 +622,8 @@ namespace dnn
 		inline auto DHW() const noexcept { return D * H * W; }
 		inline auto CDHW() const noexcept { return C * D * H * W; }
 		inline auto PaddedCDHW() const noexcept { return LayerType == LayerTypes::Input ? (C * D * H * W) : (PaddedC * D * H * W); }
-		inline auto OffsetPaddedMem(const UInt n, const UInt c, const UInt h, const UInt w) const noexcept { return (n * PaddedC * D * H * W) + ((c / VectorSize) * H * W * VectorSize) + (h * W * VectorSize) + (w * VectorSize) + (c % VectorSize); }
-		inline auto OffsetPlainMem(const UInt n, const UInt c, const UInt h, const UInt w) const noexcept { return (n * C * D * H * W) + (c * D * H * W) + (h * W) + w; }
+		inline auto OffsetPaddedMem(const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w) const noexcept { return (n * PaddedC * D * H * W) + ((c / VectorSize) * H * W * VectorSize) + (h * W * VectorSize) + (w * VectorSize) + (c % VectorSize); }
+		inline auto OffsetPlainMem(const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w) const noexcept { return (n * C * D * H * W) + (c * D * H * W) + (h * W) + w; }
 		
 		virtual void UpdateResolution()	{ }
 
@@ -653,7 +653,7 @@ namespace dnn
 				ChosenFormat == dnnl::memory::format_tag::abcde; 
 		}
 
-		UInt GetElementsCount() const noexcept
+		UInt64 GetElementsCount() const noexcept
 		{
 			return IsPlainFormat() ? CDHW() : PaddedCDHW();
 		}
@@ -733,16 +733,16 @@ namespace dnn
 
 		virtual std::string GetDescription() const = 0;
 
-		virtual UInt FanIn() const = 0;
+		virtual UInt64 FanIn() const = 0;
 
-		virtual UInt FanOut() const = 0;
+		virtual UInt64 FanOut() const = 0;
 
 		virtual bool Lockable() const
 		{
 			return WeightCount > 0;
 		}
 
-		virtual void InitializeDescriptors(const UInt) = 0;
+		virtual void InitializeDescriptors(const UInt64) = 0;
 
 #ifdef DNN_LEAN
 		inline void ZeroGradient(const UInt batchSize)
@@ -763,7 +763,7 @@ namespace dnn
 		}
 #endif // DNN_LEAN
 
-		virtual void SetBatchSize(const UInt batchSize)
+		virtual void SetBatchSize(const UInt64 batchSize)
 		{
 			while (RefreshingStats.load())
 			{
@@ -782,11 +782,11 @@ namespace dnn
 			InitializeDescriptors(batchSize);
 		}
 
-		virtual void ForwardProp(const UInt batchSize, const bool training) = 0;
+		virtual void ForwardProp(const UInt64 batchSize, const bool training) = 0;
 
-		virtual void BackwardProp(const UInt batchSize) = 0;
+		virtual void BackwardProp(const UInt64 batchSize) = 0;
 		
-		bool RefreshStatistics(const UInt batchSize)
+		bool RefreshStatistics(const UInt64 batchSize)
 		{
 			if (!RefreshingStats.load())
 			{
@@ -807,14 +807,14 @@ namespace dnn
 					
 					if (elements % VectorSize == 0ull && (batchSize * elements) > 548576ull)
 					{
-						const auto threads = std::min<UInt>(GetThreads(batchSize * elements, Float(5)), batchSize);
+						const auto threads = std::min<UInt64>(GetThreads(batchSize * elements, Float(5)), batchSize);
 												
 						auto vMin = FloatVector(batchSize, std::numeric_limits<Float>::max());
 						auto vMax = FloatVector(batchSize, std::numeric_limits<Float>::lowest());
 						auto vMean = FloatVector(batchSize, Float(0));
 						auto vVariance = FloatVector(batchSize, Float(0));
 
-						for_i(batchSize, threads, [&](UInt n)
+						for_i(batchSize, threads, [&](UInt64 n)
 						{
 							auto vecMean = VecFloat(0);
 							auto vecVariance = VecFloat(0);
@@ -2905,7 +2905,7 @@ namespace dnn
 			return weightsSize;
 		}
 					
-		virtual UInt GetNeuronsSize(const UInt batchSize) const
+		virtual UInt64 GetNeuronsSize(const UInt64 batchSize) const
 		{
 #ifndef DNN_LEAN
 			return batchSize * PaddedCDHW() * sizeof(Float) * (InplaceBwd ? 1ull : 2ull);

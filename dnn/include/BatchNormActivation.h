@@ -107,17 +107,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{ 
 			return 1; 
 		}
 
-		UInt FanOut() const final override 
+		UInt64 FanOut() const final override 
 		{ 
 			return 1; 
 		}
 
-		void SetBatchSize(const UInt batchSize) final override
+		void SetBatchSize(const UInt64 batchSize) final override
 		{
 			Layer::SetBatchSize(batchSize);
 
@@ -125,7 +125,7 @@ namespace dnn
 				InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -190,7 +190,7 @@ namespace dnn
 			return WeightCount > 0 && Scaling;
 		}
 
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{			
 			//const memory_desc_wrapper data_d(fwdDesc->src_md());
 			//const auto ndims = GetMemoryNDims(fwdDesc->src_desc());
@@ -212,9 +212,9 @@ namespace dnn
 					if (plain) // nchw
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt>(maxThreads, C);
+						const auto threads = std::min<UInt64>(maxThreads, C);
 
-						for_i(C, threads, [=](UInt c)
+						for_i(C, threads, [=](UInt64 c)
 						{
 							const auto invStddev = Float(1) / std::sqrt(RunningVariance[c] + Eps);
 							const auto weightedInvStdDev = Scaling ? (Weights[c] * invStddev) : invStddev;
@@ -233,9 +233,9 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt>(maxThreads, PaddedC / VectorSize);
+						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
-						for_i(PaddedC / VectorSize, threads, [=](UInt c)
+						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{
 							//const auto overflow = ((!padded) && (c >= (part / VectorSize)));
 							//const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
@@ -268,9 +268,9 @@ namespace dnn
 					if (plain)
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt>(maxThreads, C);
+						const auto threads = std::min<UInt64>(maxThreads, C);
 
-						for_i(C, threads, [=](UInt c)
+						for_i(C, threads, [=](UInt64 c)
 						{
 							auto mean = Float(0);
 							auto variance = Float(0);
@@ -392,9 +392,9 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt>(maxThreads, PaddedC / VectorSize);
+						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
-						for_i(PaddedC / VectorSize, threads, [=](UInt c)
+						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{		
 							const auto overflow = ((!padded) && (c >= (part / VectorSize)));
 							const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
@@ -541,7 +541,7 @@ namespace dnn
 			}
 		}
 
-	    void BackwardProp(const UInt batchSize) final override
+	    void BackwardProp(const UInt64 batchSize) final override
 		{
 			auto output = FloatArray();
 			if constexpr (TestBatchNormalization)
@@ -568,9 +568,9 @@ namespace dnn
 				if (plain)
 				{
 					const auto partialHW = GetVectorPart(HW());
-					const auto threads = std::min<UInt>(maxThreads, C);
+					const auto threads = std::min<UInt64>(maxThreads, C);
 
-					for_i(C, threads, [=](UInt c)
+					for_i(C, threads, [=](UInt64 c)
 					{
 						const auto weightedInvStdDev = Scaling ? InvStdDev[c] * Weights[c] : InvStdDev[c];
 						const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
@@ -679,9 +679,9 @@ namespace dnn
 				}
 				else
 				{
-					const auto threads = std::min<UInt>(maxThreads, PaddedC / VectorSize);
+					const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
-					for_i(PaddedC / VectorSize, threads, [=](UInt c)
+					for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 					{
 						const auto overflow = ((!padded) && (c >= (part / VectorSize)));
 						const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
@@ -811,7 +811,7 @@ namespace dnn
 			}
 		}
 		
-		void ForwardPropRef (const UInt batchSize, const bool training)
+		void ForwardPropRef (const UInt64 batchSize, const bool training)
 		{
 			if (!training)
 			{
@@ -901,7 +901,7 @@ namespace dnn
 				
 			const auto plain = IsPlainFormat();
 			const auto maxThreads = GetThreads(batchSize * (plain ? CDHW() : PaddedCDHW()), Float(5));
-			const auto threads = std::min<UInt>(maxThreads, batchSize);
+			const auto threads = std::min<UInt64>(maxThreads, batchSize);
 			const auto strideHW = HW() * VectorSize;
 
 			if (training)
@@ -910,7 +910,7 @@ namespace dnn
 				{
 					if (!InplaceBwd)
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < PaddedC; c += VectorSize)
 							{
@@ -927,7 +927,7 @@ namespace dnn
 					}
 					else
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < PaddedC; c += VectorSize)
 							{
@@ -942,7 +942,7 @@ namespace dnn
 				{
 					if (!InplaceBwd)
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < C; c++)
 							{
@@ -959,7 +959,7 @@ namespace dnn
 					}
 					else
 					{
-						for_i(batchSize, threads, [=](UInt n)
+						for_i(batchSize, threads, [=](UInt64 n)
 						{
 							for (auto c = 0ull; c < C; c++)
 							{
@@ -975,7 +975,7 @@ namespace dnn
 			{
 				if (!plain)
 				{
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						for (auto c = 0ull; c < PaddedC; c += VectorSize)
 						{
@@ -987,7 +987,7 @@ namespace dnn
 				}
 				else
 				{
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						for (auto c = 0ull; c < C; c++)
 						{
@@ -1000,7 +1000,7 @@ namespace dnn
 			}
 		}
 
-		void BackwardPropRef(const UInt batchSize)
+		void BackwardPropRef(const UInt64 batchSize)
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);
@@ -1011,7 +1011,7 @@ namespace dnn
 			const auto plain = IsPlainFormat();
 			const auto elements = batchSize * (plain ? CDHW() : PaddedCDHW());
 			const auto maxThreads = GetThreads(elements, Float(5));
-			const auto threads = std::min<UInt>(maxThreads, batchSize);
+			const auto threads = std::min<UInt64>(maxThreads, batchSize);
 			const auto strideHW = HW() * VectorSize;
 
 			if (InputLayerBwd->DstMemDesc->get_ndims() == 2)
@@ -1052,14 +1052,14 @@ namespace dnn
 					if (InplaceBwd)
 					{
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								const auto offset = n * PaddedC;
 								for (auto c = offset; c < offset + PaddedC; c += VectorSize)
 									(Func.dfVec(VecFloat().load_a(&InputNeurons[c]), Alpha, Beta) * VecFloat().load_a(&InputLayerBwd->NeuronsD1[c])).store_a(&InputLayerBwd->NeuronsD1[c]);
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								const auto offset = n * C;
 								for (auto c = offset; c < offset + C; c++)
@@ -1069,14 +1069,14 @@ namespace dnn
 					else
 					{
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								const auto offset = n * PaddedC;
 								for (auto c = offset; c < offset + PaddedC; c += VectorSize)
 									(Func.dfVec(VecFloat().load_a(&InputNeurons[c]), Alpha, Beta) * VecFloat().load_a(&NeuronsD1[c])).store_a(&NeuronsD1[c]);
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								const auto offset = n * C;
 								for (auto c = offset; c < offset + C; c++)
@@ -1137,7 +1137,7 @@ namespace dnn
 					if (InplaceBwd)
 					{
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < PaddedC; c += VectorSize)
 								{
@@ -1147,7 +1147,7 @@ namespace dnn
 								}
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 								{
@@ -1160,7 +1160,7 @@ namespace dnn
 					else
 					{
 						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < PaddedC; c += VectorSize)
 								{
@@ -1170,7 +1170,7 @@ namespace dnn
 								}
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								for (auto c = 0ull; c < C; c++)
 								{
@@ -1322,7 +1322,7 @@ namespace dnn
 			return (2 * C * sizeof(Float)) + Layer::GetWeightsSize(persistOptimizer, optimizer);
 		}
 		
-		UInt GetNeuronsSize(const UInt batchSize) const override
+		UInt64 GetNeuronsSize(const UInt64 batchSize) const override
 		{
 			if constexpr (ReferenceBatchNormalization || Reference)
 				return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));

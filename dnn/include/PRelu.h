@@ -51,17 +51,17 @@ namespace dnn
 			return description;
 		}
 
-		UInt FanIn() const final override
+		UInt64 FanIn() const final override
 		{
 			return 1;
 		}
 
-		UInt FanOut() const final override
+		UInt64 FanOut() const final override
 		{
 			return 1;
 		}
 
-		void InitializeDescriptors(const UInt batchSize) final override
+		void InitializeDescriptors(const UInt64 batchSize) final override
 		{
 			if (GetMemoryNDims(*InputLayer->DstMemDesc) == 2)
 			{
@@ -163,7 +163,7 @@ namespace dnn
 			DNN_UNREF_PAR(biasesFillerScale);
 		}
 
-		void ForwardProp([[maybe_unused]] const UInt batchSize, const bool training) final override
+		void ForwardProp([[maybe_unused]] const UInt64 batchSize, const bool training) final override
 		{
 			auto memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderFwdSrc ? dnnl::memory(fwdDescPRelu->src_desc(), Device.engine) : memSrc;
@@ -189,7 +189,7 @@ namespace dnn
 #endif
 		}
 
-		void BackwardProp([[maybe_unused]] const UInt batchSize) final override
+		void BackwardProp([[maybe_unused]] const UInt64 batchSize) final override
 		{
 #ifdef DNN_LEAN
 			ZeroGradient(batchSize);

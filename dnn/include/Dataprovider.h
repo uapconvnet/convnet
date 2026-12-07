@@ -22,22 +22,22 @@ namespace dnn
 		std::filesystem::path StorageDirectory;
 		std::filesystem::path DatasetsDirectory;
 		Datasets Dataset;
-		UInt C;
-		UInt D;
-		UInt H;
-		UInt W;
+		UInt64 C;
+		UInt64 D;
+		UInt64 H;
+		UInt64 W;
 		std::vector<Float> Mean;
 		std::vector<Float> StdDev;
-		UInt ShuffleCount;
-		UInt TrainSamplesCount;
-		UInt TestSamplesCount;
-		UInt Hierarchies;
-		std::vector<UInt> ClassCount;
+		UInt64 ShuffleCount;
+		UInt64 TrainSamplesCount;
+		UInt64 TestSamplesCount;
+		UInt64 Hierarchies;
+		std::vector<UInt64> ClassCount;
 		std::vector<std::string> ClassNames;
 		ImageByteVector TrainSamples;
 		ImageByteVector TestSamples;
-		std::vector<std::vector<UInt>> TrainLabels;
-		std::vector<std::vector<UInt>> TestLabels;
+		std::vector<std::vector<UInt64>> TrainLabels;
+		std::vector<std::vector<UInt64>> TestLabels;
 
 		Dataprovider(const std::string& directory) :
 			StorageDirectory(std::filesystem::path(directory)),
@@ -53,7 +53,7 @@ namespace dnn
 			TrainSamplesCount(50000),
 			TestSamplesCount(10000),
 			Hierarchies(1),
-			ClassCount(std::vector<UInt>({ 10 }))
+			ClassCount(std::vector<UInt64>({ 10 }))
 		{
 			std::filesystem::create_directories(DatasetsDirectory);
 
@@ -405,11 +405,11 @@ namespace dnn
 #endif
 		}
 
-		std::vector<Float> GetMean(const UInt N)
+		std::vector<Float> GetMean(const UInt64 N)
 		{
 			auto mean = std::vector<double>(C);
 			
-			for_i(C, C, [&](UInt c)
+			for_i(C, C, [&](UInt64 c)
 			{
 				auto channelMean = double(0);
 				auto correction = double(0);
@@ -437,7 +437,7 @@ namespace dnn
 			return result;
 		}
 		
-		std::vector<Float> GetStdDev(const std::vector<Float>& mean, const UInt N)
+		std::vector<Float> GetStdDev(const std::vector<Float>& mean, const UInt64 N)
 		{
 			auto stddev = std::vector<double>(C);
 			
@@ -445,7 +445,7 @@ namespace dnn
 			while (double(1) + eps != double(1))
 				eps /= double(2);
 			
-			for_i(C, C, [&](UInt c)
+			for_i(C, C, [&](UInt64 c)
 			{
 				auto channelMean = double(mean[c]);
 				auto channelStdDev = double(0);
@@ -494,12 +494,12 @@ namespace dnn
 				D = 1;
 				H = 32;
 				W = 32;
-				ClassCount = std::vector<UInt>({ 10 });
+				ClassCount = std::vector<UInt64>({ 10 });
 				Hierarchies = ClassCount.size();
 				TrainSamplesCount = 50000;
 				TestSamplesCount = 10000;
-				TrainLabels = std::vector<std::vector<UInt>>(TrainSamplesCount, std::vector<UInt>(Hierarchies));
-				TestLabels = std::vector<std::vector<UInt>>(TestSamplesCount, std::vector<UInt>(Hierarchies));
+				TrainLabels = std::vector<std::vector<UInt64>>(TrainSamplesCount, std::vector<UInt64>(Hierarchies));
+				TestLabels = std::vector<std::vector<UInt64>>(TestSamplesCount, std::vector<UInt64>(Hierarchies));
 				Mean = std::vector<Float>({ Float(125.79831808), Float(123.43251712), Float(114.31199744) });
 				StdDev = std::vector<Float>({ Float(63.24027648), Float(62.3321728), Float(66.96644608) });
 				TrainSamples = ImageByteVector(TrainSamplesCount);
@@ -511,12 +511,12 @@ namespace dnn
 				D = 1;
 				H = 32;
 				W = 32;
-				ClassCount = std::vector<UInt>({ 20, 100 });
+				ClassCount = std::vector<UInt64>({ 20, 100 });
 				Hierarchies = ClassCount.size();
 				TrainSamplesCount = 50000;
 				TestSamplesCount = 10000;
-				TrainLabels = std::vector<std::vector<UInt>>(TrainSamplesCount, std::vector<UInt>(Hierarchies));
-				TestLabels = std::vector<std::vector<UInt>>(TestSamplesCount, std::vector<UInt>(Hierarchies));
+				TrainLabels = std::vector<std::vector<UInt64>>(TrainSamplesCount, std::vector<UInt64>(Hierarchies));
+				TestLabels = std::vector<std::vector<UInt64>>(TestSamplesCount, std::vector<UInt64>(Hierarchies));
 				Mean = std::vector<Float>({ Float(129.3), Float(124.1), Float(112.4) });
 				StdDev = std::vector<Float>({ Float(68.2),  Float(65.4),  Float(70.4) });
 				TrainSamples = ImageByteVector(TrainSamplesCount);
@@ -528,12 +528,12 @@ namespace dnn
 				D = 1;
 				H = 28;
 				W = 28;
-				ClassCount = std::vector<UInt>({ 10 });
+				ClassCount = std::vector<UInt64>({ 10 });
 				Hierarchies = ClassCount.size();
 				TrainSamplesCount = 60000;
 				TestSamplesCount = 10000;
-				TrainLabels = std::vector<std::vector<UInt>>(TrainSamplesCount, std::vector<UInt>(Hierarchies));
-				TestLabels = std::vector<std::vector<UInt>>(TestSamplesCount, std::vector<UInt>(Hierarchies));
+				TrainLabels = std::vector<std::vector<UInt64>>(TrainSamplesCount, std::vector<UInt64>(Hierarchies));
+				TestLabels = std::vector<std::vector<UInt64>>(TestSamplesCount, std::vector<UInt64>(Hierarchies));
 				Mean = std::vector<Float>({ Float(72.940247) });
 				StdDev = std::vector<Float>({ Float(90.021133) });
 				TrainSamples = ImageByteVector();
@@ -545,12 +545,12 @@ namespace dnn
 				D = 1;
 				H = 28;
 				W = 28;
-				ClassCount = std::vector<UInt>({ 10 });
+				ClassCount = std::vector<UInt64>({ 10 });
 				Hierarchies = ClassCount.size();
 				TrainSamplesCount = 60000;
 				TestSamplesCount = 10000;
-				TrainLabels = std::vector<std::vector<UInt>>(TrainSamplesCount, std::vector<UInt>(Hierarchies));
-				TestLabels = std::vector<std::vector<UInt>>(TestSamplesCount, std::vector<UInt>(Hierarchies));
+				TrainLabels = std::vector<std::vector<UInt64>>(TrainSamplesCount, std::vector<UInt64>(Hierarchies));
+				TestLabels = std::vector<std::vector<UInt64>>(TestSamplesCount, std::vector<UInt64>(Hierarchies));
 				Mean = std::vector<Float>({ Float(33.318443) });
 				StdDev = std::vector<Float>({ Float(78.567261) });
 				TrainSamples = ImageByteVector();
@@ -562,12 +562,12 @@ namespace dnn
 				D = 1;
 				H = 64;
 				W = 64;
-				ClassCount = std::vector<UInt>({ 200 });
+				ClassCount = std::vector<UInt64>({ 200 });
 				Hierarchies = ClassCount.size();
 				TrainSamplesCount = 100000;
 				TestSamplesCount = 10000;
-				TrainLabels = std::vector<std::vector<UInt>>(TrainSamplesCount, std::vector<UInt>(Hierarchies));
-				TestLabels = std::vector<std::vector<UInt>>(TestSamplesCount, std::vector<UInt>(Hierarchies));
+				TrainLabels = std::vector<std::vector<UInt64>>(TrainSamplesCount, std::vector<UInt64>(Hierarchies));
+				TestLabels = std::vector<std::vector<UInt64>>(TestSamplesCount, std::vector<UInt64>(Hierarchies));
 				Mean = std::vector<Float>({ Float(117.56279), Float(109.588692), Float(96.981331) });
 				StdDev = std::vector<Float>({ Float(69.272858), Float(67.387779), Float(70.635902) });
 				TrainSamples = ImageByteVector(TrainSamplesCount);
@@ -588,7 +588,7 @@ namespace dnn
 				const auto pathTestPatterns = (DatasetsDirectory / std::string(magic_enum::enum_name<Datasets>(dataset)) / "test_batch.bin").string();
 
 				auto ok = true;
-				for_i(5, 5, [=, &ok](UInt batch)
+				for_i(5, 5, [=, &ok](UInt64 batch)
 				{
 					auto infile = std::ifstream(pathTrainPatterns[batch], std::ios::binary | std::ios::in);
 
@@ -598,7 +598,7 @@ namespace dnn
 						infile.read(reinterpret_cast<char*>(TrainPatterns.data()), 30730000);
 						infile.close();
 						const auto offset = batch * 10000;
-						for (UInt index = 0; index < 10000; index++)
+						for (UInt64 index = 0; index < 10000; index++)
 						{
 							TrainSamples[index + offset] = Image<Byte>(3, 1, 32, 32, &TrainPatterns[3073 * index + 1]);
 							TrainLabels[index + offset][0] = TrainPatterns[3073 * index];
@@ -617,7 +617,7 @@ namespace dnn
 					auto TestPatterns = std::vector<Byte>(30730000);
 					infile.read(reinterpret_cast<char*>(TestPatterns.data()), 30730000);
 					infile.close();
-					for (UInt index = 0; index < TestSamplesCount; index++)
+					for (UInt64 index = 0; index < TestSamplesCount; index++)
 					{
 						TestSamples[index] = Image<Byte>(3, 1, 32, 32, &TestPatterns[3073 * index + 1]);
 						TestLabels[index][0] = TestPatterns[3073 * index];
@@ -639,7 +639,7 @@ namespace dnn
 					auto TrainPatterns = std::vector<Byte>(153700000);
 					infile.read(reinterpret_cast<char*>(TrainPatterns.data()), 153700000);
 					infile.close();
-					for (UInt index = 0; index < 50000; index++)
+					for (UInt64 index = 0; index < 50000; index++)
 					{
 						TrainSamples[index] = Image<Byte>(3, 1, 32, 32, &TrainPatterns[3074 * index + 2]);
 						TrainLabels[index][0] = TrainPatterns[3074 * index];
@@ -655,7 +655,7 @@ namespace dnn
 					auto TestPatterns = std::vector<Byte>(30740000);
 					infile.read(reinterpret_cast<char*>(TestPatterns.data()), 30740000);
 					infile.close();
-					for (UInt index = 0; index < TestSamplesCount; index++)
+					for (UInt64 index = 0; index < TestSamplesCount; index++)
 					{
 						TestSamples[index] = Image<Byte>(3, 1, 32, 32, &TestPatterns[3074 * index + 2]);
 						TestLabels[index][0] = TestPatterns[3074 * index];
@@ -691,10 +691,10 @@ namespace dnn
 						infile.read(reinterpret_cast<char*>(fileBuf.data()), 47040000);
 						infile.close();
 
-						for (UInt i = 0; i < TrainSamplesCount; i++)
+						for (UInt64 i = 0; i < TrainSamplesCount; i++)
 						{
 							TrainSamples.push_back(Image<Byte>(1, 1, 28, 28, &fileBuf[i * 784]));
-							TrainLabels[i][0] = static_cast<UInt>(fileBufLabels[i]);
+							TrainLabels[i][0] = static_cast<UInt64>(fileBufLabels[i]);
 						}
 					}
 					else
@@ -721,10 +721,10 @@ namespace dnn
 						infile.read(reinterpret_cast<char*>(fileBuf.data()), 7840000);
 						infile.close();
 
-						for (UInt i = 0; i < TestSamplesCount; i++)
+						for (UInt64 i = 0; i < TestSamplesCount; i++)
 						{
 							TestSamples.push_back(Image<Byte>(1, 1, 28, 28, &fileBuf[i * 784]));
-							TestLabels[i][0] = static_cast<UInt>(fileBufLabels[i]);
+							TestLabels[i][0] = static_cast<UInt64>(fileBufLabels[i]);
 						}
 					}
 					else
@@ -740,7 +740,7 @@ namespace dnn
 			case Datasets::tinyimagenet:
 			{
 				auto labels = std::vector<std::string>(TestSamplesCount);
-				auto labels_idx = std::vector<UInt>(TestSamplesCount);
+				auto labels_idx = std::vector<UInt64>(TestSamplesCount);
 				ClassNames = std::vector<std::string>();
 
 				auto infile = std::ifstream((DatasetsDirectory / std::string(magic_enum::enum_name<Datasets>(dataset))  / "wnids.txt").string());
@@ -754,10 +754,10 @@ namespace dnn
 				else
 					return false;
 
-				for_i_dynamic(200ull, [=](UInt item)
+				for_i_dynamic(200ull, [=](UInt64 item)
 				{
 					const auto offset = item * 500;
-					for (UInt i = 0; i < 500; i++)
+					for (UInt64 i = 0; i < 500; i++)
 					{
 						const auto pos = i + offset;
 						const auto fileName = (DatasetsDirectory / std::string(magic_enum::enum_name<Datasets>(dataset))  / "train" / ClassNames[item] / "images" / (ClassNames[item] + "_" + std::to_string(i) + ".JPEG")).string();
@@ -782,7 +782,7 @@ namespace dnn
 						std::getline(ss, token, '\t');
 
 						labels[index] = token;
-						for (UInt x = 0; x < 200; x++)
+						for (UInt64 x = 0; x < 200; x++)
 						{
 							if (ClassNames[x] == token)
 							{
@@ -797,7 +797,7 @@ namespace dnn
 				else
 					return false;
 
-				for_i_dynamic(TestSamplesCount, [=](UInt i)
+				for_i_dynamic(TestSamplesCount, [=](UInt64 i)
 				{
 					const auto fileName = (DatasetsDirectory / std::string(magic_enum::enum_name<Datasets>(dataset))  / "val" / "images" / ("val_" + std::to_string(i) + ".JPEG")).string();
 					//const auto fileName = (DatasetsDirectory() / std::string(magic_enum::enum_name<Datasets>(dataset))  / "test" / "images" / ("test_" + std::to_string(i) + ".JPEG")).string();
