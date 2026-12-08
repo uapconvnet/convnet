@@ -588,6 +588,7 @@ namespace Interop
         public Float fH;
         public Float fW;
         public Float P;
+        public Float Momentum;
         public Float Eps;
         [MarshalAs(UnmanagedType.U1)]
         public bool HasBias;
@@ -2558,6 +2559,7 @@ namespace Interop
         private Float beta;
         private Float k;
         private Float p;
+        private Float momentum;
         private Float eps;
         private DNNReduceOperations reduceOperation;
         private DNNAlgorithms algorithm;
@@ -3218,6 +3220,18 @@ namespace Interop
                 OnPropertyChanged(nameof(P));
             }
         }
+        public Float Momentum
+        {
+            get { return momentum; }
+            set
+            {
+                if (value == momentum)
+                    return;
+
+                momentum = value;
+                OnPropertyChanged(nameof(Momentum));
+            }
+        }
         public Float Eps
         {
             get { return eps; }
@@ -3751,6 +3765,7 @@ namespace Interop
             infoManaged.K = infoNative.K;
             infoManaged.P = infoNative.P;
             infoManaged.Eps = infoNative.Eps;
+            infoManaged.Momentum = infoNative.Momentum;
             infoManaged.FactorH = infoNative.fH;
             infoManaged.FactorW = infoNative.fW;
             infoManaged.HasBias = infoNative.HasBias;
