@@ -1516,7 +1516,7 @@ namespace Interop
             get { return epochs; }
             set
             {
-                if (value == epochs || value <= 0 || value > 1)
+                if (value == epochs || value <= 0)
                     return;
 
                 epochs = value;
@@ -1540,7 +1540,7 @@ namespace Interop
             get { return d; }
             set
             {
-                if (value == d && value == 0)
+                if (value == d || value == 0)
                     return;
 
                 d = value;
@@ -1552,7 +1552,7 @@ namespace Interop
             get { return h; }
             set
             {
-                if (value == h && value == 0)
+                if (value == h || value == 0)
                     return;
 
                 h = value;
@@ -1564,7 +1564,7 @@ namespace Interop
             get { return w; }
             set
             {
-                if (value == w && value == 0)
+                if (value == w || value == 0)
                     return;
 
                 w = value;
@@ -1576,7 +1576,7 @@ namespace Interop
             get { return padD; }
             set
             {
-                if (value == padD && value == 0)
+                if (value == padD)
                     return;
 
                 padD = value;
@@ -1588,7 +1588,7 @@ namespace Interop
             get { return padH; }
             set
             {
-                if (value == padH && value == 0)
+                if (value == padH)
                     return;
 
                 padH = value;
@@ -1600,7 +1600,7 @@ namespace Interop
             get { return padW; }
             set
             {
-                if (value == padW && value == 0)
+                if (value == padW)
                     return;
 
                 padW = value;
@@ -1962,7 +1962,7 @@ namespace Interop
             get { return d; }
             set
             {
-                if (value == d && value == 0)
+                if (value == d)
                     return;
 
                 d = value;
@@ -1974,7 +1974,7 @@ namespace Interop
             get { return h; }
             set
             {
-                if (value == h && value == 0)
+                if (value == h)
                     return;
 
                 h = value;
@@ -1986,7 +1986,7 @@ namespace Interop
             get { return w; }
             set
             {
-                if (value == w && value == 0)
+                if (value == w)
                     return;
 
                 w = value;
@@ -1998,7 +1998,7 @@ namespace Interop
             get { return padD; }
             set
             {
-                if (value == padD && value == 0)
+                if (value == padD)
                     return;
 
                 padD = value;
@@ -2010,7 +2010,7 @@ namespace Interop
             get { return padH; }
             set
             {
-                if (value == padH && value == 0)
+                if (value == padH)
                     return;
 
                 padH = value;
@@ -2022,7 +2022,7 @@ namespace Interop
             get { return padW; }
             set
             {
-                if (value == padW && value == 0)
+                if (value == padW)
                     return;
 
                 padW = value;
@@ -2838,7 +2838,7 @@ namespace Interop
             get { return d; }
             set
             {
-                if (value == d && value == 0)
+                if (value == d)
                     return;
 
                 d = value;
@@ -2850,7 +2850,7 @@ namespace Interop
             get { return h; }
             set
             {
-                if (value == h && value == 0)
+                if (value == h)
                     return;
 
                 h = value;
@@ -2862,7 +2862,7 @@ namespace Interop
             get { return w; }
             set
             {
-                if (value == w && value == 0)
+                if (value == w)
                     return;
 
                 w = value;
@@ -2946,7 +2946,7 @@ namespace Interop
             get { return padD; }
             set
             {
-                if (value == padD && value == 0)
+                if (value == padD)
                     return;
 
                 padD = value;
@@ -2958,7 +2958,7 @@ namespace Interop
             get { return padH; }
             set
             {
-                if (value == padH && value == 0)
+                if (value == padH)
                     return;
 
                 padH = value;
@@ -2970,7 +2970,7 @@ namespace Interop
             get { return padW; }
             set
             {
-                if (value == padW && value == 0)
+                if (value == padW)
                     return;
 
                 padW = value;
@@ -3372,7 +3372,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetLayerInfo(UInt64 layerIndex, [In, Out] ref LayerInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerInputs(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10, SizeParamIndex = 0)][In,Out] UInt64[] inputs);
+        private static extern void DNNGetLayerInputs(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10)][In,Out] UInt64[] inputs);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern Optimizers GetOptimizer();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3392,9 +3392,9 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNRefreshStatistics(UInt64 layerIndex, [In,Out] ref StatsInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeParamIndex = 0, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10)][In,Out] UInt64[] label);
+        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10)][In,Out] UInt64[] label);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetImage(UInt64 layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000, SizeParamIndex = 0)][In,Out] Byte[] image);
+        private static extern void DNNGetImage(UInt64 layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000)][In,Out] Byte[] image);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern bool DNNSetFormat(bool plain);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3458,9 +3458,9 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNResetLayerWeights(UInt64 layerIndex);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetConfusionMatrix(UInt64 costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10000000)][In, Out] UInt64[] confusionMatrix);
+        private static extern void DNNGetConfusionMatrix(UInt64 costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10000000)][In, Out] UInt64[] confusionMatrix);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000, SizeParamIndex = 0)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000, SizeParamIndex = 0)][In, Out] Float[] biases);
+        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000, SizeParamIndex = 0)][In, Out] Float[] biases);
 
         private static Byte FloatSaturate(Float value) => value > (Float)255 ? (Byte)255 : value < (Float)0 ? (Byte)0 : (Byte)value;
         private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
@@ -3562,7 +3562,27 @@ namespace Interop
         public bool PlainFormat;
         private bool disposedValue = false;
 
+        private int elapsedInProgress;
+
         public void OnElapsed(object? sender, System.Timers.ElapsedEventArgs e)
+        {
+            // The timer fires on thread pool threads and can overlap with a previous
+            // tick that is still blocked in native code; serialize ticks to avoid
+            // reentrant native calls and races on the shared StringBuilder.
+            if (System.Threading.Interlocked.Exchange(ref elapsedInProgress, 1) != 0)
+                return;
+
+            try
+            {
+                OnElapsedCore();
+            }
+            finally
+            {
+                System.Threading.Interlocked.Exchange(ref elapsedInProgress, 0);
+            }
+        }
+
+        private void OnElapsedCore()
         {
             sb.Length = 0;
             if (Duration.Elapsed.Days > 0)
@@ -3627,8 +3647,11 @@ namespace Interop
                 State = (DNNStates)info.State;
                 TaskState = (DNNTaskStates)info.TaskState;
 
-                AdjustedTrainSamplesCount = TrainingSamples % BatchSize == 0 ? TrainingSamples : ((TrainingSamples / BatchSize) + 1) * BatchSize;
-                AdjustedTestSamplesCount = TestingSamples % BatchSize == 0 ? TestingSamples : ((TestingSamples / BatchSize) + 1) * BatchSize;
+                if (BatchSize > 0)
+                {
+                    AdjustedTrainSamplesCount = TrainingSamples % BatchSize == 0 ? TrainingSamples : ((TrainingSamples / BatchSize) + 1) * BatchSize;
+                    AdjustedTestSamplesCount = TestingSamples % BatchSize == 0 ? TestingSamples : ((TestingSamples / BatchSize) + 1) * BatchSize;
+                }
 
                 if (TrainProgress != null)
                     TrainProgress(Optimizer, BatchSize, Cycle, TotalCycles, Epoch, TotalEpochs, HorizontalFlip, VerticalFlip, InputDropout, Cutout, CutMix, AutoAugment, ColorCast, ColorAngle, Distortion, Interpolation, Scaling, Rotation, SampleIndex, Rate, Momentum, Beta2, Gamma, L2Penalty, Dropout, AvgTrainLoss, TrainErrorPercentage, (Float)100 - TrainErrorPercentage, TrainErrors, AvgTestLoss, TestErrorPercentage, (Float)100 - TestErrorPercentage, TestErrors, State, TaskState);
@@ -3657,7 +3680,8 @@ namespace Interop
                 TaskState = (DNNTaskStates)info.TaskState;
                 SampleRate = info.SampleSpeed;
 
-                AdjustedTestSamplesCount = TestingSamples % BatchSize == 0 ? TestingSamples : ((TestingSamples / BatchSize) + 1) * BatchSize;
+                if (BatchSize > 0)
+                    AdjustedTestSamplesCount = TestingSamples % BatchSize == 0 ? TestingSamples : ((TestingSamples / BatchSize) + 1) * BatchSize;
 
                 if (TestProgress != null)
                     TestProgress(BatchSize, SampleIndex, AvgTestLoss, TestErrorPercentage, (Float)100 - TestErrorPercentage, TestErrors, State, TaskState);
@@ -3764,8 +3788,8 @@ namespace Interop
             infoManaged.Beta = infoNative.Beta;
             infoManaged.K = infoNative.K;
             infoManaged.P = infoNative.P;
-            infoManaged.Eps = infoNative.Eps;
             infoManaged.Momentum = infoNative.Momentum;
+            infoManaged.Eps = infoNative.Eps;            
             infoManaged.FactorH = infoNative.fH;
             infoManaged.FactorW = infoNative.fW;
             infoManaged.HasBias = infoNative.HasBias;
@@ -3894,9 +3918,12 @@ namespace Interop
                 }
             }
 
-            GroupIndex = CostLayers[CostIndex].GroupIndex;
-            LabelIndex = CostLayers[CostIndex].LabelIndex;
-            ClassCount = CostLayers[CostIndex].ClassCount;
+            if (CostLayers.Length > 0 && CostIndex < (UInt64)CostLayers.Length)
+            {
+                GroupIndex = CostLayers[CostIndex].GroupIndex;
+                LabelIndex = CostLayers[CostIndex].LabelIndex;
+                ClassCount = CostLayers[CostIndex].ClassCount;
+            }
 
             Optimizer = (DNNOptimizers)GetOptimizer();
         }
@@ -3951,7 +3978,7 @@ namespace Interop
 
         public void GetConfusionMatrix()
         {
-            if (CostLayers != null)
+            if (CostLayers != null && CostIndex < (UInt64)CostLayers.Length)
             {
                 var classCount = CostLayers[CostIndex].ClassCount;
                 ConfusionMatrix = new UInt64[classCount * classCount];
@@ -4241,7 +4268,7 @@ namespace Interop
 
         public void UpdateLayerInfo(UInt64 layerIndex, bool updateUI)
         {
-            if (Layers != null)
+            if (Layers != null && layerIndex < (UInt64)Layers.Count)
             {
                 var layer = Layers[(int)layerIndex];
 
@@ -4284,12 +4311,11 @@ namespace Interop
 
         public void SetCostIndex(UInt64 index)
         {
-            DNNSetCostIndex(index);
-
-            CostIndex = index;
-
-            if (CostLayers != null)
+            if (CostLayers != null && index < (UInt64)CostLayers.Length)
             {
+                DNNSetCostIndex(index);
+                CostIndex = index;
+
                 GroupIndex = CostLayers[CostIndex].GroupIndex;
                 LabelIndex = CostLayers[CostIndex].LabelIndex;
                 ClassCount = CostLayers[CostIndex].ClassCount;
@@ -4301,7 +4327,7 @@ namespace Interop
             var info = new CostInfo();
             DNNGetCostInfo(index, ref info);
 
-            if (CostLayers != null)
+            if (CostLayers != null && index < (UInt64)CostLayers.Length)
             {
                 CostLayers[index].TrainErrors = info.TrainErrors;
                 CostLayers[index].TrainLoss = info.TrainLoss;
@@ -4487,7 +4513,7 @@ namespace Interop
 
             Optimizer = (DNNOptimizers)GetOptimizer();
 
-            if (ret == 0 && SelectedIndex > 0 && Layers != null)
+            if (ret == 0 && SelectedIndex > 0 && Layers != null && SelectedIndex < Layers.Count)
             {
                 var layerInfo = Layers[SelectedIndex];
                 UpdateLayerStatistics(ref layerInfo, (UInt64)SelectedIndex, true);
@@ -4510,7 +4536,7 @@ namespace Interop
         {
             var ret = DNNLoadLayerWeights(fileName, layerIndex, false);
 
-            if (ret == 0 && SelectedIndex > 0 && Layers != null)
+            if (ret == 0 && Layers != null && layerIndex < (UInt64)Layers.Count)
             {
                 var layerInfo = Layers[(int)layerIndex];
                 UpdateLayerStatistics(ref layerInfo, layerIndex, layerIndex == (UInt64)SelectedIndex);
