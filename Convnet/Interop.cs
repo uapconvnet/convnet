@@ -1516,7 +1516,7 @@ namespace Interop
             get { return epochs; }
             set
             {
-                if (value == epochs || value <= 0)
+                if (value == epochs || value <= 0 || value > 1)
                     return;
 
                 epochs = value;
@@ -1962,7 +1962,7 @@ namespace Interop
             get { return d; }
             set
             {
-                if (value == d)
+                if (value == d || value == 0)
                     return;
 
                 d = value;
@@ -1974,7 +1974,7 @@ namespace Interop
             get { return h; }
             set
             {
-                if (value == h)
+                if (value == h || value == 0)
                     return;
 
                 h = value;
@@ -1986,7 +1986,7 @@ namespace Interop
             get { return w; }
             set
             {
-                if (value == w)
+                if (value == w || value == 0)
                     return;
 
                 w = value;
