@@ -722,7 +722,7 @@ namespace dnn
 	
 				if (HasBias)
 				{
-				    description.append(nwl + std::string(" Biases:     ") + tab + std::to_string(BiasCount));
+                    description.append(nwl + std::string(" Biases:     ") + tab + std::to_string(BiasCount));
 					description.append(nwl + std::string("  lr mult:   ") + tab + FloatToString(BiasesLRM));
 					description.append(nwl + std::string("  wd mult:   ") + tab + FloatToString(BiasesWDM));
 				}
@@ -1199,7 +1199,7 @@ namespace dnn
 
 				WeightsD1.resize(weightsSize, Float(0));
 				BiasesD1.resize(biasesSize, Float(0));
-			    ResetGradients();
+                ResetGradients();
                 
 				switch (GetOptimizerParameters(optimizer))
 				{

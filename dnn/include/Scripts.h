@@ -13,7 +13,7 @@
 namespace scripts
 {
     typedef float Float;
-    typedef std::size_t UInt;
+    typedef std::size_t UInt64;
     typedef unsigned char Byte;
 
 #if defined(_WIN32) || defined(__CYGWIN__) || defined(__MINGW32__)
@@ -128,10 +128,10 @@ namespace scripts
 
     struct EfficientNetRecord
     {
-        UInt ExpandRatio;
-        UInt Channels;
-        UInt Iterations;
-        UInt Stride;
+        UInt64 ExpandRatio;
+        UInt64 Channels;
+        UInt64 Iterations;
+        UInt64 Stride;
         bool SE;
 
         std::string to_string()
@@ -142,10 +142,10 @@ namespace scripts
 
     struct ShuffleNetRecord
     {
-        UInt Iterations;
-        UInt Kernel;
-        UInt Pad;
-        UInt Shuffle;
+        UInt64 Iterations;
+        UInt64 Kernel;
+        UInt64 Pad;
+        UInt64 Shuffle;
         bool SE;
 
         std::string to_string()
@@ -159,13 +159,13 @@ namespace scripts
         // Model default parameters
         scripts::Scripts Script;
         scripts::Datasets Dataset;
-        UInt C;
-        UInt D = 1;
-        UInt H;
-        UInt W;
-        UInt PadD = 0;
-        UInt PadH = 0;
-        UInt PadW = 0;
+        UInt64 C;
+        UInt64 D = 1;
+        UInt64 H;
+        UInt64 W;
+        UInt64 PadD = 0;
+        UInt64 PadH = 0;
+        UInt64 PadW = 0;
         bool MirrorPad = false;
         bool MeanStdNormalization = true;
         scripts::Fillers WeightsFiller = Fillers::HeNormal;
@@ -187,11 +187,11 @@ namespace scripts
         Float Alpha = Float(0);
         Float Beta = Float(0);
         // Model common parameters
-        UInt Groups;
-        UInt Iterations;
+        UInt64 Groups;
+        UInt64 Iterations;
         // Model specific parameters
-        UInt Width;
-        UInt GrowthRate;
+        UInt64 Width;
+        UInt64 GrowthRate;
         Float Dropout;
         Float Compression;
         bool Bottleneck;
@@ -199,13 +199,13 @@ namespace scripts
         bool ChannelZeroPad;
         Float DepthDrop = Float(0.2);
         bool FixedDepthDrop = false;
-        UInt StrideHFirstConv = 1;
-        UInt StrideWFirstConv = 1;
+        UInt64 StrideHFirstConv = 1;
+        UInt64 StrideWFirstConv = 1;
         scripts::Activations Activation = Activations::HardSwish;
         std::vector<EfficientNetRecord> EfficientNet = { { 1, 24, 2, 1, false }, { 4, 48, 4, 2, false }, { 4, 64, 4, 2, false }, { 4, 128, 6, 2, true }, { 6, 160, 9, 1, true }, { 6, 256, 15, 2, true } };
         std::vector<ShuffleNetRecord> ShuffleNet = { { 7, 3, 1, 2, false }, { 7, 3, 1, 2, true }, { 7, 3, 1, 2, true } };
 
-        UInt Classes() const
+        UInt64 Classes() const
         {
             switch (Dataset)
             {
@@ -227,7 +227,7 @@ namespace scripts
             return PadH > 0 || PadW > 0;
         }
 
-        UInt Depth() const
+        UInt64 Depth() const
         {
             switch (Script)
             {
@@ -314,7 +314,7 @@ namespace scripts
             return std::string(magic_enum::enum_name<Activations>(activation));
         }
 
-        static UInt DIV8(UInt channels)
+        static UInt64 DIV8(UInt64 channels)
         {
             if (channels % 8ull == 0ull)
                 return channels;
@@ -322,7 +322,7 @@ namespace scripts
             return ((channels / 8ull) + 1ull) * 8ull;
         }
 
-        static UInt DIV16(UInt channels)
+        static UInt64 DIV16(UInt64 channels)
         {
             if (channels % 16ull == 0ull)
                 return channels;
@@ -330,19 +330,19 @@ namespace scripts
             return ((channels / 16ull) + 1ull) * 16ull;
         }
 
-        static std::string In(std::string prefix, UInt id)
+        static std::string In(std::string prefix, UInt64 id)
         {
             return prefix + std::to_string(id);
         }
 
-        static std::string BatchNorm(UInt id, std::string inputs, std::string group = "", std::string prefix = "B")
+        static std::string BatchNorm(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "B")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=BatchNorm" + nwl +
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string BatchNormActivation(UInt id, std::string inputs, std::string activation = "Relu", std::string group = "", std::string prefix = "B")
+        static std::string BatchNormActivation(UInt64 id, std::string inputs, std::string activation = "Relu", std::string group = "", std::string prefix = "B")
         {
             if (activation == "Relu")
                 return "[" + group + prefix + std::to_string(id) + "]" + nwl +
@@ -365,7 +365,7 @@ namespace scripts
                     "Activation=" + activation + nwl + nwl;*/
         }
 
-        static std::string BatchNormActivation(UInt id, std::string inputs, scripts::Activations activation = scripts::Activations::Relu, std::string group = "", std::string prefix = "B")
+        static std::string BatchNormActivation(UInt64 id, std::string inputs, scripts::Activations activation = scripts::Activations::Relu, std::string group = "", std::string prefix = "B")
         {
             if (activation != scripts::Activations::FRelu)
             {
@@ -414,7 +414,7 @@ namespace scripts
             }
         }
 
-        static std::string BatchNormActivationDropout(UInt id, std::string inputs, scripts::Activations activation = scripts::Activations::Relu, Float dropout = 0.0f, std::string group = "", std::string prefix = "B")
+        static std::string BatchNormActivationDropout(UInt64 id, std::string inputs, scripts::Activations activation = scripts::Activations::Relu, Float dropout = 0.0f, std::string group = "", std::string prefix = "B")
         {
             if (activation != scripts::Activations::FRelu)
             {
@@ -436,7 +436,7 @@ namespace scripts
             }
         }
 
-        static std::string Convolution(UInt id, std::string inputs, UInt channels, UInt kernelX = 3, UInt kernelY = 3, UInt strideX = 1, UInt strideY = 1, UInt padX = 1, UInt padY = 1, bool biases = false, std::string group = "", std::string prefix = "C", std::string weightsFiller = "")
+        static std::string Convolution(UInt64 id, std::string inputs, UInt64 channels, UInt64 kernelX = 3, UInt64 kernelY = 3, UInt64 strideX = 1, UInt64 strideY = 1, UInt64 padX = 1, UInt64 padY = 1, bool biases = false, std::string group = "", std::string prefix = "C", std::string weightsFiller = "")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Convolution" + nwl +
@@ -449,7 +449,7 @@ namespace scripts
                 (weightsFiller != "" ? "WeightsFiller=" + weightsFiller + nwl + nwl : nwl);
         }
 
-        static std::string DepthwiseConvolution(UInt id, std::string inputs, UInt multiplier = 1, UInt kernelX = 3, UInt kernelY = 3, UInt strideX = 1, UInt strideY = 1, UInt padX = 1, UInt padY = 1, bool biases = false, std::string group = "", std::string prefix = "DC", std::string weightsFiller = "")
+        static std::string DepthwiseConvolution(UInt64 id, std::string inputs, UInt64 multiplier = 1, UInt64 kernelX = 3, UInt64 kernelY = 3, UInt64 strideX = 1, UInt64 strideY = 1, UInt64 padX = 1, UInt64 padY = 1, bool biases = false, std::string group = "", std::string prefix = "DC", std::string weightsFiller = "")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=DepthwiseConvolution" + nwl +
@@ -462,7 +462,7 @@ namespace scripts
                 (weightsFiller != "" ? "WeightsFiller=" + weightsFiller + nwl + nwl : nwl);
         }
 
-        static std::string DepthwiseMixedConvolution(UInt g, UInt id, std::string inputs, UInt strideX = 1, UInt strideY = 1, bool biases = false, std::string group = "", std::string prefix = "DC")
+        static std::string DepthwiseMixedConvolution(UInt64 g, UInt64 id, std::string inputs, UInt64 strideX = 1, UInt64 strideY = 1, bool biases = false, std::string group = "", std::string prefix = "DC")
         {
             switch (g)
             {
@@ -487,7 +487,7 @@ namespace scripts
             }
         }
 
-        static std::string ChannelSplitRatioLeft(UInt id, std::string inputs, Float ratio = 0.375f, std::string group = "", std::string prefix = "CSRL")
+        static std::string ChannelSplitRatioLeft(UInt64 id, std::string inputs, Float ratio = 0.375f, std::string group = "", std::string prefix = "CSRL")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=ChannelSplitRatioLeft" + nwl +
@@ -495,7 +495,7 @@ namespace scripts
                 "Ratio=" + std::to_string(ratio) + nwl + nwl;
         }
 
-        static std::string ChannelSplitRatioRight(UInt id, std::string inputs, Float ratio = 0.375f, std::string group = "", std::string prefix = "CSRR")
+        static std::string ChannelSplitRatioRight(UInt64 id, std::string inputs, Float ratio = 0.375f, std::string group = "", std::string prefix = "CSRR")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=ChannelSplitRatioRight" + nwl +
@@ -503,7 +503,7 @@ namespace scripts
                 "Ratio=" + std::to_string(ratio) + nwl + nwl;
         }
 
-        static std::string ChannelSplit(UInt id, std::string inputs, UInt groups, UInt part, std::string group = "", std::string prefix = "CS")
+        static std::string ChannelSplit(UInt64 id, std::string inputs, UInt64 groups, UInt64 part, std::string group = "", std::string prefix = "CS")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=ChannelSplit" + nwl +
@@ -512,7 +512,7 @@ namespace scripts
                 "Group=" + std::to_string(part) + nwl + nwl;
         }
 
-        static std::string Shuffle(UInt id, std::string inputs, UInt groups = 2, std::string group = "", std::string prefix = "SH")
+        static std::string Shuffle(UInt64 id, std::string inputs, UInt64 groups = 2, std::string group = "", std::string prefix = "SH")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Shuffle" + nwl +
@@ -520,14 +520,14 @@ namespace scripts
                 "Groups=" + std::to_string(groups) + nwl + nwl;
         }
 
-        static std::string Concat(UInt id, std::string inputs, std::string group = "", std::string prefix = "CC")
+        static std::string Concat(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "CC")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Concat" + nwl +
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string Dense(UInt id, std::string inputs, UInt channels, bool biases = false, std::string group = "", std::string prefix = "DS", std::string weightsFiller = "")
+        static std::string Dense(UInt64 id, std::string inputs, UInt64 channels, bool biases = false, std::string group = "", std::string prefix = "DS", std::string weightsFiller = "")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Dense" + nwl +
@@ -537,7 +537,7 @@ namespace scripts
                 (weightsFiller != "" ? "WeightsFiller=" + weightsFiller + nwl + nwl : nwl);
         }
 
-        static std::string AvgPooling(UInt id, std::string input, std::string kernel = "3,3", std::string stride = "2,2", std::string pad = "1,1", std::string group = "", std::string prefix = "P")
+        static std::string AvgPooling(UInt64 id, std::string input, std::string kernel = "3,3", std::string stride = "2,2", std::string pad = "1,1", std::string group = "", std::string prefix = "P")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=AvgPooling" + nwl +
@@ -561,7 +561,7 @@ namespace scripts
                 "Inputs=" + input + nwl + nwl;
         }
 
-        static std::string Resampling(UInt id, std::string inputs, std::string group = "", std::string prefix = "R")
+        static std::string Resampling(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "R")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Resampling" + nwl +
@@ -570,7 +570,7 @@ namespace scripts
                 "Algorithm=Linear" + nwl + nwl;
         }
 
-        static std::string ReductionAvg(UInt id, std::string inputs, std::string group = "", std::string prefix = "RAVG")
+        static std::string ReductionAvg(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "RAVG")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Reduction" + nwl +
@@ -578,7 +578,7 @@ namespace scripts
                 "Operation=Avg" + nwl + nwl;
         }
 
-        static std::string ReductionMax(UInt id, std::string inputs, std::string group = "", std::string prefix = "RMAX")
+        static std::string ReductionMax(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "RMAX")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Reduction" + nwl +
@@ -586,7 +586,7 @@ namespace scripts
                 "Operation=Max" + nwl + nwl;
         }
 
-        static std::string Add(UInt id, std::string inputs, std::string group = "", std::string prefix = "A")
+        static std::string Add(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "A")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Add" + nwl +
@@ -600,21 +600,21 @@ namespace scripts
                 "Inputs=" + inputs + nwl + nwl;
         }
         
-        static std::string DropPathAdd(UInt id, std::string inputs, std::string group = "", std::string prefix = "A")
+        static std::string DropPathAdd(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "A")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Add" + nwl +
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string Dropout(UInt id, std::string inputs, std::string group = "", std::string prefix = "D")
+        static std::string Dropout(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "D")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Dropout" + nwl +
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string Softmax(UInt id, std::string inputs, std::string group = "", std::string prefix = "SM")
+        static std::string Softmax(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "SM")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Softmax" + nwl +
@@ -628,7 +628,7 @@ namespace scripts
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string LogSoftmax(UInt id, std::string inputs, std::string group = "", std::string prefix = "LSM")
+        static std::string LogSoftmax(UInt64 id, std::string inputs, std::string group = "", std::string prefix = "LSM")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=LogSoftmax" + nwl +
@@ -642,7 +642,7 @@ namespace scripts
                 "Inputs=" + inputs + nwl + nwl;
         }
 
-        static std::string Activation(UInt id, std::string inputs, std::string activation = "Relu", std::string group = "", std::string prefix = "ACT")
+        static std::string Activation(UInt64 id, std::string inputs, std::string activation = "Relu", std::string group = "", std::string prefix = "ACT")
         {
             return "[" + group + prefix + std::to_string(id) + "]" + nwl +
                 "Type=Activation" + nwl +
@@ -650,7 +650,7 @@ namespace scripts
                 "Activation=" + activation + nwl + nwl;
         }
 
-        static std::string Cost(std::string inputs, Datasets dataset, UInt channels, std::string cost = "CategoricalCrossEntropy", Float eps = 0.0f, std::string group = "", std::string prefix = "Cost")
+        static std::string Cost(std::string inputs, Datasets dataset, UInt64 channels, std::string cost = "CategoricalCrossEntropy", Float eps = 0.0f, std::string group = "", std::string prefix = "Cost")
         {
             return "[" + group + prefix + "]" + nwl +
                 "Type=Cost" + nwl +
@@ -661,7 +661,7 @@ namespace scripts
                 "Eps=" + std::to_string(eps) + nwl + nwl;
         }
 
-        static std::vector<std::string> FusedMBConv(UInt A, UInt C, std::string inputs, UInt inputChannels, UInt outputChannels, UInt stride = 1, UInt expandRatio = 4, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
+        static std::vector<std::string> FusedMBConv(UInt64 A, UInt64 C, std::string inputs, UInt64 inputChannels, UInt64 outputChannels, UInt64 stride = 1, UInt64 expandRatio = 4, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
         {
             auto blocks = std::vector<std::string>();
             auto hiddenDim = DIV8(inputChannels * expandRatio);
@@ -702,7 +702,7 @@ namespace scripts
             return blocks;
         }
 
-        static std::vector<std::string> MBConv(UInt A, UInt C, std::string inputs, UInt inputChannels, UInt outputChannels, UInt stride = 1, UInt expandRatio = 4, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
+        static std::vector<std::string> MBConv(UInt64 A, UInt64 C, std::string inputs, UInt64 inputChannels, UInt64 outputChannels, UInt64 stride = 1, UInt64 expandRatio = 4, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
         {
             auto blocks = std::vector<std::string>();
             auto hiddenDim = DIV8(inputChannels * expandRatio);
@@ -748,7 +748,7 @@ namespace scripts
             return blocks;
         }
 
-        static std::string InvertedResidual(UInt A, UInt C, UInt channels, UInt kernel = 3, UInt pad = 1, bool subsample = false, UInt shuffle = 2, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
+        static std::string InvertedResidual(UInt64 A, UInt64 C, UInt64 channels, UInt64 kernel = 3, UInt64 pad = 1, bool subsample = false, UInt64 shuffle = 2, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
         {
             if (subsample)
             {
@@ -804,7 +804,7 @@ namespace scripts
             }
         }
 
-        static std::string AugmentedInvertedResidual(UInt A, UInt C, UInt channels, UInt kernel = 3, UInt pad = 1, bool subsample = false, UInt shuffle = 2, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
+        static std::string AugmentedInvertedResidual(UInt64 A, UInt64 C, UInt64 channels, UInt64 kernel = 3, UInt64 pad = 1, bool subsample = false, UInt64 shuffle = 2, bool se = false, scripts::Activations activation = scripts::Activations::HardSwish)
         {
             if (subsample)
             {
@@ -850,7 +850,7 @@ namespace scripts
                 return
                     Shuffle(A, In("CC", A), shuffle) +
                     ChannelSplitRatioLeft(A, In("SH", A), 0.375f) + ChannelSplitRatioRight(A, In("SH", A), 0.375f) +
-                    Convolution(C, In("CSRR", A), DIV8((UInt)((2 * channels) * 0.375f)), 1, 1, 1, 1, 0, 0) +
+                    Convolution(C, In("CSRR", A), DIV8((UInt64)((2 * channels) * 0.375f)), 1, 1, 1, 1, 0, 0) +
                     BatchNormActivation(C + 1, In("C", C), activation) +
                     DepthwiseConvolution(C + 1, In("B", C + 1), 1, kernel, kernel, 1, 1, pad, pad) +
                     BatchNorm(C + 2, In("DC", C + 1)) +
@@ -994,7 +994,7 @@ namespace scripts
 
                     if (g < p.Groups)
                     {
-                        channels = DIV8((UInt)std::floor(2.0 * channels * p.Compression));
+                        channels = DIV8((UInt64)std::floor(2.0 * channels * p.Compression));
 
                         if (p.Dropout > 0)
                             blocks.push_back(
@@ -1049,7 +1049,7 @@ namespace scripts
             case Scripts::efficientnetv2:
             {
                 const auto width = Float(1);
-                auto inputChannels = DIV8(UInt(width * (Float)p.EfficientNet[0].Channels));
+                auto inputChannels = DIV8(UInt64(width * (Float)p.EfficientNet[0].Channels));
                 auto A = 1ull;
                 auto C = 1ull;
                 
@@ -1062,14 +1062,14 @@ namespace scripts
                 for (const auto& rec : p.EfficientNet)
                 {
                     auto beginStage = stage < 3ul;
-                    auto outputChannels = DIV8(UInt(width * (Float)rec.Channels));
+                    auto outputChannels = DIV8(UInt64(width * (Float)rec.Channels));
                     for (auto n = 0ull; n < rec.Iterations; n++)
                     {
                         auto stride = n == 0ull ? rec.Stride : 1ull;
                         auto identity = stride == 1ull && inputChannels == outputChannels;
 
                         auto subblocks = beginStage ? FusedMBConv(A, C, input, inputChannels, outputChannels, stride, rec.ExpandRatio, rec.SE, p.Activation) :
-                                                           MBConv(A, C, input, inputChannels, outputChannels, stride, rec.ExpandRatio, rec.SE, p.Activation);
+                                                    MBConv(A, C, input, inputChannels, outputChannels, stride, rec.ExpandRatio, rec.SE, p.Activation);
                         for(auto blk : subblocks)
                             net += blk;
 
@@ -1205,7 +1205,7 @@ namespace scripts
                         BatchNormActivation(1, "C1", p.Activation) +
                         Convolution(2, "B1", DIV8(W), 1, 1, 1, 1, 0, 0) +
                         BatchNormActivation(2, "C2", p.Activation) +
-                        Convolution(3, "B2", DIV8((UInt)(K * W / 4)), 3, 3, 1, 1, 1, 1) +
+                        Convolution(3, "B2", DIV8((UInt64)(K * W / 4)), 3, 3, 1, 1, 1, 1) +
                         (p.Dropout > 0 ? BatchNormActivationDropout(3, "C3", p.Activation) : BatchNormActivation(3, "C3", p.Activation)) +
                         Convolution(4, "B3", DIV8(W), 1, 1, 1, 1, 0, 0) +
                         Convolution(5, "B1", DIV8(W), 1, 1, 1, 1, 0, 0) +
@@ -1271,7 +1271,7 @@ namespace scripts
                                 BatchNormActivation(C, In("A", A), p.Activation) +
                                 Convolution(C, In("B", C), DIV8(W), 1, 1, 1, 1, 0, 0) +
                                 BatchNormActivation(C + 1, In("C", C), p.Activation) +
-                                Convolution(C + 1, In("B", C + 1), DIV8((UInt)(K * W / 4)), 3, 3, 1, 1, 1, 1) +
+                                Convolution(C + 1, In("B", C + 1), DIV8((UInt64)(K * W / 4)), 3, 3, 1, 1, 1, 1) +
                                 (p.Dropout > 0 ? BatchNormActivationDropout(C + 2, In("C", C + 1), p.Activation) : BatchNormActivation(C + 2, In("C", C + 1), p.Activation)) +
                                 Convolution(C + 2, In("B", C + 2), DIV8(W), 1, 1, 1, 1, 0, 0) +
                                 DropPathAdd(A + 1, In("C", C + 2) + "," + In("A", A)));
