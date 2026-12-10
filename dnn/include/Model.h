@@ -184,12 +184,6 @@ namespace dnn
 				throw std::invalid_argument("H cannot be zero in TrainingStrategy");
 			if (W == 0)
 				throw std::invalid_argument("W cannot be zero in TrainingStrategy");
-			if (PadD == 0)
-				throw std::invalid_argument("PadD cannot be zero in TrainingStrategy");
-			if (PadH == 0)
-				throw std::invalid_argument("PadH cannot be zero in TrainingStrategy");
-			if (PadW == 0)
-				throw std::invalid_argument("PadW cannot be zero in TrainingStrategy");
 			if (Momentum < 0 || Momentum > 1)
 				throw std::invalid_argument("Momentum out of range in TrainingStrategy");
 			if (Beta2 < 0 || Beta2 > 1)
@@ -209,7 +203,7 @@ namespace dnn
 			if (ColorCast < 0 || ColorCast > 1)
 				throw std::invalid_argument("ColorCast out of range in TrainingStrategy");
 			if (ColorAngle > 180)
-				throw std::invalid_argument("ColorAngle cannot be zero in TrainingStrategy");
+				throw std::invalid_argument("ColorAngle cannot exceed 180 in TrainingStrategy");
 			if (Distortion < 0 || Distortion > 1)
 				throw std::invalid_argument("Distortion out of range in TrainingStrategy");
 			if (Scaling < 0 || Scaling > 100)
@@ -592,7 +586,7 @@ namespace dnn
 				if (start != std::string::npos)
 				{
 					auto end = definition.find(nwl, start);
-					auto datasetStr = definition.substr(start + 8ull, end - 1ull);
+					auto datasetStr = definition.substr(start + 8ull, end == std::string::npos ? std::string::npos : end - start - 8ull);
 					return magic_enum::enum_cast<Datasets>(datasetStr).value_or(Datasets::cifar10);
 				}
 			}
@@ -632,8 +626,8 @@ namespace dnn
 			GroupIndex(0),
 			TotalCycles(0),
 			TotalEpochs(0),
-			CurrentEpoch(1),
 			CurrentCycle(1),
+			CurrentEpoch(1),
 			SampleIndex(0),
 			//LogInterval(10000),
 			GotoEpoch(1),
@@ -648,8 +642,8 @@ namespace dnn
 			D(1),
 			H(32),
 			W(32),
-			PadD(0),
 			PadC(0),
+			PadD(0),
 			PadH(0),
 			PadW(0),
 			MirrorPad(false),						// MirrorPad or ZeroPad
@@ -1469,7 +1463,7 @@ namespace dnn
 							isSkipConnection = true;
 							endLayer = outputLayer->Name;
 							skipConnection++;
-							survive = Bernoulli<bool>(fixed ? (Float(1) / (Float(1) - dropRate)) : (Float(1) - (dropRate * Float(skipConnection) / Float(totalSkipConnections))));
+							survive = Bernoulli<bool>(fixed ? (Float(1) - dropRate) : (Float(1) - (dropRate * Float(skipConnection) / Float(totalSkipConnections))));
 						}
 					}
 				}
@@ -1580,6 +1574,13 @@ namespace dnn
 					State.store(States::Completed);
 					return;
 				};
+
+				if (TrainingRates.empty())
+				{
+					TaskState.store(TaskStates::Stopped);
+					State.store(States::Completed);
+					return;
+				}
 
 				const auto totalSkipConnections = GetTotalSkipConnections();
 
@@ -2010,7 +2011,7 @@ namespace dnn
 							logInfo.CutMix = CurrentTrainingRate.CutMix;
 							logInfo.Cutout = CurrentTrainingRate.Cutout;
 							logInfo.Cycle = CurrentCycle;
-							logInfo.D = CurrentTrainingRate.D;;
+							logInfo.D = CurrentTrainingRate.D;
 							logInfo.Distortion = CurrentTrainingRate.Distortion;
 							logInfo.Dropout = CurrentTrainingRate.Dropout;
 							logInfo.ElapsedMilliSeconds = std::chrono::duration_cast<std::chrono::milliseconds>(dur).count();
@@ -2048,7 +2049,8 @@ namespace dnn
 							std::filesystem::create_directories(DataProv->StorageDirectory / std::string("state"));
 							SaveLog((DataProv->StorageDirectory / std::string("state") / GetLogFileName(Name, Dataset)).string());
 
-							NewEpoch(CurrentCycle, CurrentEpoch, TotalEpochs, static_cast<UInt64>(CurrentTrainingRate.Optimizer), CurrentTrainingRate.Beta2, CurrentTrainingRate.Gamma, CurrentTrainingRate.Eps, CurrentTrainingRate.HorizontalFlip, CurrentTrainingRate.VerticalFlip, CurrentTrainingRate.InputDropout, CurrentTrainingRate.Cutout, CurrentTrainingRate.CutMix, CurrentTrainingRate.AutoAugment, CurrentTrainingRate.ColorCast, CurrentTrainingRate.ColorAngle, CurrentTrainingRate.Distortion, static_cast<UInt64>(CurrentTrainingRate.Interpolation), CurrentTrainingRate.Scaling, CurrentTrainingRate.Rotation, CurrentTrainingRate.MaximumRate, CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW, CurrentTrainingRate.Momentum, CurrentTrainingRate.L2Penalty, CurrentTrainingRate.Dropout, AvgTrainLoss, TrainErrorPercentage, Float(100) - TrainErrorPercentage, TrainErrors, AvgTestLoss, TestErrorPercentage, Float(100) - TestErrorPercentage, TestErrors, UInt64(dur.count()));
+							if (NewEpoch != nullptr)
+								NewEpoch(CurrentCycle, CurrentEpoch, TotalEpochs, static_cast<UInt64>(CurrentTrainingRate.Optimizer), CurrentTrainingRate.Beta2, CurrentTrainingRate.Gamma, CurrentTrainingRate.Eps, CurrentTrainingRate.HorizontalFlip, CurrentTrainingRate.VerticalFlip, CurrentTrainingRate.InputDropout, CurrentTrainingRate.Cutout, CurrentTrainingRate.CutMix, CurrentTrainingRate.AutoAugment, CurrentTrainingRate.ColorCast, CurrentTrainingRate.ColorAngle, CurrentTrainingRate.Distortion, static_cast<UInt64>(CurrentTrainingRate.Interpolation), CurrentTrainingRate.Scaling, CurrentTrainingRate.Rotation, CurrentTrainingRate.MaximumRate, CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW, CurrentTrainingRate.Momentum, CurrentTrainingRate.L2Penalty, CurrentTrainingRate.Dropout, AvgTrainLoss, TrainErrorPercentage, Float(100) - TrainErrorPercentage, TrainErrors, AvgTestLoss, TestErrorPercentage, Float(100) - TestErrorPercentage, TestErrors, UInt64(dur.count()));
 						}
 						else
 							break;
@@ -2225,7 +2227,7 @@ namespace dnn
 				}
 				*/
 
-				State.store(States::Completed);;
+				State.store(States::Completed);
 			}
 		}
 #endif
@@ -2241,6 +2243,13 @@ namespace dnn
 				auto timePoint = timer.now();
 				auto timePointGlobal = timer.now();
 				//auto elapsedTime = std::chrono::duration<Float>(Float(0));
+
+				if (TrainingRates.empty())
+				{
+					TaskState.store(TaskStates::Stopped);
+					State.store(States::Completed);
+					return;
+				}
 
 				CurrentTrainingRate = TrainingRates[0];
 				Rate = CurrentTrainingRate.MaximumRate;
@@ -2355,7 +2364,7 @@ namespace dnn
 				}
 				*/
 
-				State.store(States::Completed);;
+				State.store(States::Completed);
 			}
 		}
 
