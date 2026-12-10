@@ -2374,7 +2374,7 @@ namespace dnn
 					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i]);
 					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
 
-					auto diff = std::abs((*weights.WeightsPar3)[i] - (*weights.WeightsD1)[i]);
+					auto diff = std::abs((*weights.WeightsPar3)[i] - (*weights.WeightsD1)[i]) * batchRecip;
 					auto dfc = Float(1) / (Float(1) + std::exp(-diff));
 					(*weights.WeightsPar3)[i] = (*weights.WeightsD1)[i];
 					auto exp_avg1 = ((*weights.WeightsPar1)[i] / oneMinusB1) * dfc;
@@ -2396,7 +2396,7 @@ namespace dnn
 					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1);
 					par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
 
-					auto diff = abs(par3 - weightD1);
+					auto diff = abs(par3 - weightD1) * batchRecip;
 					auto dfc = VecFloat(1) / (VecFloat(1) + exp(-diff));
 					par3 = weightD1;
 					auto exp_avg1 = (par1 / oneMinusB1) * dfc;
@@ -2420,7 +2420,7 @@ namespace dnn
 					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i]);
 					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
 
-					auto diff = std::abs(BiasesPar3[i] - BiasesD1[i]);
+					auto diff = std::abs(BiasesPar3[i] - BiasesD1[i]) * batchRecip;
 					auto dfc = Float(1) / (Float(1) + std::exp(-diff));
 					BiasesPar3[i] = BiasesD1[i];
 					auto exp_avg1 = (BiasesPar1[i] / oneMinusB1) * dfc;
