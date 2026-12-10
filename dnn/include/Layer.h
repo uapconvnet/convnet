@@ -824,7 +824,7 @@ namespace dnn
 							VecFloat neurons;
 							for (auto i = 0ull; i < elements; i += VectorSize)
 							{
-								neurons.load_a(&Neurons[i + n * batchSize]);
+								neurons.load_a(&Neurons[n * elements + i]);
 								vMin[n] = std::min(vMin[n], horizontal_min(neurons));
 								vMax[n] = std::max(vMax[n], horizontal_max(neurons));
 								KahanSum<VecFloat>(neurons, vecMean, vecCorrectionMean);
@@ -854,7 +854,7 @@ namespace dnn
 					}
 					else
 					{
-						const auto ncdhw = batchSize * CDHW();
+						const auto ncdhw = batchSize * elements;
 
 						auto mean = Float(0);
 						auto variance = Float(0);
@@ -1756,7 +1756,7 @@ namespace dnn
 
 					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1);
 					par2 = (beta2 * par2) + (oneMinusBeta2 * square((weightD1 * batchRecip) - par1)) + eps;
-					weight -= lr * (par1 / oneMinusB1) / square((par2 / oneMinusB2) + eps);
+					weight -= lr * (par1 / oneMinusB1) / sqrt((par2 / oneMinusB2) + eps);
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2216,7 +2216,7 @@ namespace dnn
 					const auto p1 = (*weights.WeightsPar1)[i] / oneMinusB1;
 					const auto p2 = (*weights.WeightsPar2)[i] / oneMinusB2;
 					const auto p2mean = std::sqrt(p2 / Float(WeightCount));
-					(*weights.Weights)[i] -= (lr / std::sqrt(p2 + eps) * p1) - ((Float(1) - weightDecay * lr / p2mean) * (*weights.Weights)[i]);
+					(*weights.Weights)[i] -= (lr / std::sqrt(p2 + eps) * p1) + ((weightDecay * lr / p2mean) * (*weights.Weights)[i]);
 				}
 			}
 			else
@@ -2235,7 +2235,7 @@ namespace dnn
 					const auto p2 = par2 / oneMinusB2;
 					const auto p2mean = sqrt(p2 / Float(WeightCount));
 
-					weight -= (lr / sqrt(p2 + eps) * p1) - ((Float(1) - weightDecay * lr / p2mean) * weight);
+					weight -= (lr / sqrt(p2 + eps) * p1) + ((weightDecay * lr / p2mean) * weight);
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2256,7 +2256,7 @@ namespace dnn
 					const auto p2 = BiasesPar2[i] / oneMinusB2;
 					const auto p2mean = std::sqrt(p2 / Float(BiasCount));
 					
-					Biases[i] -= (lrBias / std::sqrt(p2 + eps) * p1) - ((Float(1) - weightDecayBias * lrBias / p2mean) * Biases[i]);
+					Biases[i] -= (lrBias / std::sqrt(p2 + eps) * p1) + ((weightDecayBias * lrBias / p2mean) * Biases[i]);
 				}
 			}
 
@@ -2286,7 +2286,7 @@ namespace dnn
 				{
 					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i] * batchRecip);
 					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
-					(*weights.Weights)[i] -= lr * (((*weights.WeightsPar1)[i] / oneMinusB1) / std::sqrt(((*weights.WeightsPar2)[i] / oneMinusB2) + eps) - (weightDecay * (*weights.Weights)[i]));
+					(*weights.Weights)[i] -= (lr * (((*weights.WeightsPar1)[i] / oneMinusB1) / std::sqrt(((*weights.WeightsPar2)[i] / oneMinusB2) + eps))) + (weightDecay * (*weights.Weights)[i]);
 				}
 			}
 			else
@@ -2301,7 +2301,7 @@ namespace dnn
 
 					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1 * batchRecip);
 					par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-					weight -= lr * (par1 / oneMinusB1) / sqrt((par2 / oneMinusB2) + eps) - (weightDecay * weight);
+					weight -= lr * (par1 / oneMinusB1) / sqrt((par2 / oneMinusB2) + eps) + (weightDecay * weight);
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2318,7 +2318,7 @@ namespace dnn
 				{
 					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i] * batchRecip);
 					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
-					Biases[i] -= lrBias * ((BiasesPar1[i] / oneMinusB1) / std::sqrt((BiasesPar2[i] / oneMinusB2) + eps) - (weightDecayBias * Biases[i]));
+					Biases[i] -= (lrBias * ((BiasesPar1[i] / oneMinusB1) / std::sqrt((BiasesPar2[i] / oneMinusB2) + eps))) + (weightDecayBias * Biases[i]);
 				}
 			}
 
@@ -2472,7 +2472,7 @@ namespace dnn
 
 			PRAGMA_OMP_SIMD()
 			for (auto i = 0ull; i < WeightCount; i++)
-				(*weights.Weights)[i] -= (lr * (*weights.WeightsD1)[i]) - (l2Penalty * (*weights.Weights)[i]);
+				(*weights.Weights)[i] -= (lr * (*weights.WeightsD1)[i]) + (l2Penalty * (*weights.Weights)[i]);
 
 			if (HasBias)
 			{
