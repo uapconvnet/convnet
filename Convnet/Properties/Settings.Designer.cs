@@ -1558,12 +1558,24 @@ namespace Convnet.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string Setting1 {
+        public string CheckInfo {
             get {
-                return ((string)(this["Setting1"]));
+                return ((string)(this["CheckInfo"]));
             }
             set {
-                this["Setting1"] = value;
+                this["CheckInfo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DebugInfo {
+            get {
+                return ((string)(this["DebugInfo"]));
+            }
+            set {
+                this["DebugInfo"] = value;
             }
         }
     }
