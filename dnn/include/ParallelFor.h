@@ -550,7 +550,7 @@ namespace dnn
 				f(i);
 	}
 
-	void fast_memzero(void *dest, size_t numbytes)
+	inline void fast_memzero(void *dest, size_t numbytes)
 	{
   		const auto PAGE_4MB = 1ull << 22ull; // 4MB page size
 		const auto res = std::lldiv(static_cast<long long>(numbytes), static_cast<long long>(PAGE_4MB));

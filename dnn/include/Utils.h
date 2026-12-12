@@ -138,7 +138,7 @@ namespace dnn
 	constexpr auto WeightsLimit = Float(500);	// limit for all the weights and biases [-WeightsLimit,WeightsLimit]
 	constexpr auto PlainFmt = dnnl::memory::format_tag::abcd;
 	
-	auto GetThreads(const UInt64 elements, const Float weight = Float(1)) NOEXCEPT
+	inline auto GetThreads(const UInt64 elements, const Float weight = Float(1)) NOEXCEPT
 	{
 		static const auto maxThreads = static_cast<UInt64>(omp_get_max_threads());
 
@@ -201,15 +201,15 @@ namespace dnn
 	constexpr auto GetVectorPart(const UInt64& elements) NOEXCEPT { return (elements / VectorSize) * VectorSize; }
 	constexpr auto DivUp(const UInt64& c) NOEXCEPT { if (c == 0ull) return 0ull; else return (((c - 1) / VectorSize) + 1) * VectorSize; }
 	
-	auto IsPlainDataFmt(const dnnl::memory::desc& md) NOEXCEPT { return md.get_format_kind() == dnnl::memory::format_kind::blocked && md.get_inner_nblks() == 0; }
-	auto GetMemoryNDims(const dnnl::memory::desc& md) NOEXCEPT
+	inline auto IsPlainDataFmt(const dnnl::memory::desc& md) NOEXCEPT { return md.get_format_kind() == dnnl::memory::format_kind::blocked && md.get_inner_nblks() == 0; }
+	inline auto GetMemoryNDims(const dnnl::memory::desc& md) NOEXCEPT
 	{
 		if (!md.is_zero())
 			return md.get_ndims();
 
 		return 0;
 	}
-	auto GetMemoryFormat(const dnnl::memory::desc& md) NOEXCEPT
+	inline auto GetMemoryFormat(const dnnl::memory::desc& md) NOEXCEPT
 	{
 		using format_tag = dnnl::memory::format_tag;
 
@@ -626,7 +626,7 @@ namespace dnn
 		}
 	};
 
-	auto FloatToString(const Float value, const std::streamsize precision = 8)
+	inline auto FloatToString(const Float value, const std::streamsize precision = 8)
 	{
 		auto ss = std::stringstream();
 		ss.imbue(std::locale(std::locale(""), new no_separator()));
@@ -635,7 +635,7 @@ namespace dnn
 		return ss.str();
 	}
 
-	auto FloatToStringFixed(const Float value, const std::streamsize precision = 8)
+	inline auto FloatToStringFixed(const Float value, const std::streamsize precision = 8)
 	{
 		auto ss = std::stringstream();
 		ss.imbue(std::locale(std::locale(""), new no_separator()));
@@ -644,7 +644,7 @@ namespace dnn
 		return ss.str();
 	}
 
-	auto FloatToStringScientific(const Float value, const std::streamsize precision = 4)
+	inline auto FloatToStringScientific(const Float value, const std::streamsize precision = 4)
 	{
 		auto ss = std::stringstream();
 		ss.imbue(std::locale(std::locale(""), new no_separator()));
@@ -653,7 +653,7 @@ namespace dnn
 		return ss.str();
 	}
 
-	auto StringToFloat(const std::string& str, const std::locale& locale = std::locale(std::locale(""), new no_separator()))
+	inline auto StringToFloat(const std::string& str, const std::locale& locale = std::locale(std::locale(""), new no_separator()))
 	{
 		auto value = Float(0);
 		auto ss = std::stringstream(str);
@@ -663,7 +663,7 @@ namespace dnn
 		return value;
 	}
 
-	auto GetFileSize(const std::string& fileName)
+	inline auto GetFileSize(const std::string& fileName)
 	{
 		auto file = std::ifstream(fileName, std::ifstream::in | std::ifstream::binary);
 
@@ -679,13 +679,13 @@ namespace dnn
 		return static_cast<std::streamsize>(end - start);
 	}
 
-	auto StringToLower(std::string text)
+	inline auto StringToLower(std::string text)
 	{
 		std::transform(text.begin(), text.end(), text.begin(), ::tolower);
 		return text;
 	}
 
-	auto IsStringBool(const std::string& text)
+	inline auto IsStringBool(const std::string& text)
 	{
 		const auto textLower = StringToLower(text);
 		
@@ -695,7 +695,7 @@ namespace dnn
 		return false;
 	}
 
-	auto StringToBool(const std::string& text)
+	inline auto StringToBool(const std::string& text)
 	{
 		const auto textLower = StringToLower(text);
 		
@@ -705,12 +705,12 @@ namespace dnn
 		return false;
 	}
 
-	auto BoolToString(const bool value)
+	inline auto BoolToString(const bool value)
 	{
 		return value ? std::string("Yes") : std::string("No");
 	}
 
-	auto GetTotalFreeMemory()
+	inline auto GetTotalFreeMemory()
 	{
 #if defined(_WIN32) || defined(__CYGWIN__) || defined(__MINGW32__)
 		auto statusEx = MEMORYSTATUSEX();
@@ -730,7 +730,7 @@ namespace dnn
 #endif
 	}
 	
-	auto CaseInsensitiveReplace(std::string::const_iterator begin, std::string::const_iterator end, const std::string& before, const std::string& after)
+	inline auto CaseInsensitiveReplace(std::string::const_iterator begin, std::string::const_iterator end, const std::string& before, const std::string& after)
 	{
 		auto retval = std::string("");
 		auto dest = std::back_insert_iterator<std::string>(retval);
@@ -751,7 +751,7 @@ namespace dnn
 	}
 
 	/* https://stackoverflow.com/questions/216823/whats-the-best-way-to-trim-stdstring */
-	auto Trim(std::string text)
+	inline auto Trim(std::string text)
 	{
 		text.erase(text.begin(), std::find_if(text.begin(), text.end(), [](int ch) { return !std::isspace(ch); }));
 		text.erase(std::find_if(text.rbegin(), text.rend(), [](int ch) { return !std::isspace(ch); }).base(), text.end());
@@ -759,7 +759,7 @@ namespace dnn
 	}
 
 	/* https://stackoverflow.com/questions/6089231/getting-std-ifstream-to-handle-lf-cr-and-crlf */
-	auto& SafeGetline(std::istream& is, std::string& line)
+	inline auto& SafeGetline(std::istream& is, std::string& line)
 	{
 		line.clear();
 
