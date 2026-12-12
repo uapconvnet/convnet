@@ -2066,8 +2066,11 @@ namespace Scripts
 }
 </Value>
     </Setting>
-    <Setting Name="Setting1" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
+    <Setting Name="CheckInfo" Type="System.String" Scope="User">
+        <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="DebugInfo" Type="System.String" Scope="User">
+        <Value Profile="(Default)" />
     </Setting>
   </Settings>
 </SettingsFile>
