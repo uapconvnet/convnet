@@ -123,7 +123,9 @@ namespace dnn
 		}
 
 		// zeroes the padded slots and fills the logical (non padded) slots of a layer buffer
-		inline void FillLayerBuffer(Layer& layer, FloatArray& buffer, const UInt64 seed, const UInt64 batchSize)
+		// with the values produced by the value callable
+		template<typename ValueFn>
+		inline void FillLayerBuffer(Layer& layer, FloatArray& buffer, const UInt64 batchSize, ValueFn value)
 		{
 			const auto plain = layer.IsPlainFormat();
 			const auto elements = plain ? layer.CDHW() : layer.PaddedCDHW();
@@ -133,7 +135,16 @@ namespace dnn
 				for (auto c = 0ull; c < layer.C; c++)
 					for (auto h = 0ull; h < layer.H; h++)
 						for (auto w = 0ull; w < layer.W; w++)
-							buffer[plain ? layer.OffsetPlainMem(n, c, h, w) : layer.OffsetPaddedMem(n, c, h, w)] = TestValue(seed, n, c, h, w);
+							buffer[plain ? layer.OffsetPlainMem(n, c, h, w) : layer.OffsetPaddedMem(n, c, h, w)] = value(n, c, h, w);
+		}
+
+		// same, but the buffer values are the deterministic pseudo-random values
+		inline void FillLayerBuffer(Layer& layer, FloatArray& buffer, const UInt64 seed, const UInt64 batchSize)
+		{
+			FillLayerBuffer(layer, buffer, batchSize, [&](const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w)
+			{
+				return TestValue(seed, n, c, h, w);
+			});
 		}
 
 		// collects the logical (non padded) slots of a layer buffer in (n, c, h, w) order
@@ -147,11 +158,10 @@ namespace dnn
 							values.push_back(buffer[plain ? layer.OffsetPlainMem(n, c, h, w) : layer.OffsetPaddedMem(n, c, h, w)]);
 		}
 
-		inline void ExpectClose(const std::vector<Float>& opt, const std::vector<Float>& ref, const std::string& what)
+		inline void ExpectClose(const std::vector<Float>& opt, const std::vector<Float>& ref, const std::string& what, const Float tol = Float(1e-3))
 		{
 			ASSERT_EQ(opt.size(), ref.size()) << what + std::string(": element count mismatch, optimized = ") + std::to_string(opt.size()) + std::string(", reference = ") + std::to_string(ref.size());
 
-			const auto tol = Float(1e-3);
 			for (auto i = 0ull; i < opt.size(); i++)
 			{
 				const auto diff = opt[i] - ref[i];
@@ -210,11 +220,44 @@ namespace dnn
 					op->InitializeDescriptors(batchSize);
 			}
 
+			// value generators for the two input buffers, overridable by the derived fixtures
+			// (e.g. Divide keeps the divisor of its second input away from zero)
+			virtual Float FirstValue(const UInt64 seed, const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w) const
+			{
+				return TestValue(seed, n, c, h, w);
+			}
+
+			virtual Float SecondValue(const UInt64 seed, const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w) const
+			{
+				return TestValue(seed, n, c, h, w);
+			}
+
+			virtual Float Tolerance() const
+			{
+				return Float(1e-3);
+			}
+
+			void FillFirstInput(FloatArray& buffer)
+			{
+				FillLayerBuffer(*inFirst, buffer, batchSize, [&](const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w)
+				{
+					return FirstValue(100000ull + seed, n, c, h, w);
+				});
+			}
+
+			void FillSecondInput(FloatArray& buffer)
+			{
+				FillLayerBuffer(*inSecond, buffer, batchSize, [&](const UInt64 n, const UInt64 c, const UInt64 h, const UInt64 w)
+				{
+					return SecondValue(200000ull + seed, n, c, h, w);
+				});
+			}
+
 			// ---- forward: optimized (training) vs reference ----
 			void ForwardTraining()
 			{
-				FillLayerBuffer(*inFirst, inFirst->Neurons, 100000ull + seed, batchSize);
-				FillLayerBuffer(*inSecond, inSecond->Neurons, 200000ull + seed, batchSize);
+				FillFirstInput(inFirst->Neurons);
+				FillSecondInput(inSecond->Neurons);
 				FillSentinel(op->Neurons);
 				FillLayerBuffer(*op, op->NeuronsD1, 300000ull + seed, batchSize);	// non-zero, the training forward must zero it
 
@@ -249,14 +292,14 @@ namespace dnn
 				else if (fwdOptThrows != fwdRefThrows)
 					ADD_FAILURE() << "forward (training): throw mismatch, optimized threw = " << (fwdOptThrows ? std::string("true") : std::string("false")) + std::string(", reference threw = ") << (fwdRefThrows ? std::string("true") : std::string("false"));
 				else
-					ExpectClose(fwdOpt, fwdRef, std::string("forward (training)"));
+					ExpectClose(fwdOpt, fwdRef, std::string("forward (training)"), Tolerance());
 			}
 
 			// ---- forward: optimized (inference, oneDNN) vs reference ----
 			void ForwardInference()
 			{
-				FillLayerBuffer(*inFirst, inFirst->Neurons, 100000ull + seed, batchSize);
-				FillLayerBuffer(*inSecond, inSecond->Neurons, 200000ull + seed, batchSize);
+				FillFirstInput(inFirst->Neurons);
+				FillSecondInput(inSecond->Neurons);
 				FillSentinel(op->Neurons);
 
 				if (ForwardRefThrows(true))
@@ -273,7 +316,7 @@ namespace dnn
 				{
 					std::vector<Float> inferOpt;
 					Collect(*op, op->Neurons, batchSize, inferOpt);
-					ExpectClose(inferOpt, inferRef, std::string("forward (inference)"));
+					ExpectClose(inferOpt, inferRef, std::string("forward (inference)"), Tolerance());
 				}
 			}
 
@@ -287,11 +330,16 @@ namespace dnn
 
 					inFirst->NeuronsD1.resize(batchSize, cfg.C1 + VectorSize, cfg.H1, cfg.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
 					inSecond->NeuronsD1.resize(batchSize, cfg.C2 + VectorSize, cfg.H2, cfg.W2, dnnl::memory::data_type::f32, BlockedFmt, engine);
-					FillLayerBuffer(*inFirst, inFirst->NeuronsD1, 500000ull + seed, batchSize);
-					FillLayerBuffer(*inSecond, inSecond->NeuronsD1, 600000ull + seed, batchSize);
+					FillFirstInput(inFirst->NeuronsD1);
+					FillSecondInput(inSecond->NeuronsD1);
 				};
 
 				std::vector<Float> inFirstBwdOpt, inFirstBwdRef, inSecondBwdOpt, inSecondBwdRef;
+
+				// the backward passes read the forward input values (e.g. the other
+				// input factor for Multiply, the divisor for Divide), so fill them too
+				FillFirstInput(inFirst->Neurons);
+				FillSecondInput(inSecond->Neurons);
 
 				PrepareBackward();
 
@@ -319,8 +367,8 @@ namespace dnn
 					ADD_FAILURE() << "backward: throw mismatch, optimized threw = " << (bwdOptThrows ? std::string("true") : std::string("false")) + std::string(", reference threw = ") << (bwdRefThrows ? std::string("true") : std::string("false"));
 				else
 				{
-					ExpectClose(inFirstBwdOpt, inFirstBwdRef, std::string("backward: first input gradients"));
-					ExpectClose(inSecondBwdOpt, inSecondBwdRef, std::string("backward: second input gradients"));
+					ExpectClose(inFirstBwdOpt, inFirstBwdRef, std::string("backward: first input gradients"), Tolerance());
+					ExpectClose(inSecondBwdOpt, inSecondBwdRef, std::string("backward: second input gradients"), Tolerance());
 				}
 			}
 
