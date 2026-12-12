@@ -117,14 +117,11 @@ namespace dnn
 	constexpr auto TestActivations = false;
 	constexpr auto TestBatchNormalization = false;
 	constexpr auto TestConcat = false;
-	constexpr auto TestMultiply = false;
 	constexpr auto TestReduction = false;
 
 	constexpr auto Reference = false;
-	constexpr auto ReferenceAdd = false;
 	constexpr auto ReferenceBatchNormalization = false;
 	constexpr auto ReferenceConcat = false;
-	constexpr auto ReferenceMultiply = false;
 	constexpr auto ReferenceReduction = false;
 		
 	typedef float Float;
