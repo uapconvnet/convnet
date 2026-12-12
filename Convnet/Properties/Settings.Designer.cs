@@ -12,7 +12,7 @@ namespace Convnet.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.7.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.13.0.0")]
     public sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -592,83 +592,84 @@ namespace Convnet.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("using System.Globalization;\r\nusing System.Runtime.InteropServices;\r\n\r\nusing Float" +
-            " = System.Single;\r\nusing UInt64 = System.UInt64;\r\n\r\n\r\nnamespace Scripts\r\n{\r\n    pu" +
-            "blic enum Scripts\r\n    {\r\n        augshufflenet = 0,\r\n        densenet = 1,\r\n   " +
-            "     efficientnetv2 = 2,\r\n        mobilenetv3 = 3,\r\n        resnet = 4,\r\n       " +
-            " shufflenetv2 = 5\r\n    }\r\n\r\n    public enum Datasets\r\n    {\r\n        cifar10 = 0" +
-            ",\r\n        cifar100 = 1,\r\n        fashionmnist = 2,\r\n        mnist = 3,\r\n       " +
-            " tinyimagenet = 4\r\n    }\r\n\r\n    public enum Fillers\r\n    {\r\n        Constant = 0" +
-            ",\r\n        HeNormal = 1,\r\n        HeUniform = 2,\r\n        LeCunNormal = 3,\r\n    " +
-            "    LeCunUniform = 4,\r\n        Normal = 5,\r\n        TruncatedNormal = 6,\r\n      " +
-            "  Uniform = 7,\r\n        XavierNormal = 8,\r\n        XavierUniform = 9\r\n    }\r\n\r\n " +
-            "   public enum FillerModes\r\n    {\r\n        Avg = 0,\r\n        In = 1,\r\n        Ou" +
-            "t = 2\r\n    }\r\n\r\n    public enum Activations\r\n    {\r\n        FRelu = 1,\r\n        " +
-            "HardSwish = 10,\r\n        HardSigmoid = 11,\r\n        Sigmoid = 12,\r\n        Mish " +
-            "= 16,\r\n        Relu = 19,\r\n        Swish = 25,\r\n        TanhExp = 27,\r\n        G" +
-            "elu = 28\r\n    }\r\n\r\n    public class EfficientNetRecord(UInt64 expandRatio = 4, UIn" +
-            "t channels = 24, UInt64 iterations = 2, UInt64 stride = 1, bool se = false)\r\n    {\r\n" +
-            "        public UInt64 ExpandRatio { get; set; } = expandRatio;\r\n        public UIn" +
-            "t Channels { get; set; } = channels;\r\n        public UInt64 Iterations { get; set;" +
-            " } = iterations;\r\n        public UInt64 Stride { get; set; } = stride;\r\n        pu" +
-            "blic bool SE { get; set; } = se;\r\n\r\n        public override string ToString()\r\n " +
-            "       {\r\n            return \"(\" + ExpandRatio.ToString() + \"-\" + Channels.ToStr" +
-            "ing() + \"-\" + Iterations.ToString() + \"-\" + Stride.ToString() + (SE ? \"-se\" : \"\"" +
-            ") + \")\";\r\n        }\r\n    }\r\n\r\n    public class ShuffleNetRecord(UInt64 iterations " +
-            "= 6u, UInt64 kernel = 3u, UInt64 pad = 1u, UInt64 shuffle = 2u, bool se = false)\r\n    " +
-            "{\r\n        public UInt64 Iterations { get; set; } = iterations;\r\n        public UI" +
-            "nt Kernel { get; set; } = kernel;\r\n        public UInt64 Pad { get; set; } = pad;\r" +
-            "\n        public UInt64 Shuffle { get; set; } = shuffle;\r\n        public bool SE { " +
-            "get; set; } = se;\r\n\r\n        public override string ToString()\r\n        {\r\n     " +
-            "       return \"(\" + Iterations.ToString() + \"-\" + Kernel.ToString() + \"-\" + Pad." +
-            "ToString() + \"-\" + Shuffle.ToString() + (SE ? \"-se\" : \"\") + \")\";\r\n        }\r\n   " +
-            " }\r\n\r\n    public class ScriptParameters(Scripts script = Scripts.shufflenetv2, D" +
-            "atasets dataset = Datasets.cifar10, UInt64 h = 32, UInt64 w = 32, UInt64 padH = 4, UIn" +
-            "t padW = 4, bool mirrorPad = false, bool meanStdNorm = true, Fillers weightsFill" +
-            "er = Fillers.HeNormal, FillerModes weightsFillerMode = FillerModes.In, Float wei" +
-            "ghtsGain = (Float)1.0, Float weightsScale = (Float)0.05, Float weightsLRM = 1, F" +
-            "loat weightsWDM = 1, bool hasBias = false, Fillers biasesFiller = Fillers.Consta" +
-            "nt, FillerModes biasesFillerMode = FillerModes.In, Float biasesGain = (Float)1.0" +
-            ", Float biasesScale = 0, Float biasesLRM = 1, Float biasesWDM = 1, Float batchNo" +
-            "rmMomentum = (Float)0.995, Float batchNormEps = (Float)1E-04, bool batchNormScal" +
-            "ing = false, Float alpha = (Float)0, Float beta = (Float)0, UInt64 groups = 3, UIn" +
-            "t iterations = 4, UInt64 width = 8, UInt64 growthRate = 12, bool bottleneck = false," +
-            " Float dropout = 0, Float compression = 0, bool squeezeExcitation = false, bool " +
-            "channelZeroPad = true, Activations activation = Activations.Relu, UInt64 strideHFi" +
-            "rstConv = 2, UInt64 strideWFirstConv = 2, Float depthDrop = (Float)0.2, bool fixed" +
-            "DepthDrop = false)\r\n    {\r\n        public Scripts Script { get; set; } = script;" +
-            "\r\n\r\n        public Datasets Dataset { get; set; } = dataset;\r\n\r\n        public U" +
-            "Int C { get; set; } = 3u;\r\n\r\n        public UInt64 D { get; set; } = 1u;\r\n\r\n      " +
-            "  public UInt64 H { get; set; } = h;\r\n\r\n        public UInt64 W { get; set; } = w;\r\n" +
-            "\r\n        public UInt64 PadD { get; set; } = 0u;\r\n\r\n        public UInt64 PadH { get" +
-            "; set; } = padH;\r\n\r\n        public UInt64 PadW { get; set; } = padW;\r\n\r\n        pu" +
-            "blic bool MirrorPad { get; set; } = mirrorPad;\r\n\r\n        public bool MeanStdNor" +
-            "malization { get; set; } = meanStdNorm;\r\n\r\n        public Fillers WeightsFiller " +
-            "{ get; set; } = weightsFiller;\r\n\r\n        public FillerModes WeightsFillerMode {" +
-            " get; set; } = weightsFillerMode;\r\n\r\n        public Float WeightsGain { get; set" +
-            "; } = weightsGain;\r\n\r\n        public Float WeightsScale { get; set; } = weightsS" +
-            "cale;\r\n\r\n        public Float WeightsLRM { get; set; } = weightsLRM;\r\n\r\n        " +
-            "public Float WeightsWDM { get; set; } = weightsWDM;\r\n\r\n        public bool HasBi" +
-            "as { get; set; } = hasBias;\r\n\r\n        public Fillers BiasesFiller { get; set; }" +
-            " = biasesFiller;\r\n\r\n        public FillerModes BiasesFillerMode { get; set; } = " +
-            "biasesFillerMode;\r\n\r\n        public Float BiasesGain { get; set; } = biasesGain;" +
-            "\r\n\r\n        public Float BiasesScale { get; set; } = biasesScale;\r\n\r\n        pub" +
-            "lic Float BiasesLRM { get; set; } = biasesLRM;\r\n\r\n        public Float BiasesWDM" +
-            " { get; set; } = biasesWDM;\r\n\r\n        public bool FixedDepthDrop { get; set; } " +
-            "= fixedDepthDrop;\r\n\r\n        public Float DepthDrop { get; set; } = depthDrop;\r\n" +
-            "\r\n        public Float BatchNormMomentum { get; set; } = batchNormMomentum;\r\n\r\n " +
-            "       public Float BatchNormEps { get; set; } = batchNormEps;\r\n\r\n        public" +
-            " bool BatchNormScaling { get; set; } = batchNormScaling;\r\n\r\n        public Float" +
-            " Alpha { get; set; } = alpha;\r\n\r\n        public Float Beta { get; set; } = beta;" +
-            "\r\n\r\n        public UInt64 Groups { get; set; } = groups;\r\n\r\n        public UInt64 It" +
-            "erations { get; set; } = iterations;\r\n\r\n        public UInt64 Width { get; set; } " +
-            "= width;\r\n\r\n        public UInt64 GrowthRate { get; set; } = growthRate;\r\n\r\n      " +
-            "  public bool Bottleneck { get; set; } = bottleneck;\r\n\r\n        public Float Dro" +
-            "pout { get; set; } = dropout;\r\n\r\n        public Float Compression { get; set; } " +
-            "= compression;\r\n\r\n        public bool SqueezeExcitation { get; set; } = squeezeE" +
-            "xcitation;\r\n\r\n        public bool ChannelZeroPad { get; set; } = channelZeroPad;" +
-            "\r\n\r\n        public Activations Activation { get; set; } = activation;\r\n\r\n       " +
-            " public UInt64 StrideHFirstConv { get; set; } = strideHFirstConv;\r\n\r\n        publi" +
-            "c UInt64 StrideWFirstConv { get; set; } = strideWFirstConv;\r\n\r\n        public List" +
+            " = System.Single;\r\nusing UInt64 = System.UInt64;\r\n\r\n\r\nnamespace Scripts\r\n{\r\n    " +
+            "public enum Scripts\r\n    {\r\n        augshufflenet = 0,\r\n        densenet = 1,\r\n " +
+            "       efficientnetv2 = 2,\r\n        mobilenetv3 = 3,\r\n        resnet = 4,\r\n     " +
+            "   shufflenetv2 = 5\r\n    }\r\n\r\n    public enum Datasets\r\n    {\r\n        cifar10 =" +
+            " 0,\r\n        cifar100 = 1,\r\n        fashionmnist = 2,\r\n        mnist = 3,\r\n     " +
+            "   tinyimagenet = 4\r\n    }\r\n\r\n    public enum Fillers\r\n    {\r\n        Constant =" +
+            " 0,\r\n        HeNormal = 1,\r\n        HeUniform = 2,\r\n        LeCunNormal = 3,\r\n  " +
+            "      LeCunUniform = 4,\r\n        Normal = 5,\r\n        TruncatedNormal = 6,\r\n    " +
+            "    Uniform = 7,\r\n        XavierNormal = 8,\r\n        XavierUniform = 9\r\n    }\r\n\r" +
+            "\n    public enum FillerModes\r\n    {\r\n        Avg = 0,\r\n        In = 1,\r\n        " +
+            "Out = 2\r\n    }\r\n\r\n    public enum Activations\r\n    {\r\n        FRelu = 1,\r\n      " +
+            "  HardSwish = 10,\r\n        HardSigmoid = 11,\r\n        Sigmoid = 12,\r\n        Mis" +
+            "h = 16,\r\n        Relu = 19,\r\n        Swish = 25,\r\n        TanhExp = 27,\r\n       " +
+            " Gelu = 28\r\n    }\r\n\r\n    public class EfficientNetRecord(UInt64 expandRatio = 4," +
+            " UInt64 channels = 24, UInt64 iterations = 2, UInt64 stride = 1, bool se = false" +
+            ")\r\n    {\r\n        public UInt64 ExpandRatio { get; set; } = expandRatio;\r\n      " +
+            "  public UInt64 Channels { get; set; } = channels;\r\n        public UInt64 Iterat" +
+            "ions { get; set; } = iterations;\r\n        public UInt64 Stride { get; set; } = s" +
+            "tride;\r\n        public bool SE { get; set; } = se;\r\n\r\n        public override st" +
+            "ring ToString()\r\n        {\r\n            return \"(\" + ExpandRatio.ToString() + \"-" +
+            "\" + Channels.ToString() + \"-\" + Iterations.ToString() + \"-\" + Stride.ToString() " +
+            "+ (SE ? \"-se\" : \"\") + \")\";\r\n        }\r\n    }\r\n\r\n    public class ShuffleNetRecor" +
+            "d(UInt64 iterations = 6u, UInt64 kernel = 3u, UInt64 pad = 1u, UInt64 shuffle = " +
+            "2u, bool se = false)\r\n    {\r\n        public UInt64 Iterations { get; set; } = it" +
+            "erations;\r\n        public UInt64 Kernel { get; set; } = kernel;\r\n        public " +
+            "UInt64 Pad { get; set; } = pad;\r\n        public UInt64 Shuffle { get; set; } = s" +
+            "huffle;\r\n        public bool SE { get; set; } = se;\r\n\r\n        public override s" +
+            "tring ToString()\r\n        {\r\n            return \"(\" + Iterations.ToString() + \"-" +
+            "\" + Kernel.ToString() + \"-\" + Pad.ToString() + \"-\" + Shuffle.ToString() + (SE ? " +
+            "\"-se\" : \"\") + \")\";\r\n        }\r\n    }\r\n\r\n    public class ScriptParameters(Script" +
+            "s script = Scripts.shufflenetv2, Datasets dataset = Datasets.cifar10, UInt64 h =" +
+            " 32, UInt64 w = 32, UInt64 padH = 4, UInt64 padW = 4, bool mirrorPad = false, bo" +
+            "ol meanStdNorm = true, Fillers weightsFiller = Fillers.HeNormal, FillerModes wei" +
+            "ghtsFillerMode = FillerModes.In, Float weightsGain = (Float)1.0, Float weightsSc" +
+            "ale = (Float)0.05, Float weightsLRM = 1, Float weightsWDM = 1, bool hasBias = fa" +
+            "lse, Fillers biasesFiller = Fillers.Constant, FillerModes biasesFillerMode = Fil" +
+            "lerModes.In, Float biasesGain = (Float)1.0, Float biasesScale = 0, Float biasesL" +
+            "RM = 1, Float biasesWDM = 1, Float batchNormMomentum = (Float)0.995, Float batch" +
+            "NormEps = (Float)1E-04, bool batchNormScaling = false, Float alpha = (Float)0, F" +
+            "loat beta = (Float)0, UInt64 groups = 3, UInt64 iterations = 4, UInt64 width = 8" +
+            ", UInt64 growthRate = 12, bool bottleneck = false, Float dropout = 0, Float comp" +
+            "ression = 0, bool squeezeExcitation = false, bool channelZeroPad = true, Activat" +
+            "ions activation = Activations.Relu, UInt64 strideHFirstConv = 2, UInt64 strideWF" +
+            "irstConv = 2, Float depthDrop = (Float)0.2, bool fixedDepthDrop = false)\r\n    {\r" +
+            "\n        public Scripts Script { get; set; } = script;\r\n\r\n        public Dataset" +
+            "s Dataset { get; set; } = dataset;\r\n\r\n        public UInt64 C { get; set; } = 3u" +
+            ";\r\n\r\n        public UInt64 D { get; set; } = 1u;\r\n\r\n        public UInt64 H { ge" +
+            "t; set; } = h;\r\n\r\n        public UInt64 W { get; set; } = w;\r\n\r\n        public U" +
+            "Int64 PadD { get; set; } = 0u;\r\n\r\n        public UInt64 PadH { get; set; } = pad" +
+            "H;\r\n\r\n        public UInt64 PadW { get; set; } = padW;\r\n\r\n        public bool Mi" +
+            "rrorPad { get; set; } = mirrorPad;\r\n\r\n        public bool MeanStdNormalization {" +
+            " get; set; } = meanStdNorm;\r\n\r\n        public Fillers WeightsFiller { get; set; " +
+            "} = weightsFiller;\r\n\r\n        public FillerModes WeightsFillerMode { get; set; }" +
+            " = weightsFillerMode;\r\n\r\n        public Float WeightsGain { get; set; } = weight" +
+            "sGain;\r\n\r\n        public Float WeightsScale { get; set; } = weightsScale;\r\n\r\n   " +
+            "     public Float WeightsLRM { get; set; } = weightsLRM;\r\n\r\n        public Float" +
+            " WeightsWDM { get; set; } = weightsWDM;\r\n\r\n        public bool HasBias { get; se" +
+            "t; } = hasBias;\r\n\r\n        public Fillers BiasesFiller { get; set; } = biasesFil" +
+            "ler;\r\n\r\n        public FillerModes BiasesFillerMode { get; set; } = biasesFiller" +
+            "Mode;\r\n\r\n        public Float BiasesGain { get; set; } = biasesGain;\r\n\r\n        " +
+            "public Float BiasesScale { get; set; } = biasesScale;\r\n\r\n        public Float Bi" +
+            "asesLRM { get; set; } = biasesLRM;\r\n\r\n        public Float BiasesWDM { get; set;" +
+            " } = biasesWDM;\r\n\r\n        public bool FixedDepthDrop { get; set; } = fixedDepth" +
+            "Drop;\r\n\r\n        public Float DepthDrop { get; set; } = depthDrop;\r\n\r\n        pu" +
+            "blic Float BatchNormMomentum { get; set; } = batchNormMomentum;\r\n\r\n        publi" +
+            "c Float BatchNormEps { get; set; } = batchNormEps;\r\n\r\n        public bool BatchN" +
+            "ormScaling { get; set; } = batchNormScaling;\r\n\r\n        public Float Alpha { get" +
+            "; set; } = alpha;\r\n\r\n        public Float Beta { get; set; } = beta;\r\n\r\n        " +
+            "public UInt64 Groups { get; set; } = groups;\r\n\r\n        public UInt64 Iterations" +
+            " { get; set; } = iterations;\r\n\r\n        public UInt64 Width { get; set; } = widt" +
+            "h;\r\n\r\n        public UInt64 GrowthRate { get; set; } = growthRate;\r\n\r\n        pu" +
+            "blic bool Bottleneck { get; set; } = bottleneck;\r\n\r\n        public Float Dropout" +
+            " { get; set; } = dropout;\r\n\r\n        public Float Compression { get; set; } = co" +
+            "mpression;\r\n\r\n        public bool SqueezeExcitation { get; set; } = squeezeExcit" +
+            "ation;\r\n\r\n        public bool ChannelZeroPad { get; set; } = channelZeroPad;\r\n\r\n" +
+            "        public Activations Activation { get; set; } = activation;\r\n\r\n        pub" +
+            "lic UInt64 StrideHFirstConv { get; set; } = strideHFirstConv;\r\n\r\n        public " +
+            "UInt64 StrideWFirstConv { get; set; } = strideWFirstConv;\r\n\r\n        public List" +
             "<EfficientNetRecord> EfficientNet { get; set; } = [new(1, 24, 2, 1, false), new(" +
             "4, 48, 4, 2, false), new(4, 64, 4, 2, false), new(4, 128, 6, 2, true), new(6, 16" +
             "0, 9, 1, true), new(6, 256, 15, 2, true)];\r\n\r\n        public List<ShuffleNetReco" +
@@ -720,425 +721,427 @@ namespace Convnet.Properties {
             "oPadVisible { get { return Script == Scripts.resnet; } }\r\n\r\n        public bool " +
             "EfficientNetVisible { get { return Script == Scripts.efficientnetv2; } }\r\n\r\n    " +
             "    public bool ShuffleNetVisible { get { return Script == Scripts.shufflenetv2 " +
-            "|| Script == Scripts.augshufflenet; } }\r\n\r\n        public UInt64 Depth\r\n        {\r" +
-            "\n            get\r\n            {\r\n                switch (Script)\r\n              " +
-            "  {\r\n                    case Scripts.densenet:\r\n                        return " +
-            "(Groups * Iterations * (Bottleneck ? 2u : 1u)) + ((Groups - 1) * 2);\r\n          " +
-            "          case Scripts.mobilenetv3:\r\n                        return (Groups * It" +
-            "erations * 3) + ((Groups - 1) * 2);\r\n                    case Scripts.resnet:\r\n " +
-            "                       return (Groups * Iterations * (Bottleneck ? 3u : 2u)) + (" +
-            "(Groups - 1) * 2);\r\n                    default:\r\n                        return" +
-            " 0;\r\n                }\r\n            }\r\n        }\r\n\r\n        public string ModelN" +
-            "ame\r\n        {\r\n            get\r\n            {\r\n                switch (Script)\r" +
-            "\n                {\r\n                    case Scripts.densenet:\r\n                " +
-            "        return Script.ToString() + \"-\" + Groups.ToString() + \"-\" + Iterations.To" +
-            "String() + \"-\" + GrowthRate.ToString() + (Dropout > 0 ? \"-dropout\" : \"\") + (Dept" +
-            "hDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop\" : \"-depthdrop\") : \"\") + (Compres" +
-            "sion > 0 ? \"-compression\" : \"\") + (Bottleneck ? \"-bottleneck\" : \"\") + \"-\" + Acti" +
-            "vation.ToString().ToLower();\r\n                    case Scripts.efficientnetv2:\r\n" +
-            "                        {\r\n                            string name = \"\";\r\n      " +
-            "                      foreach (var rec in EfficientNet)\r\n                       " +
-            "         name += rec.ToString();\r\n                            return Script.ToSt" +
-            "ring() + (DepthDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop-\" : \"-depthdrop-\") " +
-            ": \"\") + name;\r\n                        }\r\n                    case Scripts.mobil" +
-            "enetv3:\r\n                        return Script.ToString() + \"-\" + Groups.ToStrin" +
-            "g() + \"-\" + Iterations.ToString() + \"-\" + Width.ToString() + \"-\" + Activation.To" +
-            "String().ToLower() + (SqueezeExcitation ? \" -se\" : \"\") + (DepthDrop > 0 ? (Fixed" +
-            "DepthDrop ? \"-fixeddepthdrop\" : \"-depthdrop\") : \"\");\r\n                    case S" +
-            "cripts.resnet:\r\n                        return Script.ToString() + \"-\" + Groups." +
-            "ToString() + \"-\" + Iterations.ToString() + \"-\" + Width.ToString() + (Dropout > 0" +
-            " ? \"-dropout\" : \"\") + (DepthDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop\" : \"-d" +
-            "epthdrop\") : \"\") + (Bottleneck ? \"-bottleneck\" : \"\") + (ChannelZeroPad ? \"-chann" +
-            "elzeropad\" : \"\") + \"-\" + Activation.ToString().ToLower();\r\n                    c" +
-            "ase Scripts.augshufflenet:\r\n                    case Scripts.shufflenetv2:\r\n    " +
-            "                    {\r\n                            string name = \"\";\r\n          " +
-            "                  foreach (var rec in ShuffleNet)\r\n                             " +
-            "   name += rec.ToString();\r\n                            return Script.ToString()" +
-            " + \"-\" + Width.ToString() + name;\r\n                        }\r\n                  " +
-            "  default:\r\n                        return Script.ToString() + \"-\" + Groups.ToSt" +
-            "ring() + \"-\" + Iterations.ToString();\r\n                }\r\n            }\r\n       " +
-            " }\r\n\r\n        public UInt64 Classes\r\n        {\r\n            get\r\n            {\r\n  " +
-            "              switch (Dataset)\r\n                {\r\n                    case Data" +
-            "sets.cifar100:\r\n                        return 100;\r\n                    case Da" +
-            "tasets.tinyimagenet:\r\n                        return 200;\r\n                    d" +
-            "efault:\r\n                        return 10;\r\n                }\r\n            }\r\n " +
-            "       }\r\n    }\r\n\r\n    public class ScriptCatalog\r\n    {\r\n        public static " +
-            "string nwl { get; } = Environment.NewLine;\r\n\r\n\r\n        public static string to_" +
-            "string(bool variable)\r\n        {\r\n            return variable ? \"Yes\" : \"No\";\r\n " +
-            "       }\r\n\r\n        public static string to_string(UInt64 number)\r\n        {\r\n    " +
-            "        return number.ToString();\r\n        }\r\n\r\n        public static string to_" +
-            "string(Float number)\r\n        {\r\n            return number.ToString(new CultureI" +
-            "nfo(\"en-US\"));\r\n        }\r\n\r\n        public static string to_string(Datasets dat" +
-            "aset)\r\n        {\r\n            return dataset.ToString();\r\n        }\r\n\r\n        p" +
-            "ublic static string to_string(Fillers filler)\r\n        {\r\n            return fil" +
-            "ler.ToString();\r\n        }\r\n\r\n        public static string to_string(FillerModes" +
-            " fillerMode)\r\n        {\r\n            return fillerMode.ToString();\r\n        }\r\n\r" +
-            "\n        public static UInt64 DIV8(UInt64 channels)\r\n        {\r\n            if (chan" +
-            "nels % 8ul == 0ul)\r\n                return channels;\r\n\r\n            return ((cha" +
-            "nnels / 8ul) + 1ul) * 8ul;\r\n        }\r\n\r\n        public static UInt64 DIV16(UInt64 c" +
-            "hannels)\r\n        {\r\n            if (channels % 16ul == 0ul)\r\n                re" +
-            "turn channels;\r\n\r\n            return ((channels / 16ul) + 1ul) * 16ul;\r\n        " +
-            "}\r\n\r\n        public static string In(string prefix, UInt64 id)\r\n        {\r\n       " +
-            "     return prefix + to_string(id);\r\n        }\r\n\r\n        public static string B" +
-            "atchNorm(UInt64 id, string inputs, string group = \"\", string prefix = \"B\")\r\n      " +
-            "  {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n    " +
-            "            \"Type=BatchNorm\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +" +
-            " nwl;\r\n        }\r\n\r\n        public static string LayerNorm(UInt64 id, string input" +
-            "s, string group = \"\", string prefix = \"LN\")\r\n        {\r\n            return \"[\" +" +
-            " group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=LayerNorm\" " +
-            "+ nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Eps=1e-6\" " +
-            "+ nwl + nwl;\r\n        }\r\n\r\n        // public static string BatchNormActivation(U" +
-            "Int id, string inputs, string activation = \"Relu\", string group = \"\", string pre" +
-            "fix = \"B\")\r\n        // {\r\n        //    if (activation == \"Relu\")\r\n        //   " +
-            "     return \r\n        //            \"[\" + group + prefix + to_string(id) + \"]\" +" +
-            " nwl +\r\n        //            \"Type=BatchNormRelu\" + nwl +\r\n        //          " +
-            "  \"Inputs=\" + inputs + nwl + nwl;\r\n        //    else\r\n        //        return " +
-            "\r\n        //            \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n    " +
-            "    //            \"Type=BatchNormActivation\" + nwl +\r\n        //            \"Inp" +
-            "uts=\" + inputs + nwl + \r\n        //            \"Activation=\" + activation + nwl " +
-            "+ nwl;\r\n        // }\r\n\r\n        public static string BatchNormActivation(UInt64 id" +
-            ", string inputs, Activations activation = Activations.Relu, string group = \"\", s" +
-            "tring prefix = \"B\")\r\n        {\r\n            if (activation != Activations.FRelu)" +
-            "\r\n            {\r\n                if (activation == Activations.Relu)\r\n          " +
-            "      {\r\n                    return \"[\" + group + prefix + to_string(id) + \"]\" +" +
-            " nwl +\r\n                        \"Type=BatchNormRelu\" + nwl +\r\n                  " +
-            "      \"Inputs=\" + inputs + nwl + nwl;\r\n                }\r\n                else\r\n" +
-            "                {\r\n                    return \"[\" + group + prefix + to_string(i" +
-            "d) + \"]\" + nwl +\r\n                        \"Type=BatchNormActivation\" + nwl +\r\n  " +
-            "                      \"Inputs=\" + inputs + nwl +\r\n                        \"Activ" +
-            "ation=\" + activation.ToString() + nwl + nwl;\r\n\r\n                    //return \"[\"" +
-            " + group + \"BN\" + to_string(id) + \"]\" + nwl +\r\n                    //    \"Type=B" +
-            "atchNorm\" + nwl +\r\n                    //\t\"Inputs=\" + inputs + nwl + nwl +\r\n    " +
-            "                //\t\"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n         " +
-            "           //\t\"Type=Activation\" + nwl +\r\n                    //\t\"Inputs=\" + grou" +
-            "p + \"BN\" + to_string(id) + nwl +\r\n                    //\t\"Activation=\" + activat" +
-            "ion.ToString() + nwl + nwl;\r\n                }\r\n            }\r\n            else\r" +
-            "\n            {\r\n                return \"[\" + group + \"B\" + to_string(id) + \"B1]\"" +
-            " + nwl +\r\n                    \"Type=BatchNorm\" + nwl +\r\n                    \"Inp" +
-            "uts=\" + inputs + nwl + nwl +\r\n\r\n                    \"[\" + group + \"DC\" + to_stri" +
-            "ng(id) + \"DC]\" + nwl +\r\n                    \"Type=DepthwiseConvolution\" + nwl +\r" +
-            "\n                    \"Inputs=\" + group + \"B\" + to_string(id) + \"B1\" + nwl +\r\n   " +
-            "                 \"Kernel=3,3\" + nwl +\r\n                    \"Pad=1,1\" + nwl + nwl" +
-            " +\r\n\r\n                    \"[\" + group + \"B\" + to_string(id) + \"B2]\" + nwl +\r\n   " +
-            "                 \"Type=BatchNorm\" + nwl +\r\n                    \"Inputs=\" + group" +
-            " + \"DC\" + to_string(id) + \"DC\" + nwl + nwl +\r\n\r\n                    \"[\" + group " +
-            "+ prefix + to_string(id) + \"]\" + nwl +\r\n                    \"Type=Max\" + nwl +\r\n" +
-            "                    \"Inputs=\" + group + \"B\" + to_string(id) + \"B2,\" + group + \"B" +
-            "\" + to_string(id) + \"B1\" + nwl + nwl;\r\n            }\r\n        }\r\n\r\n        publi" +
-            "c static string BatchNormActivationDropout(UInt64 id, string inputs, Activations a" +
-            "ctivation = Activations.Relu, Float dropout = 0.0f, string group = \"\", string pr" +
-            "efix = \"B\")\r\n        {\r\n            if (activation != Activations.FRelu)\r\n      " +
-            "      {\r\n                return\r\n                    \"[\" + group + prefix + to_s" +
-            "tring(id) + \"]\" + nwl +\r\n                    \"Type=BatchNormActivationDropout\" +" +
-            " nwl +\r\n                    \"Inputs=\" + inputs + nwl +\r\n                    \"Act" +
-            "ivation=\" + activation.ToString() + nwl +\r\n                    (dropout > 0f ? \"" +
-            "Dropout=\" + to_string(dropout) + nwl + nwl : nwl);\r\n            }\r\n            e" +
-            "lse\r\n            {\r\n                return\r\n                    \"[\" + group + pr" +
-            "efix + to_string(id) + \"]\" + nwl +\r\n                    \"Type=BatchNormActivatio" +
-            "nDropout\" + nwl +\r\n                    \"Inputs=\" + inputs + nwl +\r\n             " +
-            "       \"Activation=HardSwish\" + nwl +\r\n                    (dropout > 0f ? \"Drop" +
-            "out=\" + to_string(dropout) + nwl + nwl : nwl);\r\n            }\r\n        }\r\n\r\n    " +
-            "    public static string Resampling(UInt64 id, string inputs, string group = \"\", s" +
-            "tring prefix = \"R\")\r\n        {\r\n            return \"[\" + group + prefix + to_str" +
-            "ing(id) + \"]\" + nwl +\r\n                \"Type=Resampling\" + nwl +\r\n              " +
-            "  \"Inputs=\" + inputs + nwl +\r\n                \"Factor=0.5,0.5\" + nwl +\r\n        " +
-            "        \"Algorithm=Linear\" + nwl + nwl;\r\n        }\r\n\r\n        public static stri" +
-            "ng ReductionAvg(UInt64 id, string inputs, string group = \"\", string prefix = \"RAVG" +
-            "\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + n" +
-            "wl +\r\n                \"Type=Reduction\" + nwl +\r\n                \"Inputs=\" + inpu" +
-            "ts + nwl +\r\n                \"Operation=Avg\" + nwl + nwl;\r\n        }\r\n\r\n        p" +
-            "ublic static string ReductionMax(UInt64 id, string inputs, string group = \"\", stri" +
-            "ng prefix = \"RMAX\")\r\n        {\r\n            return \"[\" + group + prefix + to_str" +
-            "ing(id) + \"]\" + nwl +\r\n                \"Type=Reduction\" + nwl +\r\n               " +
-            " \"Inputs=\" + inputs + nwl +\r\n                \"Operation=Max\" + nwl + nwl;\r\n     " +
-            "   }\r\n\r\n        public static string Convolution(UInt64 id, string inputs, UInt64 ch" +
-            "annels, UInt64 kernelX = 3, UInt64 kernelY = 3, UInt64 strideX = 1, UInt64 strideY = 1, " +
-            "UInt64 padX = 1, UInt64 padY = 1, bool biases = false, string group = \"\", string pre" +
-            "fix = \"C\", string weightsFiller = \"\")\r\n        {\r\n            return \"[\" + group" +
-            " + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Convolution\" + nw" +
-            "l +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Channels=\" + t" +
-            "o_string(channels) + nwl +\r\n                \"Kernel=\" + to_string(kernelX) + \",\"" +
-            " + to_string(kernelY) + nwl +\r\n                (strideX != 1 || strideY != 1 ? \"" +
-            "Stride=\" + to_string(strideX) + \",\" + to_string(strideY) + nwl : \"\") +\r\n        " +
-            "        (padX != 0 || padY != 0 ? \"Pad=\" + to_string(padX) + \",\" + to_string(pad" +
-            "Y) + nwl : \"\") +\r\n                (biases ? \"Biases=Yes\" + nwl : \"\") +\r\n        " +
-            "        (weightsFiller != \"\" ? \"WeightsFiller=\" + weightsFiller + nwl + nwl : nw" +
-            "l);\r\n        }\r\n\r\n        public static string DepthwiseConvolution(UInt64 id, str" +
-            "ing inputs, UInt64 multiplier = 1, UInt64 kernelX = 3, UInt64 kernelY = 3, UInt64 stride" +
-            "X = 1, UInt64 strideY = 1, UInt64 padX = 1, UInt64 padY = 1, bool biases = false, stri" +
-            "ng group = \"\", string prefix = \"DC\", string weightsFiller = \"\")\r\n        {\r\n    " +
+            "|| Script == Scripts.augshufflenet; } }\r\n\r\n        public UInt64 Depth\r\n        " +
+            "{\r\n            get\r\n            {\r\n                switch (Script)\r\n            " +
+            "    {\r\n                    case Scripts.densenet:\r\n                        retur" +
+            "n (Groups * Iterations * (Bottleneck ? 2u : 1u)) + ((Groups - 1) * 2);\r\n        " +
+            "            case Scripts.mobilenetv3:\r\n                        return (Groups * " +
+            "Iterations * 3) + ((Groups - 1) * 2);\r\n                    case Scripts.resnet:\r" +
+            "\n                        return (Groups * Iterations * (Bottleneck ? 3u : 2u)) +" +
+            " ((Groups - 1) * 2);\r\n                    default:\r\n                        retu" +
+            "rn 0;\r\n                }\r\n            }\r\n        }\r\n\r\n        public string Mode" +
+            "lName\r\n        {\r\n            get\r\n            {\r\n                switch (Script" +
+            ")\r\n                {\r\n                    case Scripts.densenet:\r\n              " +
+            "          return Script.ToString() + \"-\" + Groups.ToString() + \"-\" + Iterations." +
+            "ToString() + \"-\" + GrowthRate.ToString() + (Dropout > 0 ? \"-dropout\" : \"\") + (De" +
+            "pthDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop\" : \"-depthdrop\") : \"\") + (Compr" +
+            "ession > 0 ? \"-compression\" : \"\") + (Bottleneck ? \"-bottleneck\" : \"\") + \"-\" + Ac" +
+            "tivation.ToString().ToLower();\r\n                    case Scripts.efficientnetv2:" +
+            "\r\n                        {\r\n                            string name = \"\";\r\n    " +
+            "                        foreach (var rec in EfficientNet)\r\n                     " +
+            "           name += rec.ToString();\r\n                            return Script.To" +
+            "String() + (DepthDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop-\" : \"-depthdrop-\"" +
+            ") : \"\") + name;\r\n                        }\r\n                    case Scripts.mob" +
+            "ilenetv3:\r\n                        return Script.ToString() + \"-\" + Groups.ToStr" +
+            "ing() + \"-\" + Iterations.ToString() + \"-\" + Width.ToString() + \"-\" + Activation." +
+            "ToString().ToLower() + (SqueezeExcitation ? \" -se\" : \"\") + (DepthDrop > 0 ? (Fix" +
+            "edDepthDrop ? \"-fixeddepthdrop\" : \"-depthdrop\") : \"\");\r\n                    case" +
+            " Scripts.resnet:\r\n                        return Script.ToString() + \"-\" + Group" +
+            "s.ToString() + \"-\" + Iterations.ToString() + \"-\" + Width.ToString() + (Dropout >" +
+            " 0 ? \"-dropout\" : \"\") + (DepthDrop > 0 ? (FixedDepthDrop ? \"-fixeddepthdrop\" : \"" +
+            "-depthdrop\") : \"\") + (Bottleneck ? \"-bottleneck\" : \"\") + (ChannelZeroPad ? \"-cha" +
+            "nnelzeropad\" : \"\") + \"-\" + Activation.ToString().ToLower();\r\n                   " +
+            " case Scripts.augshufflenet:\r\n                    case Scripts.shufflenetv2:\r\n  " +
+            "                      {\r\n                            string name = \"\";\r\n        " +
+            "                    foreach (var rec in ShuffleNet)\r\n                           " +
+            "     name += rec.ToString();\r\n                            return Script.ToString" +
+            "() + \"-\" + Width.ToString() + name;\r\n                        }\r\n                " +
+            "    default:\r\n                        return Script.ToString() + \"-\" + Groups.To" +
+            "String() + \"-\" + Iterations.ToString();\r\n                }\r\n            }\r\n     " +
+            "   }\r\n\r\n        public UInt64 Classes\r\n        {\r\n            get\r\n            {" +
+            "\r\n                switch (Dataset)\r\n                {\r\n                    case " +
+            "Datasets.cifar100:\r\n                        return 100;\r\n                    cas" +
+            "e Datasets.tinyimagenet:\r\n                        return 200;\r\n                 " +
+            "   default:\r\n                        return 10;\r\n                }\r\n            " +
+            "}\r\n        }\r\n    }\r\n\r\n    public class ScriptCatalog\r\n    {\r\n        public sta" +
+            "tic string nwl { get; } = Environment.NewLine;\r\n\r\n\r\n        public static string" +
+            " to_string(bool variable)\r\n        {\r\n            return variable ? \"Yes\" : \"No\"" +
+            ";\r\n        }\r\n\r\n        public static string to_string(UInt64 number)\r\n        {" +
+            "\r\n            return number.ToString();\r\n        }\r\n\r\n        public static stri" +
+            "ng to_string(Float number)\r\n        {\r\n            return number.ToString(new Cu" +
+            "ltureInfo(\"en-US\"));\r\n        }\r\n\r\n        public static string to_string(Datase" +
+            "ts dataset)\r\n        {\r\n            return dataset.ToString();\r\n        }\r\n\r\n   " +
+            "     public static string to_string(Fillers filler)\r\n        {\r\n            retu" +
+            "rn filler.ToString();\r\n        }\r\n\r\n        public static string to_string(Fille" +
+            "rModes fillerMode)\r\n        {\r\n            return fillerMode.ToString();\r\n      " +
+            "  }\r\n\r\n        public static UInt64 DIV8(UInt64 channels)\r\n        {\r\n          " +
+            "  if (channels % 8ul == 0ul)\r\n                return channels;\r\n\r\n            re" +
+            "turn ((channels / 8ul) + 1ul) * 8ul;\r\n        }\r\n\r\n        public static UInt64 " +
+            "DIV16(UInt64 channels)\r\n        {\r\n            if (channels % 16ul == 0ul)\r\n    " +
+            "            return channels;\r\n\r\n            return ((channels / 16ul) + 1ul) * 1" +
+            "6ul;\r\n        }\r\n\r\n        public static string In(string prefix, UInt64 id)\r\n  " +
+            "      {\r\n            return prefix + to_string(id);\r\n        }\r\n\r\n        public" +
+            " static string BatchNorm(UInt64 id, string inputs, string group = \"\", string pre" +
+            "fix = \"B\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) +" +
+            " \"]\" + nwl +\r\n                \"Type=BatchNorm\" + nwl +\r\n                \"Inputs=" +
+            "\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public static string LayerNorm(UIn" +
+            "t64 id, string inputs, string group = \"\", string prefix = \"LN\")\r\n        {\r\n    " +
             "        return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n             " +
-            "   \"Type=DepthwiseConvolution\" + nwl +\r\n                \"Inputs=\" + inputs + nwl" +
-            " +\r\n                (multiplier > 1 ? \"Multiplier=\" + to_string(multiplier) + nw" +
-            "l : \"\") +\r\n                \"Kernel=\" + to_string(kernelX) + \",\" + to_string(kern" +
-            "elY) + nwl +\r\n                (strideX != 1 || strideY != 1 ? \"Stride=\" + to_str" +
-            "ing(strideX) + \",\" + to_string(strideY) + nwl : \"\") +\r\n                (padX != " +
-            "0 || padY != 0 ? \"Pad=\" + to_string(padX) + \",\" + to_string(padY) + nwl : \"\") +\r" +
-            "\n                (biases ? \"Biases=Yes\" + nwl : \"\") +\r\n                (weightsF" +
-            "iller != \"\" ? \"WeightsFiller=\" + weightsFiller + nwl + nwl : nwl);\r\n        }\r\n\r" +
-            "\n        public static string DepthwiseMixedConvolution(UInt64 g, UInt64 id, string " +
-            "inputs, UInt64 strideX = 1, UInt64 strideY = 1, bool biases = false, string group = " +
-            "\"\", string prefix = \"DC\")\r\n        {\r\n            switch (g)\r\n            {\r\n   " +
-            "             case 0:\r\n                    return DepthwiseConvolution(id, inputs" +
-            ", 1, 3, 3, strideX, strideY, 1, 1, biases, group, prefix);\r\n\r\n                ca" +
-            "se 1:\r\n                    return ChannelSplit(id, inputs, 2, 1, \"Q1\") + Channel" +
-            "Split(id, inputs, 2, 2, \"Q2\") +\r\n                        DepthwiseConvolution(id" +
-            ", In(\"Q1CS\", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseConvo" +
-            "lution(id, In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") +\r\n    " +
-            "                    Concat(id, In(\"ADC\", id) + \",\" + In(\"BDC\", id), group, prefi" +
-            "x);\r\n                /*\r\n                case 2:\r\n                    return Cha" +
-            "nnelSplit(id, inputs, 3, 1, \"Q1\") + ChannelSplit(id, inputs, 3, 2, \"Q2\") + Chann" +
-            "elSplit(id, inputs, 3, 3, \"Q3\") +\r\n                        DepthwiseConvolution(" +
-            "id, In(\"Q1CS\", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseCon" +
-            "volution(id, In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") + Dep" +
-            "thwiseConvolution(id, In(\"Q3CS\", id), 1, 7, 7, strideX, strideY, 3, 3, biases, \"" +
-            "C\") +\r\n                        Concat(id, In(\"ADC\", id) + \",\" + In(\"BDC\", id) + " +
-            "\",\" + In(\"CDC\", id), group, prefix);\r\n                */\r\n\r\n                defa" +
-            "ult:\r\n                    return ChannelSplit(id, inputs, 4, 1, \"Q1\") + ChannelS" +
-            "plit(id, inputs, 4, 2, \"Q2\") + ChannelSplit(id, inputs, 4, 3, \"Q3\") + ChannelSpl" +
-            "it(id, inputs, 4, 4, \"Q4\") +\r\n                        DepthwiseConvolution(id, I" +
-            "n(\"Q1CS\", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseConvolut" +
-            "ion(id, In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") +\r\n       " +
-            "                 DepthwiseConvolution(id, In(\"Q3CS\", id), 1, 7, 7, strideX, stri" +
-            "deY, 3, 3, biases, \"C\") + DepthwiseConvolution(id, In(\"Q4CS\", id), 1, 9, 9, stri" +
-            "deX, strideY, 4, 4, biases, \"D\") +\r\n                        Concat(id, In(\"ADC\"," +
-            " id) + \",\" + In(\"BDC\", id) + \",\" + In(\"CDC\", id) + \",\" + In(\"DDC\", id), group, p" +
-            "refix);\r\n            }\r\n        }\r\n\r\n        public static string ChannelSplitRa" +
-            "tioLeft(UInt64 id, string inputs, Float ratio = 0.375f, string group = \"\", string " +
-            "prefix = \"CSRL\")\r\n        {\r\n            return \"[\" + group + prefix + to_string" +
-            "(id) + \"]\" + nwl +\r\n                \"Type=ChannelSplitRatioLeft\" + nwl +\r\n      " +
-            "          \"Inputs=\" + inputs + nwl +\r\n                \"Ratio=\" + to_string(ratio" +
-            ") + nwl + nwl;\r\n        }\r\n\r\n        public static string ChannelSplitRatioRight" +
-            "(UInt64 id, string inputs, Float ratio = 0.375f, string group = \"\", string prefix " +
-            "= \"CSRR\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + " +
-            "\"]\" + nwl +\r\n                \"Type=ChannelSplitRatioRight\" + nwl +\r\n            " +
+            "   \"Type=LayerNorm\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n       " +
+            "         \"Eps=1e-6\" + nwl + nwl;\r\n        }\r\n\r\n        // public static string B" +
+            "atchNormActivation(UInt64 id, string inputs, string activation = \"Relu\", string " +
+            "group = \"\", string prefix = \"B\")\r\n        // {\r\n        //    if (activation == " +
+            "\"Relu\")\r\n        //        return \r\n        //            \"[\" + group + prefix +" +
+            " to_string(id) + \"]\" + nwl +\r\n        //            \"Type=BatchNormRelu\" + nwl +" +
+            "\r\n        //            \"Inputs=\" + inputs + nwl + nwl;\r\n        //    else\r\n   " +
+            "     //        return \r\n        //            \"[\" + group + prefix + to_string(i" +
+            "d) + \"]\" + nwl +\r\n        //            \"Type=BatchNormActivation\" + nwl +\r\n    " +
+            "    //            \"Inputs=\" + inputs + nwl + \r\n        //            \"Activation" +
+            "=\" + activation + nwl + nwl;\r\n        // }\r\n\r\n        public static string Batch" +
+            "NormActivation(UInt64 id, string inputs, Activations activation = Activations.Re" +
+            "lu, string group = \"\", string prefix = \"B\")\r\n        {\r\n            if (activati" +
+            "on != Activations.FRelu)\r\n            {\r\n                if (activation == Activ" +
+            "ations.Relu)\r\n                {\r\n                    return \"[\" + group + prefix" +
+            " + to_string(id) + \"]\" + nwl +\r\n                        \"Type=BatchNormRelu\" + n" +
+            "wl +\r\n                        \"Inputs=\" + inputs + nwl + nwl;\r\n                }" +
+            "\r\n                else\r\n                {\r\n                    return \"[\" + grou" +
+            "p + prefix + to_string(id) + \"]\" + nwl +\r\n                        \"Type=BatchNor" +
+            "mActivation\" + nwl +\r\n                        \"Inputs=\" + inputs + nwl +\r\n      " +
+            "                  \"Activation=\" + activation.ToString() + nwl + nwl;\r\n\r\n        " +
+            "            //return \"[\" + group + \"BN\" + to_string(id) + \"]\" + nwl +\r\n         " +
+            "           //    \"Type=BatchNorm\" + nwl +\r\n                    //\t\"Inputs=\" + in" +
+            "puts + nwl + nwl +\r\n                    //\t\"[\" + group + prefix + to_string(id) " +
+            "+ \"]\" + nwl +\r\n                    //\t\"Type=Activation\" + nwl +\r\n               " +
+            "     //\t\"Inputs=\" + group + \"BN\" + to_string(id) + nwl +\r\n                    //" +
+            "\t\"Activation=\" + activation.ToString() + nwl + nwl;\r\n                }\r\n        " +
+            "    }\r\n            else\r\n            {\r\n                return \"[\" + group + \"B\"" +
+            " + to_string(id) + \"B1]\" + nwl +\r\n                    \"Type=BatchNorm\" + nwl +\r\n" +
+            "                    \"Inputs=\" + inputs + nwl + nwl +\r\n\r\n                    \"[\" " +
+            "+ group + \"DC\" + to_string(id) + \"DC]\" + nwl +\r\n                    \"Type=Depthw" +
+            "iseConvolution\" + nwl +\r\n                    \"Inputs=\" + group + \"B\" + to_string" +
+            "(id) + \"B1\" + nwl +\r\n                    \"Kernel=3,3\" + nwl +\r\n                 " +
+            "   \"Pad=1,1\" + nwl + nwl +\r\n\r\n                    \"[\" + group + \"B\" + to_string(" +
+            "id) + \"B2]\" + nwl +\r\n                    \"Type=BatchNorm\" + nwl +\r\n             " +
+            "       \"Inputs=\" + group + \"DC\" + to_string(id) + \"DC\" + nwl + nwl +\r\n\r\n        " +
+            "            \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                " +
+            "    \"Type=Max\" + nwl +\r\n                    \"Inputs=\" + group + \"B\" + to_string(" +
+            "id) + \"B2,\" + group + \"B\" + to_string(id) + \"B1\" + nwl + nwl;\r\n            }\r\n  " +
+            "      }\r\n\r\n        public static string BatchNormActivationDropout(UInt64 id, st" +
+            "ring inputs, Activations activation = Activations.Relu, Float dropout = 0.0f, st" +
+            "ring group = \"\", string prefix = \"B\")\r\n        {\r\n            if (activation != " +
+            "Activations.FRelu)\r\n            {\r\n                return\r\n                    \"" +
+            "[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                    \"Type=Bat" +
+            "chNormActivationDropout\" + nwl +\r\n                    \"Inputs=\" + inputs + nwl +" +
+            "\r\n                    \"Activation=\" + activation.ToString() + nwl +\r\n           " +
+            "         (dropout > 0f ? \"Dropout=\" + to_string(dropout) + nwl + nwl : nwl);\r\n  " +
+            "          }\r\n            else\r\n            {\r\n                return\r\n          " +
+            "          \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                  " +
+            "  \"Type=BatchNormActivationDropout\" + nwl +\r\n                    \"Inputs=\" + inp" +
+            "uts + nwl +\r\n                    \"Activation=HardSwish\" + nwl +\r\n               " +
+            "     (dropout > 0f ? \"Dropout=\" + to_string(dropout) + nwl + nwl : nwl);\r\n      " +
+            "      }\r\n        }\r\n\r\n        public static string Resampling(UInt64 id, string " +
+            "inputs, string group = \"\", string prefix = \"R\")\r\n        {\r\n            return \"" +
+            "[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Resampl" +
+            "ing\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Facto" +
+            "r=0.5,0.5\" + nwl +\r\n                \"Algorithm=Linear\" + nwl + nwl;\r\n        }\r\n" +
+            "\r\n        public static string ReductionAvg(UInt64 id, string inputs, string gro" +
+            "up = \"\", string prefix = \"RAVG\")\r\n        {\r\n            return \"[\" + group + pr" +
+            "efix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Reduction\" + nwl +\r\n  " +
+            "              \"Inputs=\" + inputs + nwl +\r\n                \"Operation=Avg\" + nwl " +
+            "+ nwl;\r\n        }\r\n\r\n        public static string ReductionMax(UInt64 id, string" +
+            " inputs, string group = \"\", string prefix = \"RMAX\")\r\n        {\r\n            retu" +
+            "rn \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Red" +
+            "uction\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Op" +
+            "eration=Max\" + nwl + nwl;\r\n        }\r\n\r\n        public static string Convolution" +
+            "(UInt64 id, string inputs, UInt64 channels, UInt64 kernelX = 3, UInt64 kernelY =" +
+            " 3, UInt64 strideX = 1, UInt64 strideY = 1, UInt64 padX = 1, UInt64 padY = 1, bo" +
+            "ol biases = false, string group = \"\", string prefix = \"C\", string weightsFiller " +
+            "= \"\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" " +
+            "+ nwl +\r\n                \"Type=Convolution\" + nwl +\r\n                \"Inputs=\" +" +
+            " inputs + nwl +\r\n                \"Channels=\" + to_string(channels) + nwl +\r\n    " +
+            "            \"Kernel=\" + to_string(kernelX) + \",\" + to_string(kernelY) + nwl +\r\n " +
+            "               (strideX != 1 || strideY != 1 ? \"Stride=\" + to_string(strideX) + " +
+            "\",\" + to_string(strideY) + nwl : \"\") +\r\n                (padX != 0 || padY != 0 " +
+            "? \"Pad=\" + to_string(padX) + \",\" + to_string(padY) + nwl : \"\") +\r\n              " +
+            "  (biases ? \"Biases=Yes\" + nwl : \"\") +\r\n                (weightsFiller != \"\" ? \"" +
+            "WeightsFiller=\" + weightsFiller + nwl + nwl : nwl);\r\n        }\r\n\r\n        public" +
+            " static string DepthwiseConvolution(UInt64 id, string inputs, UInt64 multiplier " +
+            "= 1, UInt64 kernelX = 3, UInt64 kernelY = 3, UInt64 strideX = 1, UInt64 strideY " +
+            "= 1, UInt64 padX = 1, UInt64 padY = 1, bool biases = false, string group = \"\", s" +
+            "tring prefix = \"DC\", string weightsFiller = \"\")\r\n        {\r\n            return \"" +
+            "[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Depthwi" +
+            "seConvolution\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n            " +
+            "    (multiplier > 1 ? \"Multiplier=\" + to_string(multiplier) + nwl : \"\") +\r\n     " +
+            "           \"Kernel=\" + to_string(kernelX) + \",\" + to_string(kernelY) + nwl +\r\n  " +
+            "              (strideX != 1 || strideY != 1 ? \"Stride=\" + to_string(strideX) + \"" +
+            ",\" + to_string(strideY) + nwl : \"\") +\r\n                (padX != 0 || padY != 0 ?" +
+            " \"Pad=\" + to_string(padX) + \",\" + to_string(padY) + nwl : \"\") +\r\n               " +
+            " (biases ? \"Biases=Yes\" + nwl : \"\") +\r\n                (weightsFiller != \"\" ? \"W" +
+            "eightsFiller=\" + weightsFiller + nwl + nwl : nwl);\r\n        }\r\n\r\n        public " +
+            "static string DepthwiseMixedConvolution(UInt64 g, UInt64 id, string inputs, UInt" +
+            "64 strideX = 1, UInt64 strideY = 1, bool biases = false, string group = \"\", stri" +
+            "ng prefix = \"DC\")\r\n        {\r\n            switch (g)\r\n            {\r\n           " +
+            "     case 0:\r\n                    return DepthwiseConvolution(id, inputs, 1, 3, " +
+            "3, strideX, strideY, 1, 1, biases, group, prefix);\r\n\r\n                case 1:\r\n " +
+            "                   return ChannelSplit(id, inputs, 2, 1, \"Q1\") + ChannelSplit(id" +
+            ", inputs, 2, 2, \"Q2\") +\r\n                        DepthwiseConvolution(id, In(\"Q1" +
+            "CS\", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseConvolution(i" +
+            "d, In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") +\r\n            " +
+            "            Concat(id, In(\"ADC\", id) + \",\" + In(\"BDC\", id), group, prefix);\r\n   " +
+            "             /*\r\n                case 2:\r\n                    return ChannelSpli" +
+            "t(id, inputs, 3, 1, \"Q1\") + ChannelSplit(id, inputs, 3, 2, \"Q2\") + ChannelSplit(" +
+            "id, inputs, 3, 3, \"Q3\") +\r\n                        DepthwiseConvolution(id, In(\"" +
+            "Q1CS\", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseConvolution" +
+            "(id, In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") + DepthwiseCo" +
+            "nvolution(id, In(\"Q3CS\", id), 1, 7, 7, strideX, strideY, 3, 3, biases, \"C\") +\r\n " +
+            "                       Concat(id, In(\"ADC\", id) + \",\" + In(\"BDC\", id) + \",\" + In" +
+            "(\"CDC\", id), group, prefix);\r\n                */\r\n\r\n                default:\r\n  " +
+            "                  return ChannelSplit(id, inputs, 4, 1, \"Q1\") + ChannelSplit(id," +
+            " inputs, 4, 2, \"Q2\") + ChannelSplit(id, inputs, 4, 3, \"Q3\") + ChannelSplit(id, i" +
+            "nputs, 4, 4, \"Q4\") +\r\n                        DepthwiseConvolution(id, In(\"Q1CS\"" +
+            ", id), 1, 3, 3, strideX, strideY, 1, 1, biases, \"A\") + DepthwiseConvolution(id, " +
+            "In(\"Q2CS\", id), 1, 5, 5, strideX, strideY, 2, 2, biases, \"B\") +\r\n               " +
+            "         DepthwiseConvolution(id, In(\"Q3CS\", id), 1, 7, 7, strideX, strideY, 3, " +
+            "3, biases, \"C\") + DepthwiseConvolution(id, In(\"Q4CS\", id), 1, 9, 9, strideX, str" +
+            "ideY, 4, 4, biases, \"D\") +\r\n                        Concat(id, In(\"ADC\", id) + \"" +
+            ",\" + In(\"BDC\", id) + \",\" + In(\"CDC\", id) + \",\" + In(\"DDC\", id), group, prefix);\r" +
+            "\n            }\r\n        }\r\n\r\n        public static string ChannelSplitRatioLeft(" +
+            "UInt64 id, string inputs, Float ratio = 0.375f, string group = \"\", string prefix" +
+            " = \"CSRL\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) +" +
+            " \"]\" + nwl +\r\n                \"Type=ChannelSplitRatioLeft\" + nwl +\r\n            " +
             "    \"Inputs=\" + inputs + nwl +\r\n                \"Ratio=\" + to_string(ratio) + nw" +
-            "l + nwl;\r\n        }\r\n\r\n        public static string ChannelSplit(UInt64 id, string" +
-            " inputs, UInt64 groups, UInt64 part, string group = \"\", string prefix = \"CS\")\r\n     " +
+            "l + nwl;\r\n        }\r\n\r\n        public static string ChannelSplitRatioRight(UInt6" +
+            "4 id, string inputs, Float ratio = 0.375f, string group = \"\", string prefix = \"C" +
+            "SRR\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" " +
+            "+ nwl +\r\n                \"Type=ChannelSplitRatioRight\" + nwl +\r\n                " +
+            "\"Inputs=\" + inputs + nwl +\r\n                \"Ratio=\" + to_string(ratio) + nwl + " +
+            "nwl;\r\n        }\r\n\r\n        public static string ChannelSplit(UInt64 id, string i" +
+            "nputs, UInt64 groups, UInt64 part, string group = \"\", string prefix = \"CS\")\r\n   " +
+            "     {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n " +
+            "               \"Type=ChannelSplit\" + nwl +\r\n                \"Inputs=\" + inputs +" +
+            " nwl +\r\n                \"Groups=\" + to_string(groups) + nwl +\r\n                \"" +
+            "Group=\" + to_string(part) + nwl + nwl;\r\n        }\r\n\r\n        public static strin" +
+            "g Shuffle(UInt64 id, string inputs, UInt64 groups = 2, string group = \"\", string" +
+            " prefix = \"SH\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(" +
+            "id) + \"]\" + nwl +\r\n                \"Type=Shuffle\" + nwl +\r\n                \"Inpu" +
+            "ts=\" + inputs + nwl +\r\n                \"Groups=\" + to_string(groups) + nwl + nwl" +
+            ";\r\n        }\r\n\r\n        public static string Concat(UInt64 id, string inputs, st" +
+            "ring group = \"\", string prefix = \"CC\")\r\n        {\r\n            return \"[\" + grou" +
+            "p + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Concat\" + nwl +\r" +
+            "\n                \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public st" +
+            "atic string AvgPooling(UInt64 id, string input, string kernel = \"3,3\", string st" +
+            "ride = \"2,2\", string pad = \"1,1\", string group = \"\", string prefix = \"P\")\r\n     " +
             "   {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n   " +
-            "             \"Type=ChannelSplit\" + nwl +\r\n                \"Inputs=\" + inputs + n" +
-            "wl +\r\n                \"Groups=\" + to_string(groups) + nwl +\r\n                \"Gr" +
-            "oup=\" + to_string(part) + nwl + nwl;\r\n        }\r\n\r\n        public static string " +
-            "Shuffle(UInt64 id, string inputs, UInt64 groups = 2, string group = \"\", string prefi" +
-            "x = \"SH\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + " +
-            "\"]\" + nwl +\r\n                \"Type=Shuffle\" + nwl +\r\n                \"Inputs=\" +" +
-            " inputs + nwl +\r\n                \"Groups=\" + to_string(groups) + nwl + nwl;\r\n   " +
-            "     }\r\n\r\n        public static string Concat(UInt64 id, string inputs, string gro" +
-            "up = \"\", string prefix = \"CC\")\r\n        {\r\n            return \"[\" + group + pref" +
-            "ix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Concat\" + nwl +\r\n       " +
-            "         \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public static str" +
-            "ing AvgPooling(UInt64 id, string input, string kernel = \"3,3\", string stride = \"2," +
-            "2\", string pad = \"1,1\", string group = \"\", string prefix = \"P\")\r\n        {\r\n    " +
-            "        return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n             " +
-            "   \"Type=AvgPooling\" + nwl +\r\n                \"Inputs=\" + input + nwl +\r\n       " +
-            "         \"Kernel=\" + kernel + nwl +\r\n                \"Stride=\" + stride + nwl +\r" +
-            "\n                \"Pad=\" + pad + nwl + nwl;\r\n        }\r\n\r\n        public static s" +
-            "tring GlobalAvgPooling(string input, string group = \"\", string prefix = \"GAP\")\r\n" +
-            "        {\r\n            return \"[\" + group + prefix + \"]\" + nwl +\r\n              " +
-            "  \"Type=GlobalAvgPooling\" + nwl +\r\n                \"Inputs=\" + input + nwl + nwl" +
-            ";\r\n        }\r\n\r\n        public static string GlobalMaxPooling(string input, stri" +
-            "ng group = \"\", string prefix = \"GMP\")\r\n        {\r\n            return \"[\" + group" +
-            " + prefix + \"]\" + nwl +\r\n                \"Type=GlobalMaxPooling\" + nwl +\r\n      " +
-            "          \"Inputs=\" + input + nwl + nwl;\r\n        }\r\n\r\n        public static str" +
-            "ing Dense(UInt64 id, string inputs, UInt64 channels, bool biases = false, string gro" +
-            "up = \"\", string prefix = \"DS\", string weightsFiller = \"\")\r\n        {\r\n          " +
-            "  return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Ty" +
-            "pe=Dense\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"" +
-            "Channels=\" + to_string(channels) + nwl +\r\n                (biases ? \"Biases=Yes\"" +
-            " + nwl : \"\") +\r\n                (weightsFiller != \"\" ? \"WeightsFiller=\" + weight" +
-            "sFiller + nwl + nwl : nwl);\r\n        }\r\n\r\n        public static string DropPathA" +
-            "dd(UInt64 id, string inputs, string group = \"\", string prefix = \"A\")\r\n        {\r\n " +
-            "           return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n          " +
-            "      \"Type=DropPathAdd\" + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl" +
-            ";\r\n        }\r\n\r\n        public static string Add(UInt64 id, string inputs, string " +
-            "group = \"\", string prefix = \"A\")\r\n        {\r\n            return \"[\" + group + pr" +
-            "efix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Add\" + nwl +\r\n        " +
-            "        \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public static stri" +
-            "ng Multiply(string inputs, string group = \"\", string prefix = \"CM\")\r\n        {\r\n" +
-            "            return \"[\" + group + prefix + \"]\" + nwl +\r\n                \"Type=Mul" +
-            "tiply\" + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n  " +
-            "      public static string Dropout(UInt64 id, string inputs, string group = \"\", st" +
-            "ring prefix = \"D\")\r\n        {\r\n            return \"[\" + group + prefix + to_stri" +
-            "ng(id) + \"]\" + nwl +\r\n                \"Type=Dropout\" + nwl +\r\n                \"I" +
-            "nputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public static string Softmax" +
-            "(UInt64 id, string inputs, string group = \"\", string prefix = \"SM\")\r\n        {\r\n  " +
-            "          return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n           " +
-            "     \"Type=Softmax\" + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl;\r\n  " +
-            "      }\r\n\r\n        public static string Softmax(string inputs, string group = \"\"" +
-            ", string prefix = \"SM\")\r\n        {\r\n            return \"[\" + group + prefix + \"]" +
+            "             \"Type=AvgPooling\" + nwl +\r\n                \"Inputs=\" + input + nwl " +
+            "+\r\n                \"Kernel=\" + kernel + nwl +\r\n                \"Stride=\" + strid" +
+            "e + nwl +\r\n                \"Pad=\" + pad + nwl + nwl;\r\n        }\r\n\r\n        publi" +
+            "c static string GlobalAvgPooling(string input, string group = \"\", string prefix " +
+            "= \"GAP\")\r\n        {\r\n            return \"[\" + group + prefix + \"]\" + nwl +\r\n    " +
+            "            \"Type=GlobalAvgPooling\" + nwl +\r\n                \"Inputs=\" + input +" +
+            " nwl + nwl;\r\n        }\r\n\r\n        public static string GlobalMaxPooling(string i" +
+            "nput, string group = \"\", string prefix = \"GMP\")\r\n        {\r\n            return \"" +
+            "[\" + group + prefix + \"]\" + nwl +\r\n                \"Type=GlobalMaxPooling\" + nwl" +
+            " +\r\n                \"Inputs=\" + input + nwl + nwl;\r\n        }\r\n\r\n        public " +
+            "static string Dense(UInt64 id, string inputs, UInt64 channels, bool biases = fal" +
+            "se, string group = \"\", string prefix = \"DS\", string weightsFiller = \"\")\r\n       " +
+            " {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n     " +
+            "           \"Type=Dense\" + nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n   " +
+            "             \"Channels=\" + to_string(channels) + nwl +\r\n                (biases " +
+            "? \"Biases=Yes\" + nwl : \"\") +\r\n                (weightsFiller != \"\" ? \"WeightsFil" +
+            "ler=\" + weightsFiller + nwl + nwl : nwl);\r\n        }\r\n\r\n        public static st" +
+            "ring DropPathAdd(UInt64 id, string inputs, string group = \"\", string prefix = \"A" +
+            "\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + n" +
+            "wl +\r\n                \"Type=DropPathAdd\" + nwl +\r\n                \"Inputs=\" + in" +
+            "puts + nwl + nwl;\r\n        }\r\n\r\n        public static string Add(UInt64 id, stri" +
+            "ng inputs, string group = \"\", string prefix = \"A\")\r\n        {\r\n            retur" +
+            "n \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Add\"" +
+            " + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        " +
+            "public static string Multiply(string inputs, string group = \"\", string prefix = " +
+            "\"CM\")\r\n        {\r\n            return \"[\" + group + prefix + \"]\" + nwl +\r\n       " +
+            "         \"Type=Multiply\" + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl" +
+            ";\r\n        }\r\n\r\n        public static string Dropout(UInt64 id, string inputs, s" +
+            "tring group = \"\", string prefix = \"D\")\r\n        {\r\n            return \"[\" + grou" +
+            "p + prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Dropout\" + nwl +" +
+            "\r\n                \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public s" +
+            "tatic string Softmax(UInt64 id, string inputs, string group = \"\", string prefix " +
+            "= \"SM\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]" +
             "\" + nwl +\r\n                \"Type=Softmax\" + nwl +\r\n                \"Inputs=\" + i" +
-            "nputs + nwl + nwl;\r\n        }\r\n\r\n        public static string LogSoftmax(UInt64 id" +
-            ", string inputs, string group = \"\", string prefix = \"LSM\")\r\n        {\r\n         " +
-            "   return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +\r\n                \"T" +
-            "ype=LogSoftmax\" + nwl +\r\n                \"Inputs=\" + inputs + nwl + nwl;\r\n      " +
-            "  }\r\n\r\n        public static string LogSoftmax(string inputs, string group = \"\"," +
-            " string prefix = \"LSM\")\r\n        {\r\n            return \"[\" + group + prefix + \"]" +
-            "\" + nwl +\r\n                \"Type=LogSoftmax\" + nwl +\r\n                \"Inputs=\" " +
-            "+ inputs + nwl + nwl;\r\n        }\r\n\r\n        public static string Activation(UInt64" +
-            " id, string inputs, string activation = \"Relu\", string group = \"\", string prefix" +
-            " = \"ACT\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + " +
-            "\"]\" + nwl +\r\n                \"Type=Activation\" + nwl +\r\n                \"Inputs=" +
-            "\" + inputs + nwl +\r\n                \"Activation=\" + activation + nwl + nwl;\r\n   " +
-            "     }\r\n\r\n        public static string Activation(UInt64 id, string inputs, Activa" +
-            "tions activation = Activations.Relu, string group = \"\", string prefix = \"ACT\")\r\n" +
-            "        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + nwl +" +
-            "\r\n                \"Type=Activation\" + nwl +\r\n                \"Inputs=\" + inputs " +
-            "+ nwl +\r\n                \"Activation=\" + activation.ToString() + nwl + nwl;\r\n   " +
-            "     }\r\n\r\n        public static string Cost(string inputs, Datasets dataset, UIn" +
-            "t channels, string cost = \"CategoricalCrossEntropy\", Float eps = 0.0f, string gr" +
-            "oup = \"\", string prefix = \"Cost\")\r\n        {\r\n            return \"[\" + group + p" +
-            "refix + \"]\" + nwl +\r\n                \"Type=Cost\" + nwl +\r\n                \"Input" +
-            "s=\" + inputs + nwl +\r\n                \"Cost=\" + cost + nwl +\r\n                \"L" +
-            "abelIndex=\" + ((dataset == Datasets.cifar100 && channels == 100) ? \"1\" : \"0\") + " +
-            "nwl +\r\n                \"Channels=\" + to_string(channels) + nwl +\r\n              " +
-            "  \"Eps=\" + to_string(eps);\r\n        }\r\n\r\n        public static List<string> Fuse" +
-            "dMBConv(UInt64 A, UInt64 C, string inputs, UInt64 inputChannels, UInt64 outputChannels, " +
-            "UInt64 stride = 1, UInt64 expandRatio = 4, bool se = false, Activations activation =" +
-            " Activations.HardSwish)\r\n        {\r\n            var blocks = new List<string>();" +
-            "\r\n            var hiddenDim = DIV8(inputChannels * expandRatio);\r\n            va" +
-            "r identity = stride == 1 && inputChannels == outputChannels;\r\n\r\n            if (" +
-            "se)\r\n            {\r\n                var group = In(\"SE\", C);\r\n\r\n                " +
-            "blocks.Add(\r\n                    Convolution(C, inputs, hiddenDim, 3, 3, stride," +
-            " stride, 1, 1) +\r\n                    (expandRatio > 1 ? BatchNormActivationDrop" +
-            "out(C, In(\"C\", C), activation) : BatchNormActivation(C, In(\"C\", C), activation))" +
-            " +\r\n\r\n                    GlobalAvgPooling(In(\"B\", C), group) +\r\n               " +
-            "     Convolution(1, group + \"GAP\", DIV8(hiddenDim / expandRatio), 1, 1, 1, 1, 0," +
-            " 0, false, group) +\r\n                    BatchNormActivation(1, group + \"C1\", (a" +
-            "ctivation == Activations.FRelu ? Activations.HardSwish : activation), group) +\r\n" +
-            "                    Convolution(2, group + \"B1\", hiddenDim, 1, 1, 1, 1, 0, 0, fa" +
-            "lse, group) +\r\n                    BatchNormActivation(2, group + \"C2\", Activati" +
-            "ons.HardSigmoid, group) +\r\n                    Multiply(In(\"B\", C) + \",\" + group" +
-            " + \"B2\", group) +\r\n\r\n                    Convolution(C + 1, group + \"CM\", DIV8(o" +
-            "utputChannels), 1, 1, 1, 1, 0, 0) +\r\n                    BatchNorm(C + 1, In(\"C\"" +
-            ", C + 1)));\r\n            }\r\n            else\r\n            {\r\n                blo" +
-            "cks.Add(\r\n                    Convolution(C, inputs, hiddenDim, 3, 3, stride, st" +
-            "ride, 1, 1) +\r\n                    (expandRatio > 1 ? BatchNormActivationDropout" +
-            "(C, In(\"C\", C), activation) : BatchNormActivation(C, In(\"C\", C), activation)) +\r" +
-            "\n                    Convolution(C + 1, In(\"B\", C), DIV8(outputChannels), 1, 1, " +
-            "1, 1, 0, 0) +\r\n                    BatchNorm(C + 1, In(\"C\", C + 1)));\r\n         " +
-            "   }\r\n\r\n            if (identity)\r\n            {\r\n                blocks.Add(\r\n " +
-            "                   DropPathAdd(A, In(\"B\", C + 1) + \",\" + inputs));\r\n            " +
-            "}\r\n\r\n            return blocks;\r\n        }\r\n\r\n        public static List<string>" +
-            " MBConv(UInt64 A, UInt64 C, string inputs, UInt64 inputChannels, UInt64 outputChannels, " +
-            "UInt64 stride = 1, UInt64 expandRatio = 4, bool se = false, Activations activation =" +
-            " Activations.HardSwish)\r\n        {\r\n            var blocks = new List<string>();" +
-            "\r\n            var hiddenDim = DIV8(inputChannels * expandRatio);\r\n            va" +
-            "r identity = stride == 1 && inputChannels == outputChannels;\r\n\r\n            if (" +
-            "se)\r\n            {\r\n                var group = In(\"SE\", C + 1);\r\n\r\n            " +
-            "    blocks.Add(\r\n                    Convolution(C, inputs, hiddenDim, 1, 1, 1, " +
-            "1, 0, 0) +\r\n                    BatchNormActivation(C, In(\"C\", C), activation) +" +
-            "\r\n                    DepthwiseConvolution(C + 1, In(\"B\", C), 1, 3, 3, stride, s" +
-            "tride, 1, 1) +\r\n                    (expandRatio > 1 ? BatchNormActivationDropou" +
-            "t(C + 1, In(\"DC\", C + 1), activation) : BatchNormActivation(C + 1, In(\"DC\", C + " +
-            "1), activation)) +\r\n\r\n                    GlobalAvgPooling(In(\"B\", C + 1), group" +
-            ") +\r\n                    Convolution(1, group + \"GAP\", DIV8(hiddenDim / expandRa" +
-            "tio), 1, 1, 1, 1, 0, 0, false, group) +\r\n                    BatchNormActivation" +
-            "(1, group + \"C1\", (activation == Activations.FRelu ? Activations.HardSwish : act" +
-            "ivation), group) +\r\n                    Convolution(2, group + \"B1\", hiddenDim, " +
-            "1, 1, 1, 1, 0, 0, false, group) +\r\n                    BatchNormActivation(2, gr" +
-            "oup + \"C2\", Activations.HardSigmoid, group) +\r\n                    Multiply(In(\"" +
-            "B\", C + 1) + \",\" + group + \"B2\", group) +\r\n\r\n                    Convolution(C +" +
-            " 2, group + \"CM\", DIV8(outputChannels), 1, 1, 1, 1, 0, 0) +\r\n                   " +
-            " BatchNorm(C + 2, In(\"C\", C + 2)));\r\n            }\r\n            else\r\n          " +
-            "  {\r\n                blocks.Add(\r\n                    Convolution(C, inputs, hid" +
-            "denDim, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation(C, In(\"C\", " +
-            "C), activation) +\r\n                    DepthwiseConvolution(C + 1, In(\"B\", C), 1" +
-            ", 3, 3, stride, stride, 1, 1) +\r\n                    (expandRatio > 1 ? BatchNor" +
-            "mActivationDropout(C + 1, In(\"DC\", C + 1), activation) : BatchNormActivation(C +" +
-            " 1, In(\"DC\", C + 1), activation)) +\r\n                    Convolution(C + 2, In(\"" +
-            "B\", C + 1), DIV8(outputChannels), 1, 1, 1, 1, 0, 0) +\r\n                    Batch" +
-            "Norm(C + 2, In(\"C\", C + 2)));\r\n            }\r\n\r\n            if (identity)\r\n     " +
-            "       {\r\n                blocks.Add(\r\n                    DropPathAdd(A, In(\"B\"" +
-            ", C + 2) + \",\" + inputs));\r\n            }\r\n\r\n            return blocks;\r\n       " +
-            " }\r\n\r\n\r\n        public static string InvertedResidual(UInt64 A, UInt64 C, UInt64 chann" +
-            "els, UInt64 kernel = 3, UInt64 pad = 1, bool subsample = false, UInt64 shuffle = 2, bo" +
-            "ol se = false, Activations activation = Activations.HardSwish)\r\n        {\r\n     " +
-            "       if (subsample)\r\n            {\r\n                return\r\n                  " +
-            "  Convolution(C, In(\"CC\", A), channels, 1, 1, 1, 1, 0, 0) +\r\n                   " +
-            " BatchNormActivation(C + 1, In(\"C\", C), activation) +\r\n                    Depth" +
-            "wiseConvolution(C + 1, In(\"B\", C + 1), 1, kernel, kernel, 1, 1, pad, pad) +\r\n   " +
-            "                 Resampling(C + 1, In(\"DC\", C + 1)) +\r\n                    Batch" +
-            "Norm(C + 2, In(\"R\", C + 1)) +\r\n                    Convolution(C + 2, In(\"B\", C " +
-            "+ 2), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation(C +" +
-            " 3, In(\"C\", C + 2), activation) +\r\n                    DepthwiseConvolution(C + " +
-            "3, In(\"CC\", A), 1, kernel, kernel, 1, 1, pad, pad) +\r\n                    Resamp" +
-            "ling(C + 3, In(\"DC\", C + 3)) +\r\n                    BatchNorm(C + 4, In(\"R\", C +" +
-            " 3)) +\r\n                    Convolution(C + 4, In(\"B\", C + 4), channels, 1, 1, 1" +
-            ", 1, 0, 0) +\r\n                    BatchNormActivation(C + 5, In(\"C\", C + 4), act" +
-            "ivation) +\r\n                    Concat(A + 1, In(\"B\", C + 5) + \",\" + In(\"B\", C +" +
-            " 3));\r\n            }\r\n            else\r\n            {\r\n                var group" +
-            "CH = In(\"CHATT\", C + 3); // Channel Attention\r\n                var groupSP = In(" +
-            "\"SPATT\", C + 3); // Spatial Attention\r\n                var strSE = se ?\r\n       " +
-            "             GlobalAvgPooling(In(\"B\", C + 3), groupCH) +\r\n                    Co" +
-            "nvolution(1, groupCH + \"GAP\", DIV8(channels), 1, 1, 1, 1, 0, 0, false, groupCH) " +
-            "+\r\n                    BatchNormActivation(1, groupCH + In(\"C\", 1), activation, " +
-            "groupCH) +\r\n                    GlobalMaxPooling(In(\"B\", C + 3), groupCH) +\r\n   " +
-            "                 Convolution(2, groupCH + \"GMP\", DIV8(channels), 1, 1, 1, 1, 0, " +
-            "0, false, groupCH) +\r\n                    BatchNormActivation(2, groupCH + In(\"C" +
-            "\", 2), activation, groupCH) +\r\n                    Add(1, In(groupCH + \"B\", 1) +" +
-            " \",\" + In(groupCH + \"B\", 2), groupCH) +\r\n                    Convolution(3, grou" +
-            "pCH + \"A1\", DIV8(channels), 1, 1, 1, 1, 0, 0, false, groupCH) +\r\n               " +
-            "     BatchNormActivation(3, groupCH + In(\"C\", 3), Activations.HardSigmoid, group" +
-            "CH) +\r\n                    Multiply(In(\"B\", C + 3) + \",\" + In(groupCH + \"B\", 3)," +
-            " groupCH) +\r\n                    ReductionAvg(1, groupCH + \"CM\", groupSP) +\r\n   " +
-            "                 ReductionMax(1, groupCH + \"CM\", groupSP) +\r\n                   " +
-            " Concat(1, In(groupSP + \"RAVG\", 1) + \",\" + In(groupSP + \"RMAX\", 1), groupSP) +\r\n" +
-            "                    Convolution(1, groupSP + In(\"CC\", 1), 1, 7, 7, 1, 1, 3, 3, f" +
-            "alse, groupSP) +\r\n                    BatchNormActivation(1, groupSP + In(\"C\", 1" +
-            "), Activations.HardSigmoid, groupSP) +\r\n                    Multiply(groupCH + \"" +
-            "CM,\" + groupSP + In(\"B\", 1), groupSP) +\r\n                    Concat(A + 1, In(\"L" +
-            "CS\", A) + \",\" + groupSP + \"CM\") :\r\n                    Concat(A + 1, In(\"LCS\", A" +
-            ") + \",\" + In(\"B\", C + 3));\r\n\r\n                return\r\n                    Shuffl" +
-            "e(A, In(\"CC\", A), shuffle) +\r\n                    ChannelSplit(A, In(\"SH\", A), 2" +
-            ", 1, \"L\") + ChannelSplit(A, In(\"SH\", A), 2, 2, \"R\") +\r\n                    Convo" +
-            "lution(C, In(\"RCS\", A), channels, 1, 1, 1, 1, 0, 0) +\r\n                    Batch" +
-            "NormActivation(C + 1, In(\"C\", C), activation) +\r\n                    DepthwiseCo" +
-            "nvolution(C + 1, In(\"B\", C + 1), 1, kernel, kernel, 1, 1, pad, pad) +\r\n         " +
-            "           BatchNorm(C + 2, In(\"DC\", C + 1)) +\r\n                    Convolution(" +
-            "C + 2, In(\"B\", C + 2), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchN" +
-            "ormActivation(C + 3, In(\"C\", C + 2), activation) +\r\n                    strSE;\r\n" +
-            "            }\r\n        }\r\n\r\n        public static string AugmentedInvertedResidu" +
-            "al(UInt64 A, UInt64 C, UInt64 channels, UInt64 kernel = 3, UInt64 pad = 1, bool subsample " +
-            "= false, UInt64 shuffle = 2, bool se = false, Activations activation = Activations" +
-            ".HardSwish)\r\n        {\r\n            if (subsample)\r\n            {\r\n             " +
-            "   return\r\n                    Convolution(C, In(\"CC\", A), channels, 1, 1, 1, 1," +
-            " 0, 0) +\r\n                    BatchNormActivation(C + 1, In(\"C\", C), activation)" +
-            " +\r\n                    DepthwiseConvolution(C + 1, In(\"B\", C + 1), 1, kernel, k" +
-            "ernel, 1, 1, pad, pad) +\r\n                    Resampling(C + 1, In(\"DC\", C + 1))" +
-            " +\r\n                    BatchNorm(C + 2, In(\"R\", C + 1)) +\r\n                    " +
-            "Convolution(C + 2, In(\"B\", C + 2), channels, 1, 1, 1, 1, 0, 0) +\r\n              " +
-            "      BatchNormActivation(C + 3, In(\"C\", C + 2), activation) +\r\n                " +
-            "    DepthwiseConvolution(C + 3, In(\"CC\", A), 1, kernel, kernel, 1, 1, pad, pad) " +
-            "+\r\n                    Resampling(C + 3, In(\"DC\", C + 3)) +\r\n                   " +
-            " BatchNorm(C + 4, In(\"R\", C + 3)) +\r\n                    Convolution(C + 4, In(\"" +
-            "B\", C + 4), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivati" +
-            "on(C + 5, In(\"C\", C + 4), activation) +\r\n                    Concat(A + 1, In(\"B" +
-            "\", C + 5) + \",\" + In(\"B\", C + 3));\r\n            }\r\n            else\r\n           " +
-            " {\r\n                var groupCH = In(\"CHATT\", C + 3); // Channel Attention\r\n    " +
-            "            var groupSP = In(\"SPATT\", C + 3); // Spatial Attention\r\n            " +
-            "    var strSE = se ?\r\n                    GlobalAvgPooling(In(\"B\", C + 3), group" +
-            "CH) +\r\n                    Convolution(1, groupCH + \"GAP\", DIV8(channels), 1, 1," +
-            " 1, 1, 0, 0, false, groupCH) +\r\n                    BatchNormActivation(1, group" +
-            "CH + In(\"C\", 1), activation, groupCH) +\r\n                    GlobalMaxPooling(In" +
-            "(\"B\", C + 3), groupCH) +\r\n                    Convolution(2, groupCH + \"GMP\", DI" +
+            "nputs + nwl + nwl;\r\n        }\r\n\r\n        public static string Softmax(string inp" +
+            "uts, string group = \"\", string prefix = \"SM\")\r\n        {\r\n            return \"[\"" +
+            " + group + prefix + \"]\" + nwl +\r\n                \"Type=Softmax\" + nwl +\r\n       " +
+            "         \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public static str" +
+            "ing LogSoftmax(UInt64 id, string inputs, string group = \"\", string prefix = \"LSM" +
+            "\")\r\n        {\r\n            return \"[\" + group + prefix + to_string(id) + \"]\" + n" +
+            "wl +\r\n                \"Type=LogSoftmax\" + nwl +\r\n                \"Inputs=\" + inp" +
+            "uts + nwl + nwl;\r\n        }\r\n\r\n        public static string LogSoftmax(string in" +
+            "puts, string group = \"\", string prefix = \"LSM\")\r\n        {\r\n            return \"" +
+            "[\" + group + prefix + \"]\" + nwl +\r\n                \"Type=LogSoftmax\" + nwl +\r\n  " +
+            "              \"Inputs=\" + inputs + nwl + nwl;\r\n        }\r\n\r\n        public stati" +
+            "c string Activation(UInt64 id, string inputs, string activation = \"Relu\", string" +
+            " group = \"\", string prefix = \"ACT\")\r\n        {\r\n            return \"[\" + group +" +
+            " prefix + to_string(id) + \"]\" + nwl +\r\n                \"Type=Activation\" + nwl +" +
+            "\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Activation=\" + ac" +
+            "tivation + nwl + nwl;\r\n        }\r\n\r\n        public static string Activation(UInt" +
+            "64 id, string inputs, Activations activation = Activations.Relu, string group = " +
+            "\"\", string prefix = \"ACT\")\r\n        {\r\n            return \"[\" + group + prefix +" +
+            " to_string(id) + \"]\" + nwl +\r\n                \"Type=Activation\" + nwl +\r\n       " +
+            "         \"Inputs=\" + inputs + nwl +\r\n                \"Activation=\" + activation." +
+            "ToString() + nwl + nwl;\r\n        }\r\n\r\n        public static string Cost(string i" +
+            "nputs, Datasets dataset, UInt64 channels, string cost = \"CategoricalCrossEntropy" +
+            "\", Float eps = 0.0f, string group = \"\", string prefix = \"Cost\")\r\n        {\r\n    " +
+            "        return \"[\" + group + prefix + \"]\" + nwl +\r\n                \"Type=Cost\" +" +
+            " nwl +\r\n                \"Inputs=\" + inputs + nwl +\r\n                \"Cost=\" + co" +
+            "st + nwl +\r\n                \"LabelIndex=\" + ((dataset == Datasets.cifar100 && ch" +
+            "annels == 100) ? \"1\" : \"0\") + nwl +\r\n                \"Channels=\" + to_string(cha" +
+            "nnels) + nwl +\r\n                \"Eps=\" + to_string(eps);\r\n        }\r\n\r\n        p" +
+            "ublic static List<string> FusedMBConv(UInt64 A, UInt64 C, string inputs, UInt64 " +
+            "inputChannels, UInt64 outputChannels, UInt64 stride = 1, UInt64 expandRatio = 4," +
+            " bool se = false, Activations activation = Activations.HardSwish)\r\n        {\r\n  " +
+            "          var blocks = new List<string>();\r\n            var hiddenDim = DIV8(inp" +
+            "utChannels * expandRatio);\r\n            var identity = stride == 1 && inputChann" +
+            "els == outputChannels;\r\n\r\n            if (se)\r\n            {\r\n                va" +
+            "r group = In(\"SE\", C);\r\n\r\n                blocks.Add(\r\n                    Convo" +
+            "lution(C, inputs, hiddenDim, 3, 3, stride, stride, 1, 1) +\r\n                    " +
+            "(expandRatio > 1 ? BatchNormActivationDropout(C, In(\"C\", C), activation) : Batch" +
+            "NormActivation(C, In(\"C\", C), activation)) +\r\n\r\n                    GlobalAvgPoo" +
+            "ling(In(\"B\", C), group) +\r\n                    Convolution(1, group + \"GAP\", DIV" +
+            "8(hiddenDim / expandRatio), 1, 1, 1, 1, 0, 0, false, group) +\r\n                 " +
+            "   BatchNormActivation(1, group + \"C1\", (activation == Activations.FRelu ? Activ" +
+            "ations.HardSwish : activation), group) +\r\n                    Convolution(2, gro" +
+            "up + \"B1\", hiddenDim, 1, 1, 1, 1, 0, 0, false, group) +\r\n                    Bat" +
+            "chNormActivation(2, group + \"C2\", Activations.HardSigmoid, group) +\r\n           " +
+            "         Multiply(In(\"B\", C) + \",\" + group + \"B2\", group) +\r\n\r\n                 " +
+            "   Convolution(C + 1, group + \"CM\", DIV8(outputChannels), 1, 1, 1, 1, 0, 0) +\r\n " +
+            "                   BatchNorm(C + 1, In(\"C\", C + 1)));\r\n            }\r\n          " +
+            "  else\r\n            {\r\n                blocks.Add(\r\n                    Convolut" +
+            "ion(C, inputs, hiddenDim, 3, 3, stride, stride, 1, 1) +\r\n                    (ex" +
+            "pandRatio > 1 ? BatchNormActivationDropout(C, In(\"C\", C), activation) : BatchNor" +
+            "mActivation(C, In(\"C\", C), activation)) +\r\n                    Convolution(C + 1" +
+            ", In(\"B\", C), DIV8(outputChannels), 1, 1, 1, 1, 0, 0) +\r\n                    Bat" +
+            "chNorm(C + 1, In(\"C\", C + 1)));\r\n            }\r\n\r\n            if (identity)\r\n   " +
+            "         {\r\n                blocks.Add(\r\n                    DropPathAdd(A, In(\"" +
+            "B\", C + 1) + \",\" + inputs));\r\n            }\r\n\r\n            return blocks;\r\n     " +
+            "   }\r\n\r\n        public static List<string> MBConv(UInt64 A, UInt64 C, string inp" +
+            "uts, UInt64 inputChannels, UInt64 outputChannels, UInt64 stride = 1, UInt64 expa" +
+            "ndRatio = 4, bool se = false, Activations activation = Activations.HardSwish)\r\n " +
+            "       {\r\n            var blocks = new List<string>();\r\n            var hiddenDi" +
+            "m = DIV8(inputChannels * expandRatio);\r\n            var identity = stride == 1 &" +
+            "& inputChannels == outputChannels;\r\n\r\n            if (se)\r\n            {\r\n      " +
+            "          var group = In(\"SE\", C + 1);\r\n\r\n                blocks.Add(\r\n         " +
+            "           Convolution(C, inputs, hiddenDim, 1, 1, 1, 1, 0, 0) +\r\n              " +
+            "      BatchNormActivation(C, In(\"C\", C), activation) +\r\n                    Dept" +
+            "hwiseConvolution(C + 1, In(\"B\", C), 1, 3, 3, stride, stride, 1, 1) +\r\n          " +
+            "          (expandRatio > 1 ? BatchNormActivationDropout(C + 1, In(\"DC\", C + 1), " +
+            "activation) : BatchNormActivation(C + 1, In(\"DC\", C + 1), activation)) +\r\n\r\n    " +
+            "                GlobalAvgPooling(In(\"B\", C + 1), group) +\r\n                    C" +
+            "onvolution(1, group + \"GAP\", DIV8(hiddenDim / expandRatio), 1, 1, 1, 1, 0, 0, fa" +
+            "lse, group) +\r\n                    BatchNormActivation(1, group + \"C1\", (activat" +
+            "ion == Activations.FRelu ? Activations.HardSwish : activation), group) +\r\n      " +
+            "              Convolution(2, group + \"B1\", hiddenDim, 1, 1, 1, 1, 0, 0, false, g" +
+            "roup) +\r\n                    BatchNormActivation(2, group + \"C2\", Activations.Ha" +
+            "rdSigmoid, group) +\r\n                    Multiply(In(\"B\", C + 1) + \",\" + group +" +
+            " \"B2\", group) +\r\n\r\n                    Convolution(C + 2, group + \"CM\", DIV8(out" +
+            "putChannels), 1, 1, 1, 1, 0, 0) +\r\n                    BatchNorm(C + 2, In(\"C\", " +
+            "C + 2)));\r\n            }\r\n            else\r\n            {\r\n                block" +
+            "s.Add(\r\n                    Convolution(C, inputs, hiddenDim, 1, 1, 1, 1, 0, 0) " +
+            "+\r\n                    BatchNormActivation(C, In(\"C\", C), activation) +\r\n       " +
+            "             DepthwiseConvolution(C + 1, In(\"B\", C), 1, 3, 3, stride, stride, 1," +
+            " 1) +\r\n                    (expandRatio > 1 ? BatchNormActivationDropout(C + 1, " +
+            "In(\"DC\", C + 1), activation) : BatchNormActivation(C + 1, In(\"DC\", C + 1), activ" +
+            "ation)) +\r\n                    Convolution(C + 2, In(\"B\", C + 1), DIV8(outputCha" +
+            "nnels), 1, 1, 1, 1, 0, 0) +\r\n                    BatchNorm(C + 2, In(\"C\", C + 2)" +
+            "));\r\n            }\r\n\r\n            if (identity)\r\n            {\r\n                " +
+            "blocks.Add(\r\n                    DropPathAdd(A, In(\"B\", C + 2) + \",\" + inputs));" +
+            "\r\n            }\r\n\r\n            return blocks;\r\n        }\r\n\r\n\r\n        public sta" +
+            "tic string InvertedResidual(UInt64 A, UInt64 C, UInt64 channels, UInt64 kernel =" +
+            " 3, UInt64 pad = 1, bool subsample = false, UInt64 shuffle = 2, bool se = false," +
+            " Activations activation = Activations.HardSwish)\r\n        {\r\n            if (sub" +
+            "sample)\r\n            {\r\n                return\r\n                    Convolution(" +
+            "C, In(\"CC\", A), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActi" +
+            "vation(C + 1, In(\"C\", C), activation) +\r\n                    DepthwiseConvolutio" +
+            "n(C + 1, In(\"B\", C + 1), 1, kernel, kernel, 1, 1, pad, pad) +\r\n                 " +
+            "   Resampling(C + 1, In(\"DC\", C + 1)) +\r\n                    BatchNorm(C + 2, In" +
+            "(\"R\", C + 1)) +\r\n                    Convolution(C + 2, In(\"B\", C + 2), channels" +
+            ", 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation(C + 3, In(\"C\", C " +
+            "+ 2), activation) +\r\n                    DepthwiseConvolution(C + 3, In(\"CC\", A)" +
+            ", 1, kernel, kernel, 1, 1, pad, pad) +\r\n                    Resampling(C + 3, In" +
+            "(\"DC\", C + 3)) +\r\n                    BatchNorm(C + 4, In(\"R\", C + 3)) +\r\n      " +
+            "              Convolution(C + 4, In(\"B\", C + 4), channels, 1, 1, 1, 1, 0, 0) +\r\n" +
+            "                    BatchNormActivation(C + 5, In(\"C\", C + 4), activation) +\r\n  " +
+            "                  Concat(A + 1, In(\"B\", C + 5) + \",\" + In(\"B\", C + 3));\r\n       " +
+            "     }\r\n            else\r\n            {\r\n                var groupCH = In(\"CHATT" +
+            "\", C + 3); // Channel Attention\r\n                var groupSP = In(\"SPATT\", C + 3" +
+            "); // Spatial Attention\r\n                var strSE = se ?\r\n                    G" +
+            "lobalAvgPooling(In(\"B\", C + 3), groupCH) +\r\n                    Convolution(1, g" +
+            "roupCH + \"GAP\", DIV8(channels), 1, 1, 1, 1, 0, 0, false, groupCH) +\r\n           " +
+            "         BatchNormActivation(1, groupCH + In(\"C\", 1), activation, groupCH) +\r\n  " +
+            "                  GlobalMaxPooling(In(\"B\", C + 3), groupCH) +\r\n                 " +
+            "   Convolution(2, groupCH + \"GMP\", DIV8(channels), 1, 1, 1, 1, 0, 0, false, grou" +
+            "pCH) +\r\n                    BatchNormActivation(2, groupCH + In(\"C\", 2), activat" +
+            "ion, groupCH) +\r\n                    Add(1, In(groupCH + \"B\", 1) + \",\" + In(grou" +
+            "pCH + \"B\", 2), groupCH) +\r\n                    Convolution(3, groupCH + \"A1\", DI" +
             "V8(channels), 1, 1, 1, 1, 0, 0, false, groupCH) +\r\n                    BatchNorm" +
-            "Activation(2, groupCH + In(\"C\", 2), activation, groupCH) +\r\n                    " +
-            "Add(1, In(groupCH + \"B\", 1) + \",\" + In(groupCH + \"B\", 2), groupCH) +\r\n          " +
-            "          Convolution(3, groupCH + \"A1\", DIV8(channels), 1, 1, 1, 1, 0, 0, false" +
-            ", groupCH) +\r\n                    BatchNormActivation(3, groupCH + In(\"C\", 3), A" +
-            "ctivations.HardSigmoid, groupCH) +\r\n                    Multiply(In(\"B\", C + 3) " +
-            "+ \",\" + In(groupCH + \"B\", 3), groupCH) +\r\n                    ReductionAvg(1, gr" +
-            "oupCH + \"CM\", groupSP) +\r\n                    ReductionMax(1, groupCH + \"CM\", gr" +
-            "oupSP) +\r\n                    Concat(1, In(groupSP + \"RAVG\", 1) + \",\" + In(group" +
-            "SP + \"RMAX\", 1), groupSP) +\r\n                    Convolution(1, groupSP + In(\"CC" +
-            "\", 1), 1, 7, 7, 1, 1, 3, 3, false, groupSP) +\r\n                    BatchNormActi" +
-            "vation(1, groupSP + In(\"C\", 1), Activations.HardSigmoid, groupSP) +\r\n           " +
-            "         Multiply(groupCH + \"CM,\" + groupSP + In(\"B\", 1), groupSP) +\r\n          " +
-            "          Concat(A + 1, In(\"LCC\", A) + \",\" + groupSP + \"CM\") :\r\n                " +
-            "    Concat(A + 1, In(\"LCC\", A) + \",\" + In(\"B\", C + 3));\r\n\r\n                retur" +
-            "n\r\n                    Shuffle(A, In(\"CC\", A), shuffle) +\r\n                    C" +
-            "hannelSplitRatioLeft(A, In(\"SH\", A), 0.375f) + ChannelSplitRatioRight(A, In(\"SH\"" +
-            ", A), 0.375f) +\r\n                    Convolution(C, In(\"CSRR\", A), DIV8((UInt64)((" +
+            "Activation(3, groupCH + In(\"C\", 3), Activations.HardSigmoid, groupCH) +\r\n       " +
+            "             Multiply(In(\"B\", C + 3) + \",\" + In(groupCH + \"B\", 3), groupCH) +\r\n " +
+            "                   ReductionAvg(1, groupCH + \"CM\", groupSP) +\r\n                 " +
+            "   ReductionMax(1, groupCH + \"CM\", groupSP) +\r\n                    Concat(1, In(" +
+            "groupSP + \"RAVG\", 1) + \",\" + In(groupSP + \"RMAX\", 1), groupSP) +\r\n              " +
+            "      Convolution(1, groupSP + In(\"CC\", 1), 1, 7, 7, 1, 1, 3, 3, false, groupSP)" +
+            " +\r\n                    BatchNormActivation(1, groupSP + In(\"C\", 1), Activations" +
+            ".HardSigmoid, groupSP) +\r\n                    Multiply(groupCH + \"CM,\" + groupSP" +
+            " + In(\"B\", 1), groupSP) +\r\n                    Concat(A + 1, In(\"LCS\", A) + \",\" " +
+            "+ groupSP + \"CM\") :\r\n                    Concat(A + 1, In(\"LCS\", A) + \",\" + In(\"" +
+            "B\", C + 3));\r\n\r\n                return\r\n                    Shuffle(A, In(\"CC\", " +
+            "A), shuffle) +\r\n                    ChannelSplit(A, In(\"SH\", A), 2, 1, \"L\") + Ch" +
+            "annelSplit(A, In(\"SH\", A), 2, 2, \"R\") +\r\n                    Convolution(C, In(\"" +
+            "RCS\", A), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation" +
+            "(C + 1, In(\"C\", C), activation) +\r\n                    DepthwiseConvolution(C + " +
+            "1, In(\"B\", C + 1), 1, kernel, kernel, 1, 1, pad, pad) +\r\n                    Bat" +
+            "chNorm(C + 2, In(\"DC\", C + 1)) +\r\n                    Convolution(C + 2, In(\"B\"," +
+            " C + 2), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation(" +
+            "C + 3, In(\"C\", C + 2), activation) +\r\n                    strSE;\r\n            }\r" +
+            "\n        }\r\n\r\n        public static string AugmentedInvertedResidual(UInt64 A, U" +
+            "Int64 C, UInt64 channels, UInt64 kernel = 3, UInt64 pad = 1, bool subsample = fa" +
+            "lse, UInt64 shuffle = 2, bool se = false, Activations activation = Activations.H" +
+            "ardSwish)\r\n        {\r\n            if (subsample)\r\n            {\r\n               " +
+            " return\r\n                    Convolution(C, In(\"CC\", A), channels, 1, 1, 1, 1, 0" +
+            ", 0) +\r\n                    BatchNormActivation(C + 1, In(\"C\", C), activation) +" +
+            "\r\n                    DepthwiseConvolution(C + 1, In(\"B\", C + 1), 1, kernel, ker" +
+            "nel, 1, 1, pad, pad) +\r\n                    Resampling(C + 1, In(\"DC\", C + 1)) +" +
+            "\r\n                    BatchNorm(C + 2, In(\"R\", C + 1)) +\r\n                    Co" +
+            "nvolution(C + 2, In(\"B\", C + 2), channels, 1, 1, 1, 1, 0, 0) +\r\n                " +
+            "    BatchNormActivation(C + 3, In(\"C\", C + 2), activation) +\r\n                  " +
+            "  DepthwiseConvolution(C + 3, In(\"CC\", A), 1, kernel, kernel, 1, 1, pad, pad) +\r" +
+            "\n                    Resampling(C + 3, In(\"DC\", C + 3)) +\r\n                    B" +
+            "atchNorm(C + 4, In(\"R\", C + 3)) +\r\n                    Convolution(C + 4, In(\"B\"" +
+            ", C + 4), channels, 1, 1, 1, 1, 0, 0) +\r\n                    BatchNormActivation" +
+            "(C + 5, In(\"C\", C + 4), activation) +\r\n                    Concat(A + 1, In(\"B\"," +
+            " C + 5) + \",\" + In(\"B\", C + 3));\r\n            }\r\n            else\r\n            {" +
+            "\r\n                var groupCH = In(\"CHATT\", C + 3); // Channel Attention\r\n      " +
+            "          var groupSP = In(\"SPATT\", C + 3); // Spatial Attention\r\n              " +
+            "  var strSE = se ?\r\n                    GlobalAvgPooling(In(\"B\", C + 3), groupCH" +
+            ") +\r\n                    Convolution(1, groupCH + \"GAP\", DIV8(channels), 1, 1, 1" +
+            ", 1, 0, 0, false, groupCH) +\r\n                    BatchNormActivation(1, groupCH" +
+            " + In(\"C\", 1), activation, groupCH) +\r\n                    GlobalMaxPooling(In(\"" +
+            "B\", C + 3), groupCH) +\r\n                    Convolution(2, groupCH + \"GMP\", DIV8" +
+            "(channels), 1, 1, 1, 1, 0, 0, false, groupCH) +\r\n                    BatchNormAc" +
+            "tivation(2, groupCH + In(\"C\", 2), activation, groupCH) +\r\n                    Ad" +
+            "d(1, In(groupCH + \"B\", 1) + \",\" + In(groupCH + \"B\", 2), groupCH) +\r\n            " +
+            "        Convolution(3, groupCH + \"A1\", DIV8(channels), 1, 1, 1, 1, 0, 0, false, " +
+            "groupCH) +\r\n                    BatchNormActivation(3, groupCH + In(\"C\", 3), Act" +
+            "ivations.HardSigmoid, groupCH) +\r\n                    Multiply(In(\"B\", C + 3) + " +
+            "\",\" + In(groupCH + \"B\", 3), groupCH) +\r\n                    ReductionAvg(1, grou" +
+            "pCH + \"CM\", groupSP) +\r\n                    ReductionMax(1, groupCH + \"CM\", grou" +
+            "pSP) +\r\n                    Concat(1, In(groupSP + \"RAVG\", 1) + \",\" + In(groupSP" +
+            " + \"RMAX\", 1), groupSP) +\r\n                    Convolution(1, groupSP + In(\"CC\"," +
+            " 1), 1, 7, 7, 1, 1, 3, 3, false, groupSP) +\r\n                    BatchNormActiva" +
+            "tion(1, groupSP + In(\"C\", 1), Activations.HardSigmoid, groupSP) +\r\n             " +
+            "       Multiply(groupCH + \"CM,\" + groupSP + In(\"B\", 1), groupSP) +\r\n            " +
+            "        Concat(A + 1, In(\"LCC\", A) + \",\" + groupSP + \"CM\") :\r\n                  " +
+            "  Concat(A + 1, In(\"LCC\", A) + \",\" + In(\"B\", C + 3));\r\n\r\n                return\r" +
+            "\n                    Shuffle(A, In(\"CC\", A), shuffle) +\r\n                    Cha" +
+            "nnelSplitRatioLeft(A, In(\"SH\", A), 0.375f) + ChannelSplitRatioRight(A, In(\"SH\", " +
+            "A), 0.375f) +\r\n                    Convolution(C, In(\"CSRR\", A), DIV8((UInt64)((" +
             "2 * channels) * 0.375f)), 1, 1, 1, 1, 0, 0) +\r\n                    // BatchNorm(" +
             "C + 1, In(\"C\", C)) +\r\n                    BatchNormActivation(C + 1, In(\"C\", C)," +
             " activation) +\r\n                    DepthwiseConvolution(C + 1, In(\"B\", C + 1), " +
@@ -1248,301 +1251,301 @@ namespace Convnet.Properties {
             "      C++;\r\n                                }\r\n\r\n                               " +
             " CC++;\r\n                                channels += DIV8(p.GrowthRate);\r\n       " +
             "                     }\r\n\r\n                            if (g < p.Groups)\r\n       " +
-            "                     {\r\n                                channels = DIV8((UInt64)Sy" +
-            "stem.Math.Floor(2.0 * channels * p.Compression));\r\n\r\n                           " +
-            "     if (p.Dropout > 0)\r\n                                    blocks.Add(\r\n      " +
-            "                                  Convolution(C, In(\"CC\", CC), channels, 1, 1, 1" +
-            ", 1, 0, 0) +\r\n                                        Dropout(C, In(\"C\", C)) +\r\n" +
-            "                                        AvgPooling(g, In(\"D\", C), \"2,2\", \"2,2\", " +
-            "\"0,0\"));\r\n                                else\r\n                                " +
-            "    blocks.Add(\r\n                                        Convolution(C, \"CC\" + t" +
-            "o_string(CC), channels, 1, 1, 1, 1, 0, 0) +\r\n                                   " +
-            "     AvgPooling(g, In(\"C\", C), \"2,2\", \"2,2\", \"0,0\"));\r\n                         " +
-            "       C++;\r\n                                CC++;\r\n\r\n                          " +
-            "      if (p.Bottleneck)\r\n                                {\r\n                    " +
-            "                blocks.Add(\r\n                                        BatchNormAc" +
-            "tivation(C, In(\"P\", g), p.Activation) +\r\n                                       " +
-            " Convolution(C, In(\"B\", C), DIV8(4 * p.GrowthRate), 1, 1, 1, 1, 0, 0) +\r\n       " +
-            "                                 BatchNormActivation(C + 1, In(\"C\", C), p.Activa" +
-            "tion) +\r\n                                        Convolution(C + 1, In(\"B\", C + " +
-            "1), DIV8(p.GrowthRate), 3, 3, 1, 1, 1, 1) +\r\n                                   " +
-            "     (p.Dropout > 0 ? Dropout(C + 1, In(\"C\", C + 1)) + Concat(CC, In(\"B\", C) + \"" +
-            ",\" + In(\"D\", C + 1)) : Concat(CC, In(\"B\", C) + \",\" + In(\"C\", C + 1))));\r\n\r\n     " +
-            "                               C += 2;\r\n                                }\r\n     " +
-            "                           else\r\n                                {\r\n            " +
-            "                        blocks.Add(\r\n                                        Bat" +
-            "chNormActivation(C, In(\"P\", g), p.Activation) +\r\n                               " +
-            "         Convolution(C, In(\"B\", C), DIV8(p.GrowthRate), 3, 3, 1, 1, 1, 1) +\r\n   " +
-            "                                     (p.Dropout > 0 ? Dropout(C, In(\"C\", C)) + C" +
-            "oncat(CC, In(\"B\", C) + \",\" + In(\"D\", C)) : Concat(CC, In(\"B\", C) + \",\" + In(\"C\"," +
-            " C))));\r\n\r\n                                    C++;\r\n                           " +
-            "     }\r\n\r\n                                channels += DIV8(p.GrowthRate);\r\n     " +
-            "                       }\r\n                        }\r\n\r\n                        f" +
-            "oreach (var block in blocks)\r\n                            net += block;\r\n\r\n     " +
-            "                   net +=\r\n                            Convolution(C, In(\"CC\", C" +
-            "C), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + 1," +
-            " In(\"C\", C)) +\r\n                            GlobalAvgPooling(In(\"B\", C + 1)) +\r\n" +
-            "                            LogSoftmax(\"GAP\") +\r\n                            Cos" +
-            "t(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n            " +
-            "        }\r\n                    break;\r\n\r\n                case Scripts.efficientn" +
-            "etv2:\r\n                    {\r\n                        const Float width = 1.0f;\r" +
-            "\n                        var inputChannels = DIV8((UInt64)((Float)p.EfficientNet[0" +
-            "].Channels * width));\r\n                        var A = 1ul;\r\n                   " +
-            "     var C = 1ul;\r\n\r\n                        net +=\r\n                           " +
-            " Convolution(C, \"Input\", inputChannels, 3, 3, p.StrideHFirstConv, p.StrideWFirst" +
-            "Conv, 1, 1) +\r\n                            BatchNormActivation(C, In(\"C\", C), p." +
-            "Activation);\r\n\r\n                        var stage = 0ul;\r\n                      " +
-            "  var input = In(\"B\", C++);\r\n                        foreach (var rec in p.Effic" +
-            "ientNet)\r\n                        {\r\n                            var beginStage " +
-            "= stage < 3ul;\r\n                            var outputChannels = DIV8((UInt64)((Fl" +
-            "oat)rec.Channels * width));\r\n                            for (var n = 0ul; n < r" +
-            "ec.Iterations; n++)\r\n                            {\r\n                            " +
-            "    var stride = n == 0ul ? rec.Stride : 1ul;\r\n                                v" +
-            "ar identity = stride == 1ul && inputChannels == outputChannels;\r\n\r\n             " +
-            "                   var subblocks = beginStage ?\r\n                               " +
-            "     FusedMBConv(A, C, input, inputChannels, outputChannels, stride, rec.ExpandR" +
-            "atio, rec.SE, p.Activation) :\r\n                                    MBConv(A, C, " +
-            "input, inputChannels, outputChannels, stride, rec.ExpandRatio, rec.SE, p.Activat" +
-            "ion);\r\n\r\n                                foreach (var blk in subblocks)\r\n       " +
-            "                             net += blk;\r\n\r\n                                inpu" +
-            "tChannels = outputChannels;\r\n                                C += beginStage ? 1" +
-            "ul : 2ul;\r\n\r\n                                if (identity)\r\n                    " +
-            "            {\r\n                                    input = In(\"A\", A++);\r\n      " +
-            "                              C++;\r\n                                }\r\n         " +
-            "                       else\r\n                                    input = In(\"B\"," +
-            " C++);\r\n                            }\r\n                            stage++;\r\n   " +
-            "                     }\r\n\r\n                        net +=\r\n                      " +
-            "      Convolution(C, In(\"A\", A - 1), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n           " +
-            "                 BatchNormActivationDropout(C, In(\"C\", C), p.Activation) +\r\n    " +
-            "                        GlobalAvgPooling(In(\"B\", C)) +\r\n                        " +
-            "    LogSoftmax(\"GAP\") +\r\n                            Cost(\"LSM\", p.Dataset, p.Cl" +
-            "asses, \"CategoricalCrossEntropy\", 0.125f);\r\n                    }\r\n             " +
-            "       break;\r\n\r\n                case Scripts.mobilenetv3:\r\n                    " +
-            "{\r\n                        var se = p.SqueezeExcitation;\r\n                      " +
-            "  var W = p.Width * 16;\r\n\r\n                        net +=\r\n                     " +
-            "       Convolution(1, \"Input\", DIV8(W), 3, 3, p.StrideHFirstConv, p.StrideWFirst" +
-            "Conv, 1, 1) +\r\n                            BatchNormActivation(1, \"C1\", p.Activa" +
-            "tion);\r\n\r\n                        blocks.Add(\r\n                            Convo" +
-            "lution(2, \"B1\", DIV8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                            Ba" +
-            "tchNormActivation(2, \"C2\", p.Activation) +\r\n                            Depthwis" +
-            "eMixedConvolution(0, 3, \"B2\", 1, 1, p.HasBias) +\r\n                            Ba" +
-            "tchNormActivation(3, \"DC3\", p.Activation) +\r\n                            Convolu" +
-            "tion(4, \"B3\", DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                            BatchNor" +
-            "m(4, \"C4\"));\r\n\r\n                        var A = 1ul;\r\n                        va" +
-            "r C = 5ul;\r\n                        for (var g = 1ul; g <= p.Groups; g++)\r\n     " +
-            "                   {\r\n                            var mix = g - 1ul;\r\n\r\n        " +
-            "                    if (g > 1)\r\n                            {\r\n                 " +
-            "               W *= 2;\r\n\r\n                                var group = In(\"SE\", C" +
-            " + 1);\r\n                                var strSE =\r\n                           " +
-            "         se ? GlobalAvgPooling(In(\"B\", C + 1), group) +\r\n                       " +
-            "             Convolution(1, group + \"GAP\", DIV8((6 * W) / 4), 1, 1, 1, 1, 0, 0, " +
-            "false, group) +\r\n                                    BatchNormActivation(1, grou" +
-            "p + \"C1\", (p.Activation == Activations.FRelu ? Activations.HardSwish : p.Activat" +
-            "ion), group) +\r\n                                    Convolution(2, group + \"B1\"," +
-            " DIV8(6 * W), 1, 1, 1, 1, 0, 0, false, group) +\r\n                               " +
-            "     BatchNormActivation(2, group + \"C2\", Activations.HardSigmoid, group) +\r\n   " +
-            "                                 Multiply(In(\"B\", C + 1) + \",\" + group + \"B2\", g" +
-            "roup) +\r\n                                    Convolution(C + 2, group + \"CM\", DI" +
-            "V8(W), 1, 1, 1, 1, 0, 0) :\r\n                                    Convolution(C + " +
-            "2, In(\"B\", C + 1), DIV8(W), 1, 1, 1, 1, 0, 0);\r\n\r\n                              " +
-            "  blocks.Add(\r\n                                    Convolution(C, In(\"A\", A), DI" +
-            "V8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                                    BatchNormAct" +
-            "ivation(C, In(\"C\", C), p.Activation) +\r\n                                    Dept" +
-            "hwiseMixedConvolution(1ul, C + 1, In(\"B\", C), 2, 2, p.HasBias) +\r\n              " +
-            "                      BatchNormActivation(C + 1, In(\"DC\", C + 1), p.Activation) " +
-            "+\r\n                                    strSE +\r\n                                " +
-            "    BatchNorm(C + 2, In(\"C\", C + 2)));\r\n\r\n                                C += 3" +
-            ";\r\n                            }\r\n\r\n                            for (var i = 1ul" +
-            "; i < p.Iterations; i++)\r\n                            {\r\n                       " +
-            "         var strOutputLayer = (i == 1 && g > 1) ? In(\"B\", C - 1) : (i == 1 && g " +
-            "== 1) ? In(\"B\", 4) : In(\"A\", A);\r\n\r\n                                var group = " +
-            "In(\"SE\", C + 1);\r\n\r\n                                var strSE =\r\n               " +
-            "                     se ? GlobalAvgPooling(In(\"B\", C + 1), group) +\r\n           " +
-            "                         Convolution(1, group + \"GAP\", DIV8((6 * W) / 4), 1, 1, " +
-            "1, 1, 0, 0, false, group) +\r\n                                    BatchNormActiva" +
-            "tion(1, group + \"C1\", (p.Activation == Activations.FRelu ? Activations.HardSwish" +
-            " : p.Activation), group) +\r\n                                    Convolution(2, g" +
-            "roup + \"B1\", DIV8(6 * W), 1, 1, 1, 1, 0, 0, false, group) +\r\n                   " +
-            "                 BatchNormActivation(2, group + \"C2\", Activations.HardSigmoid, g" +
-            "roup) +\r\n                                    Multiply(In(\"B\", C + 1) + \",\" + gro" +
-            "up + \"B2\", group) +\r\n                                    Convolution(C + 2, grou" +
-            "p + \"CM\", DIV8(W), 1, 1, 1, 1, 0, 0) :\r\n                                    Conv" +
-            "olution(C + 2, In(\"B\", C + 1), DIV8(W), 1, 1, 1, 1, 0, 0);\r\n\r\n                  " +
-            "              blocks.Add(\r\n                                    Convolution(C, st" +
-            "rOutputLayer, DIV8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                                " +
-            "    BatchNormActivation(C, In(\"C\", C), p.Activation) +\r\n                        " +
-            "            DepthwiseMixedConvolution(1ul, C + 1, In(\"B\", C), 1, 1, p.HasBias) +" +
-            "\r\n                                    BatchNormActivation(C + 1, In(\"DC\", C + 1)" +
-            ", p.Activation) +\r\n                                    strSE +\r\n                " +
-            "                    BatchNorm(C + 2, In(\"C\", C + 2)) +\r\n                        " +
-            "            DropPathAdd(A + 1, In(\"B\", C + 2) + \",\" + strOutputLayer));\r\n\r\n     " +
-            "                           A++;\r\n                                C += 3;\r\n      " +
-            "                      }\r\n                        }\r\n\r\n                        fo" +
-            "reach (var block in blocks)\r\n                            net += block;\r\n\r\n      " +
-            "                  net +=\r\n                            BatchNormActivation(C, In(" +
-            "\"A\", A), p.Activation) +\r\n                            Convolution(C + 1, In(\"B\"," +
-            " C), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + 1" +
-            ", In(\"C\", C + 1)) +\r\n                            GlobalAvgPooling(In(\"B\", C + 1)" +
-            ") +\r\n                            LogSoftmax(\"GAP\") +\r\n                          " +
-            "  Cost(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n       " +
-            "             }\r\n                    break;\r\n\r\n                case Scripts.resne" +
-            "t:\r\n                    {\r\n                        var bn = p.Bottleneck ? 1ul :" +
-            " 0ul;\r\n                        const Float K = 2.0f;\r\n                        va" +
-            "r W = p.Width * 16;\r\n                        var A = 1ul;\r\n                     " +
-            "   var C = 5ul;\r\n\r\n                        net += Convolution(1, \"Input\", DIV8(W" +
-            "), 3, 3, p.StrideHFirstConv, p.StrideWFirstConv, 1, 1);\r\n\r\n                     " +
-            "   if (p.Bottleneck)\r\n                        {\r\n                            blo" +
-            "cks.Add(\r\n                                BatchNormActivation(1, \"C1\", p.Activat" +
-            "ion) +\r\n                                Convolution(2, \"B1\", DIV8(W), 1, 1, 1, 1" +
-            ", 0, 0) +\r\n                                BatchNormActivation(2, \"C2\", p.Activa" +
-            "tion) +\r\n                                Convolution(3, \"B2\", DIV8((UInt64)(K * W " +
-            "/ 4)), 3, 3, 1, 1, 1, 1) +\r\n                                (p.Dropout > 0 ? Bat" +
-            "chNormActivationDropout(3, \"C3\", p.Activation) : BatchNormActivation(3, \"C3\", p." +
-            "Activation)) +\r\n                                Convolution(4, \"B3\", DIV8(W), 1," +
-            " 1, 1, 1, 0, 0) +\r\n                                Convolution(5, \"B1\", DIV8(W)," +
-            " 1, 1, 1, 1, 0, 0) +\r\n                                Add(1, \"C4,C5\"));\r\n\r\n     " +
-            "                       C = 6;\r\n                        }\r\n                      " +
-            "  else\r\n                        {\r\n                            blocks.Add(\r\n    " +
-            "                            BatchNormActivation(1, \"C1\", p.Activation) +\r\n      " +
-            "                          Convolution(2, \"B1\", DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n   " +
-            "                             (p.Dropout > 0 ? BatchNormActivationDropout(2, \"C2\"" +
-            ", p.Activation) : BatchNormActivation(2, \"C2\", p.Activation)) +\r\n               " +
-            "                 Convolution(3, \"B2\", DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n            " +
-            "                    Convolution(4, \"B1\", DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n         " +
-            "                       Add(1, \"C3,C4\"));\r\n                        }\r\n\r\n         " +
-            "               for (var g = 0ul; g < p.Groups; g++)\r\n                        {\r\n" +
-            "                            if (g > 0)\r\n                            {\r\n         " +
-            "                       W *= 2;\r\n\r\n                                var strChannel" +
-            "ZeroPad = p.ChannelZeroPad ?\r\n                                    AvgPooling(g, " +
-            "In(\"A\", A)) +\r\n                                    \"[CZP\" + to_string(g) + \"]\" +" +
-            " nwl + \"Type=ChannelZeroPad\" + nwl + \"Inputs=\" + In(\"P\", g) + nwl + \"Channels=\" " +
-            "+ to_string(W) + nwl + nwl +\r\n                                    DropPathAdd(A " +
-            "+ 1, In(\"C\", C + 1 + bn) + \",\" + In(\"CZP\", g)) :\r\n                              " +
-            "      AvgPooling(g, In(\"B\", C)) +\r\n                                    Convoluti" +
-            "on(C + 2 + bn, In(\"P\", g), DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                       " +
-            "             DropPathAdd(A + 1, In(\"C\", C + 1 + bn) + \",\" + In(\"C\", C + 2 + bn))" +
-            ";\r\n\r\n                                if (p.Bottleneck)\r\n                        " +
-            "        {\r\n                                    blocks.Add(\r\n                    " +
-            "                    BatchNormActivation(C, In(\"A\", A), p.Activation) +\r\n        " +
-            "                                Convolution(C, In(\"B\", C), DIV8(W), 1, 1, 1, 1, " +
-            "0, 0) +\r\n                                        BatchNormActivation(C + 1, In(\"" +
-            "C\", C), p.Activation) +\r\n                                        Convolution(C +" +
-            " 1, In(\"B\", C + 1), DIV8(W), 3, 3, 2, 2, 1, 1) +\r\n                              " +
-            "          (p.Dropout > 0 ? BatchNormActivationDropout(C + 2, In(\"C\", C + 1), p.A" +
-            "ctivation) : BatchNormActivation(C + 2, In(\"C\", C + 1), p.Activation)) +\r\n      " +
-            "                                  Convolution(C + 2, In(\"B\", C + 2), DIV8(W), 1," +
-            " 1, 1, 1, 0, 0) +\r\n                                        strChannelZeroPad);\r\n" +
-            "                                }\r\n                                else\r\n       " +
-            "                         {\r\n                                    blocks.Add(\r\n   " +
-            "                                     BatchNormActivation(C, In(\"A\", A), p.Activa" +
-            "tion) +\r\n                                        Convolution(C, In(\"B\", C), DIV8" +
-            "(W), 3, 3, 2, 2, 1, 1) +\r\n                                        (p.Dropout > 0" +
-            " ? BatchNormActivationDropout(C + 1, In(\"C\", C), p.Activation) : BatchNormActiva" +
-            "tion(C + 1, In(\"C\", C), p.Activation)) +\r\n                                      " +
-            "  Convolution(C + 1, In(\"B\", C + 1), DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n             " +
-            "                           strChannelZeroPad);\r\n                                " +
-            "}\r\n\r\n                                A++;\r\n                                C += " +
-            "p.ChannelZeroPad ? 2 + bn : 3 + bn;\r\n                            }\r\n\r\n          " +
-            "                  for (var i = 1ul; i < p.Iterations; i++)\r\n                    " +
-            "        {\r\n                                if (p.Bottleneck)\r\n                  " +
-            "              {\r\n                                    blocks.Add(\r\n              " +
-            "                          BatchNormActivation(C, In(\"A\", A), p.Activation) +\r\n  " +
-            "                                      Convolution(C, In(\"B\", C), DIV8(W), 1, 1, " +
-            "1, 1, 0, 0) +\r\n                                        BatchNormActivation(C + 1" +
-            ", In(\"C\", C), p.Activation) +\r\n                                        Convoluti" +
-            "on(C + 1, In(\"B\", C + 1), DIV8((UInt64)(K * W / 4)), 3, 3, 1, 1, 1, 1) +\r\n        " +
-            "                                (p.Dropout > 0 ? BatchNormActivationDropout(C + " +
-            "2, In(\"C\", C + 1), p.Activation) : BatchNormActivation(C + 2, In(\"C\", C + 1), p." +
-            "Activation)) +\r\n                                        Convolution(C + 2, In(\"B" +
-            "\", C + 2), DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                                       " +
-            " DropPathAdd(A + 1, In(\"C\", C + 2) + \",\" + In(\"A\", A)));\r\n\r\n                    " +
-            "                C += 3;\r\n                                }\r\n                    " +
-            "            else\r\n                                {\r\n                           " +
-            "         blocks.Add(\r\n                                        BatchNormActivatio" +
-            "n(C, In(\"A\", A), p.Activation) +\r\n                                        Convol" +
-            "ution(C, In(\"B\", C), DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n                             " +
-            "           (p.Dropout > 0 ? BatchNormActivationDropout(C + 1, In(\"C\", C), p.Acti" +
-            "vation) : BatchNormActivation(C + 1, In(\"C\", C), p.Activation)) +\r\n             " +
-            "                           Convolution(C + 1, In(\"B\", C + 1), DIV8(W), 3, 3, 1, " +
-            "1, 1, 1) +\r\n                                        DropPathAdd(A + 1, In(\"C\", C" +
-            " + 1) + \",\" + In(\"A\", A)));\r\n\r\n                                    C += 2;\r\n    " +
-            "                            }\r\n                                A++;\r\n           " +
-            "                 }\r\n                        }\r\n\r\n                        foreach" +
-            " (var block in blocks)\r\n                            net += block;\r\n\r\n           " +
-            "             net +=\r\n                            BatchNormActivation(C, In(\"A\", " +
-            "A), p.Activation) +\r\n                            Convolution(C + 1, In(\"B\", C), " +
-            "p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + 1, In(" +
-            "\"C\", C + 1)) +\r\n                            GlobalAvgPooling(In(\"B\", C + 1)) +\r\n" +
-            "                            LogSoftmax(\"GAP\") +\r\n                            Cos" +
-            "t(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n            " +
-            "        }\r\n                    break;\r\n\r\n                case Scripts.shufflenet" +
-            "v2:\r\n                    {\r\n                        var channels = DIV8(p.Width " +
-            "* 16);\r\n\r\n                        net +=\r\n                            Convolutio" +
-            "n(1, \"Input\", channels, 3, 3, p.StrideHFirstConv, p.StrideWFirstConv, 1, 1) +\r\n " +
-            "                           BatchNormActivation(1, \"C1\", p.Activation) +\r\n       " +
-            "                     Convolution(2, \"B1\", channels, 1, 1, 1, 1, 0, 0) +\r\n       " +
-            "                     BatchNormActivation(2, \"C2\", p.Activation) +\r\n             " +
-            "               DepthwiseConvolution(3, \"B2\", 1, 3, 3, 1, 1, 1, 1) +\r\n           " +
-            "                 BatchNorm(3, \"DC3\") +\r\n                            Convolution(" +
-            "4, \"B3\", channels, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNormAct" +
-            "ivation(4, \"C4\", p.Activation) +\r\n                            Convolution(5, \"B1" +
-            "\", channels, 1, 1, 1, 1, 0, 0) +\r\n                            Concat(1, \"C5,B4\")" +
-            ";\r\n\r\n                        var C = 6ul;\r\n                        var A = 1ul;\r" +
-            "\n                        var subsample = false;\r\n                        foreach" +
-            " (var rec in p.ShuffleNet)\r\n                        {\r\n                         " +
-            "   if (subsample)\r\n                            {\r\n                              " +
-            "  channels *= 2;\r\n                                net += InvertedResidual(A++, C" +
-            ", channels, rec.Kernel, rec.Pad, true, rec.Shuffle, rec.SE, p.Activation);\r\n    " +
-            "                            C += 5;\r\n                            }\r\n            " +
-            "                for (var n = 0ul; n < rec.Iterations; n++)\r\n                    " +
-            "        {\r\n                                net += InvertedResidual(A++, C, chann" +
-            "els, rec.Kernel, rec.Pad, false, rec.Shuffle, rec.SE, p.Activation);\r\n          " +
-            "                      C += 3;\r\n                            }\r\n                  " +
-            "          subsample = true;\r\n                        }\r\n\r\n                      " +
-            "  net +=\r\n                            Convolution(C, In(\"CC\", A), p.Classes, 1, " +
-            "1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + 1, In(\"C\", C)) +\r\n  " +
-            "                          GlobalAvgPooling(In(\"B\", C + 1)) +\r\n                  " +
+            "                     {\r\n                                channels = DIV8((UInt64)" +
+            "System.Math.Floor(2.0 * channels * p.Compression));\r\n\r\n                         " +
+            "       if (p.Dropout > 0)\r\n                                    blocks.Add(\r\n    " +
+            "                                    Convolution(C, In(\"CC\", CC), channels, 1, 1," +
+            " 1, 1, 0, 0) +\r\n                                        Dropout(C, In(\"C\", C)) +" +
+            "\r\n                                        AvgPooling(g, In(\"D\", C), \"2,2\", \"2,2\"" +
+            ", \"0,0\"));\r\n                                else\r\n                              " +
+            "      blocks.Add(\r\n                                        Convolution(C, \"CC\" +" +
+            " to_string(CC), channels, 1, 1, 1, 1, 0, 0) +\r\n                                 " +
+            "       AvgPooling(g, In(\"C\", C), \"2,2\", \"2,2\", \"0,0\"));\r\n                       " +
+            "         C++;\r\n                                CC++;\r\n\r\n                        " +
+            "        if (p.Bottleneck)\r\n                                {\r\n                  " +
+            "                  blocks.Add(\r\n                                        BatchNorm" +
+            "Activation(C, In(\"P\", g), p.Activation) +\r\n                                     " +
+            "   Convolution(C, In(\"B\", C), DIV8(4 * p.GrowthRate), 1, 1, 1, 1, 0, 0) +\r\n     " +
+            "                                   BatchNormActivation(C + 1, In(\"C\", C), p.Acti" +
+            "vation) +\r\n                                        Convolution(C + 1, In(\"B\", C " +
+            "+ 1), DIV8(p.GrowthRate), 3, 3, 1, 1, 1, 1) +\r\n                                 " +
+            "       (p.Dropout > 0 ? Dropout(C + 1, In(\"C\", C + 1)) + Concat(CC, In(\"B\", C) +" +
+            " \",\" + In(\"D\", C + 1)) : Concat(CC, In(\"B\", C) + \",\" + In(\"C\", C + 1))));\r\n\r\n   " +
+            "                                 C += 2;\r\n                                }\r\n   " +
+            "                             else\r\n                                {\r\n          " +
+            "                          blocks.Add(\r\n                                        B" +
+            "atchNormActivation(C, In(\"P\", g), p.Activation) +\r\n                             " +
+            "           Convolution(C, In(\"B\", C), DIV8(p.GrowthRate), 3, 3, 1, 1, 1, 1) +\r\n " +
+            "                                       (p.Dropout > 0 ? Dropout(C, In(\"C\", C)) +" +
+            " Concat(CC, In(\"B\", C) + \",\" + In(\"D\", C)) : Concat(CC, In(\"B\", C) + \",\" + In(\"C" +
+            "\", C))));\r\n\r\n                                    C++;\r\n                         " +
+            "       }\r\n\r\n                                channels += DIV8(p.GrowthRate);\r\n   " +
+            "                         }\r\n                        }\r\n\r\n                       " +
+            " foreach (var block in blocks)\r\n                            net += block;\r\n\r\n   " +
+            "                     net +=\r\n                            Convolution(C, In(\"CC\"," +
+            " CC), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + " +
+            "1, In(\"C\", C)) +\r\n                            GlobalAvgPooling(In(\"B\", C + 1)) +" +
+            "\r\n                            LogSoftmax(\"GAP\") +\r\n                            C" +
+            "ost(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n          " +
+            "          }\r\n                    break;\r\n\r\n                case Scripts.efficien" +
+            "tnetv2:\r\n                    {\r\n                        const Float width = 1.0f" +
+            ";\r\n                        var inputChannels = DIV8((UInt64)((Float)p.EfficientN" +
+            "et[0].Channels * width));\r\n                        var A = 1ul;\r\n               " +
+            "         var C = 1ul;\r\n\r\n                        net +=\r\n                       " +
+            "     Convolution(C, \"Input\", inputChannels, 3, 3, p.StrideHFirstConv, p.StrideWF" +
+            "irstConv, 1, 1) +\r\n                            BatchNormActivation(C, In(\"C\", C)" +
+            ", p.Activation);\r\n\r\n                        var stage = 0ul;\r\n                  " +
+            "      var input = In(\"B\", C++);\r\n                        foreach (var rec in p.E" +
+            "fficientNet)\r\n                        {\r\n                            var beginSt" +
+            "age = stage < 3ul;\r\n                            var outputChannels = DIV8((UInt6" +
+            "4)((Float)rec.Channels * width));\r\n                            for (var n = 0ul;" +
+            " n < rec.Iterations; n++)\r\n                            {\r\n                      " +
+            "          var stride = n == 0ul ? rec.Stride : 1ul;\r\n                           " +
+            "     var identity = stride == 1ul && inputChannels == outputChannels;\r\n\r\n       " +
+            "                         var subblocks = beginStage ?\r\n                         " +
+            "           FusedMBConv(A, C, input, inputChannels, outputChannels, stride, rec.E" +
+            "xpandRatio, rec.SE, p.Activation) :\r\n                                    MBConv(" +
+            "A, C, input, inputChannels, outputChannels, stride, rec.ExpandRatio, rec.SE, p.A" +
+            "ctivation);\r\n\r\n                                foreach (var blk in subblocks)\r\n " +
+            "                                   net += blk;\r\n\r\n                              " +
+            "  inputChannels = outputChannels;\r\n                                C += beginSta" +
+            "ge ? 1ul : 2ul;\r\n\r\n                                if (identity)\r\n              " +
+            "                  {\r\n                                    input = In(\"A\", A++);\r\n" +
+            "                                    C++;\r\n                                }\r\n   " +
+            "                             else\r\n                                    input = I" +
+            "n(\"B\", C++);\r\n                            }\r\n                            stage++" +
+            ";\r\n                        }\r\n\r\n                        net +=\r\n                " +
+            "            Convolution(C, In(\"A\", A - 1), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n     " +
+            "                       BatchNormActivationDropout(C, In(\"C\", C), p.Activation) +" +
+            "\r\n                            GlobalAvgPooling(In(\"B\", C)) +\r\n                  " +
             "          LogSoftmax(\"GAP\") +\r\n                            Cost(\"LSM\", p.Dataset" +
             ", p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n                    }\r\n       " +
-            "             break;\r\n            }\r\n\r\n            return net;\r\n        }\r\n\r\n\r\n  " +
-            "      const string Framework = \"net11.0\";\r\n#if DEBUG\r\n        const string Mode " +
-            "= \"Debug\";\r\n#else\r\n        const string Mode = \"Release\";\r\n#endif\r\n\r\n        pub" +
-            "lic static string StorageDirectory { get; } = Path.Combine(Environment.GetFolder" +
-            "Path(RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? Environment.SpecialFo" +
-            "lder.MyDocuments : Environment.SpecialFolder.UserProfile), \"convnet\");\r\n        " +
-            "public static string ScriptsDirectory { get; } = Path.Combine(StorageDirectory, " +
-            "\"scripts\");\r\n        public static string ScriptPath { get; } = Path.Combine(Scr" +
-            "iptsDirectory, \"bin\", Mode, Framework);\r\n\r\n        static void Main()\r\n        {" +
-            "\r\n            var script = Generate(new ScriptParameters()\r\n            {\r\n     " +
-            "           Script = Scripts.resnet,\r\n                Activation = Activations.Re" +
-            "lu,\r\n                Dataset = Datasets.cifar10,\r\n                MeanStdNormali" +
-            "zation = true,\r\n                H = 32,\r\n                W = 32,\r\n              " +
-            "  PadH = 4,\r\n                PadW = 4,\r\n                MirrorPad = false,\r\n    " +
-            "            StrideHFirstConv = 1,\r\n                StrideWFirstConv = 1,\r\n      " +
-            "          WeightsFiller = Fillers.HeNormal,\r\n                WeightsFillerMode =" +
-            " FillerModes.In,\r\n                WeightsGain = 1f,\r\n                WeightsScal" +
-            "e = 0.05f,\r\n                WeightsLRM = 1f,\r\n                WeightsWDM = 1f,\r\n" +
-            "                HasBias = false,\r\n                BiasesFiller = Fillers.Constan" +
-            "t,\r\n                BiasesFillerMode = FillerModes.In,\r\n                BiasesGa" +
-            "in = 1f,\r\n                BiasesScale = 0f,\r\n                BiasesLRM = 1f,\r\n  " +
-            "              BiasesWDM = 1f,\r\n                BatchNormMomentum = 0.995f,\r\n    " +
-            "            BatchNormEps = 0.0001f,\r\n                BatchNormScaling = false,\r\n" +
-            "                Alpha = 0f,\r\n                Beta = 0f,\r\n                Groups " +
-            "= 3,\r\n                Iterations = 2,\r\n                Width = 6,\r\n             " +
-            "   GrowthRate = 12,\r\n                Bottleneck = false,\r\n                Dropou" +
-            "t = 0f,\r\n                Compression = 0f,\r\n                SqueezeExcitation = " +
-            "true,\r\n                ChannelZeroPad = true,\r\n                DepthDrop = 0.0f," +
-            "\r\n                FixedDepthDrop = false,\r\n                EfficientNet = [new(1" +
-            ", 24, 2, 1, false), new(4, 48, 4, 2, false), new(4, 64, 4, 2, false), new(4, 128" +
-            ", 6, 2, true), new(6, 160, 9, 1, true), new(6, 256, 15, 2, true)],\r\n            " +
-            "    ShuffleNet = [new(7, 3, 1, 2, false), new(7, 3, 1, 2, true), new(7, 3, 1, 2," +
-            " true)]\r\n            });\r\n\r\n            var fileInfo = new FileInfo(Path.Combine" +
-            "(ScriptPath, @\"script.txt\"));\r\n\r\n            if (fileInfo.Directory != null)\r\n  " +
-            "          {\r\n                if (!fileInfo.Directory.Exists)\r\n                  " +
-            "  fileInfo.Directory.Create();\r\n\r\n                var streamWriter = fileInfo.Cr" +
-            "eateText();\r\n                streamWriter.AutoFlush = true;\r\n                str" +
-            "eamWriter.Write(script);\r\n                streamWriter.Close();\r\n               " +
-            " streamWriter.Dispose();\r\n            }\r\n        }\r\n    }\r\n}\r\n")]
+            "             break;\r\n\r\n                case Scripts.mobilenetv3:\r\n              " +
+            "      {\r\n                        var se = p.SqueezeExcitation;\r\n                " +
+            "        var W = p.Width * 16;\r\n\r\n                        net +=\r\n               " +
+            "             Convolution(1, \"Input\", DIV8(W), 3, 3, p.StrideHFirstConv, p.Stride" +
+            "WFirstConv, 1, 1) +\r\n                            BatchNormActivation(1, \"C1\", p." +
+            "Activation);\r\n\r\n                        blocks.Add(\r\n                           " +
+            " Convolution(2, \"B1\", DIV8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                        " +
+            "    BatchNormActivation(2, \"C2\", p.Activation) +\r\n                            De" +
+            "pthwiseMixedConvolution(0, 3, \"B2\", 1, 1, p.HasBias) +\r\n                        " +
+            "    BatchNormActivation(3, \"DC3\", p.Activation) +\r\n                            C" +
+            "onvolution(4, \"B3\", DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                            Ba" +
+            "tchNorm(4, \"C4\"));\r\n\r\n                        var A = 1ul;\r\n                    " +
+            "    var C = 5ul;\r\n                        for (var g = 1ul; g <= p.Groups; g++)\r" +
+            "\n                        {\r\n                            var mix = g - 1ul;\r\n\r\n  " +
+            "                          if (g > 1)\r\n                            {\r\n           " +
+            "                     W *= 2;\r\n\r\n                                var group = In(\"" +
+            "SE\", C + 1);\r\n                                var strSE =\r\n                     " +
+            "               se ? GlobalAvgPooling(In(\"B\", C + 1), group) +\r\n                 " +
+            "                   Convolution(1, group + \"GAP\", DIV8((6 * W) / 4), 1, 1, 1, 1, " +
+            "0, 0, false, group) +\r\n                                    BatchNormActivation(1" +
+            ", group + \"C1\", (p.Activation == Activations.FRelu ? Activations.HardSwish : p.A" +
+            "ctivation), group) +\r\n                                    Convolution(2, group +" +
+            " \"B1\", DIV8(6 * W), 1, 1, 1, 1, 0, 0, false, group) +\r\n                         " +
+            "           BatchNormActivation(2, group + \"C2\", Activations.HardSigmoid, group) " +
+            "+\r\n                                    Multiply(In(\"B\", C + 1) + \",\" + group + \"" +
+            "B2\", group) +\r\n                                    Convolution(C + 2, group + \"C" +
+            "M\", DIV8(W), 1, 1, 1, 1, 0, 0) :\r\n                                    Convolutio" +
+            "n(C + 2, In(\"B\", C + 1), DIV8(W), 1, 1, 1, 1, 0, 0);\r\n\r\n                        " +
+            "        blocks.Add(\r\n                                    Convolution(C, In(\"A\", " +
+            "A), DIV8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                                    BatchN" +
+            "ormActivation(C, In(\"C\", C), p.Activation) +\r\n                                  " +
+            "  DepthwiseMixedConvolution(1ul, C + 1, In(\"B\", C), 2, 2, p.HasBias) +\r\n        " +
+            "                            BatchNormActivation(C + 1, In(\"DC\", C + 1), p.Activa" +
+            "tion) +\r\n                                    strSE +\r\n                          " +
+            "          BatchNorm(C + 2, In(\"C\", C + 2)));\r\n\r\n                                " +
+            "C += 3;\r\n                            }\r\n\r\n                            for (var i" +
+            " = 1ul; i < p.Iterations; i++)\r\n                            {\r\n                 " +
+            "               var strOutputLayer = (i == 1 && g > 1) ? In(\"B\", C - 1) : (i == 1" +
+            " && g == 1) ? In(\"B\", 4) : In(\"A\", A);\r\n\r\n                                var gr" +
+            "oup = In(\"SE\", C + 1);\r\n\r\n                                var strSE =\r\n         " +
+            "                           se ? GlobalAvgPooling(In(\"B\", C + 1), group) +\r\n     " +
+            "                               Convolution(1, group + \"GAP\", DIV8((6 * W) / 4), " +
+            "1, 1, 1, 1, 0, 0, false, group) +\r\n                                    BatchNorm" +
+            "Activation(1, group + \"C1\", (p.Activation == Activations.FRelu ? Activations.Har" +
+            "dSwish : p.Activation), group) +\r\n                                    Convolutio" +
+            "n(2, group + \"B1\", DIV8(6 * W), 1, 1, 1, 1, 0, 0, false, group) +\r\n             " +
+            "                       BatchNormActivation(2, group + \"C2\", Activations.HardSigm" +
+            "oid, group) +\r\n                                    Multiply(In(\"B\", C + 1) + \",\"" +
+            " + group + \"B2\", group) +\r\n                                    Convolution(C + 2" +
+            ", group + \"CM\", DIV8(W), 1, 1, 1, 1, 0, 0) :\r\n                                  " +
+            "  Convolution(C + 2, In(\"B\", C + 1), DIV8(W), 1, 1, 1, 1, 0, 0);\r\n\r\n            " +
+            "                    blocks.Add(\r\n                                    Convolution" +
+            "(C, strOutputLayer, DIV8(6 * W), 1, 1, 1, 1, 0, 0) +\r\n                          " +
+            "          BatchNormActivation(C, In(\"C\", C), p.Activation) +\r\n                  " +
+            "                  DepthwiseMixedConvolution(1ul, C + 1, In(\"B\", C), 1, 1, p.HasB" +
+            "ias) +\r\n                                    BatchNormActivation(C + 1, In(\"DC\", " +
+            "C + 1), p.Activation) +\r\n                                    strSE +\r\n          " +
+            "                          BatchNorm(C + 2, In(\"C\", C + 2)) +\r\n                  " +
+            "                  DropPathAdd(A + 1, In(\"B\", C + 2) + \",\" + strOutputLayer));\r\n\r" +
+            "\n                                A++;\r\n                                C += 3;\r\n" +
+            "                            }\r\n                        }\r\n\r\n                    " +
+            "    foreach (var block in blocks)\r\n                            net += block;\r\n\r\n" +
+            "                        net +=\r\n                            BatchNormActivation(" +
+            "C, In(\"A\", A), p.Activation) +\r\n                            Convolution(C + 1, I" +
+            "n(\"B\", C), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm" +
+            "(C + 1, In(\"C\", C + 1)) +\r\n                            GlobalAvgPooling(In(\"B\", " +
+            "C + 1)) +\r\n                            LogSoftmax(\"GAP\") +\r\n                    " +
+            "        Cost(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n " +
+            "                   }\r\n                    break;\r\n\r\n                case Scripts" +
+            ".resnet:\r\n                    {\r\n                        var bn = p.Bottleneck ?" +
+            " 1ul : 0ul;\r\n                        const Float K = 2.0f;\r\n                    " +
+            "    var W = p.Width * 16;\r\n                        var A = 1ul;\r\n               " +
+            "         var C = 5ul;\r\n\r\n                        net += Convolution(1, \"Input\", " +
+            "DIV8(W), 3, 3, p.StrideHFirstConv, p.StrideWFirstConv, 1, 1);\r\n\r\n               " +
+            "         if (p.Bottleneck)\r\n                        {\r\n                         " +
+            "   blocks.Add(\r\n                                BatchNormActivation(1, \"C1\", p.A" +
+            "ctivation) +\r\n                                Convolution(2, \"B1\", DIV8(W), 1, 1" +
+            ", 1, 1, 0, 0) +\r\n                                BatchNormActivation(2, \"C2\", p." +
+            "Activation) +\r\n                                Convolution(3, \"B2\", DIV8((UInt64" +
+            ")(K * W / 4)), 3, 3, 1, 1, 1, 1) +\r\n                                (p.Dropout >" +
+            " 0 ? BatchNormActivationDropout(3, \"C3\", p.Activation) : BatchNormActivation(3, " +
+            "\"C3\", p.Activation)) +\r\n                                Convolution(4, \"B3\", DIV" +
+            "8(W), 1, 1, 1, 1, 0, 0) +\r\n                                Convolution(5, \"B1\", " +
+            "DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                                Add(1, \"C4,C5\"));\r" +
+            "\n\r\n                            C = 6;\r\n                        }\r\n              " +
+            "          else\r\n                        {\r\n                            blocks.Ad" +
+            "d(\r\n                                BatchNormActivation(1, \"C1\", p.Activation) +" +
+            "\r\n                                Convolution(2, \"B1\", DIV8(W), 3, 3, 1, 1, 1, 1" +
+            ") +\r\n                                (p.Dropout > 0 ? BatchNormActivationDropout" +
+            "(2, \"C2\", p.Activation) : BatchNormActivation(2, \"C2\", p.Activation)) +\r\n       " +
+            "                         Convolution(3, \"B2\", DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n    " +
+            "                            Convolution(4, \"B1\", DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n " +
+            "                               Add(1, \"C3,C4\"));\r\n                        }\r\n\r\n " +
+            "                       for (var g = 0ul; g < p.Groups; g++)\r\n                   " +
+            "     {\r\n                            if (g > 0)\r\n                            {\r\n " +
+            "                               W *= 2;\r\n\r\n                                var st" +
+            "rChannelZeroPad = p.ChannelZeroPad ?\r\n                                    AvgPoo" +
+            "ling(g, In(\"A\", A)) +\r\n                                    \"[CZP\" + to_string(g)" +
+            " + \"]\" + nwl + \"Type=ChannelZeroPad\" + nwl + \"Inputs=\" + In(\"P\", g) + nwl + \"Cha" +
+            "nnels=\" + to_string(W) + nwl + nwl +\r\n                                    DropPa" +
+            "thAdd(A + 1, In(\"C\", C + 1 + bn) + \",\" + In(\"CZP\", g)) :\r\n                      " +
+            "              AvgPooling(g, In(\"B\", C)) +\r\n                                    C" +
+            "onvolution(C + 2 + bn, In(\"P\", g), DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n               " +
+            "                     DropPathAdd(A + 1, In(\"C\", C + 1 + bn) + \",\" + In(\"C\", C + " +
+            "2 + bn));\r\n\r\n                                if (p.Bottleneck)\r\n                " +
+            "                {\r\n                                    blocks.Add(\r\n            " +
+            "                            BatchNormActivation(C, In(\"A\", A), p.Activation) +\r\n" +
+            "                                        Convolution(C, In(\"B\", C), DIV8(W), 1, 1" +
+            ", 1, 1, 0, 0) +\r\n                                        BatchNormActivation(C +" +
+            " 1, In(\"C\", C), p.Activation) +\r\n                                        Convolu" +
+            "tion(C + 1, In(\"B\", C + 1), DIV8(W), 3, 3, 2, 2, 1, 1) +\r\n                      " +
+            "                  (p.Dropout > 0 ? BatchNormActivationDropout(C + 2, In(\"C\", C +" +
+            " 1), p.Activation) : BatchNormActivation(C + 2, In(\"C\", C + 1), p.Activation)) +" +
+            "\r\n                                        Convolution(C + 2, In(\"B\", C + 2), DIV" +
+            "8(W), 1, 1, 1, 1, 0, 0) +\r\n                                        strChannelZer" +
+            "oPad);\r\n                                }\r\n                                else\r" +
+            "\n                                {\r\n                                    blocks.A" +
+            "dd(\r\n                                        BatchNormActivation(C, In(\"A\", A), " +
+            "p.Activation) +\r\n                                        Convolution(C, In(\"B\", " +
+            "C), DIV8(W), 3, 3, 2, 2, 1, 1) +\r\n                                        (p.Dro" +
+            "pout > 0 ? BatchNormActivationDropout(C + 1, In(\"C\", C), p.Activation) : BatchNo" +
+            "rmActivation(C + 1, In(\"C\", C), p.Activation)) +\r\n                              " +
+            "          Convolution(C + 1, In(\"B\", C + 1), DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n     " +
+            "                                   strChannelZeroPad);\r\n                        " +
+            "        }\r\n\r\n                                A++;\r\n                             " +
+            "   C += p.ChannelZeroPad ? 2 + bn : 3 + bn;\r\n                            }\r\n\r\n  " +
+            "                          for (var i = 1ul; i < p.Iterations; i++)\r\n            " +
+            "                {\r\n                                if (p.Bottleneck)\r\n          " +
+            "                      {\r\n                                    blocks.Add(\r\n      " +
+            "                                  BatchNormActivation(C, In(\"A\", A), p.Activatio" +
+            "n) +\r\n                                        Convolution(C, In(\"B\", C), DIV8(W)" +
+            ", 1, 1, 1, 1, 0, 0) +\r\n                                        BatchNormActivati" +
+            "on(C + 1, In(\"C\", C), p.Activation) +\r\n                                        C" +
+            "onvolution(C + 1, In(\"B\", C + 1), DIV8((UInt64)(K * W / 4)), 3, 3, 1, 1, 1, 1) +" +
+            "\r\n                                        (p.Dropout > 0 ? BatchNormActivationDr" +
+            "opout(C + 2, In(\"C\", C + 1), p.Activation) : BatchNormActivation(C + 2, In(\"C\", " +
+            "C + 1), p.Activation)) +\r\n                                        Convolution(C " +
+            "+ 2, In(\"B\", C + 2), DIV8(W), 1, 1, 1, 1, 0, 0) +\r\n                             " +
+            "           DropPathAdd(A + 1, In(\"C\", C + 2) + \",\" + In(\"A\", A)));\r\n\r\n          " +
+            "                          C += 3;\r\n                                }\r\n          " +
+            "                      else\r\n                                {\r\n                 " +
+            "                   blocks.Add(\r\n                                        BatchNor" +
+            "mActivation(C, In(\"A\", A), p.Activation) +\r\n                                    " +
+            "    Convolution(C, In(\"B\", C), DIV8(W), 3, 3, 1, 1, 1, 1) +\r\n                   " +
+            "                     (p.Dropout > 0 ? BatchNormActivationDropout(C + 1, In(\"C\", " +
+            "C), p.Activation) : BatchNormActivation(C + 1, In(\"C\", C), p.Activation)) +\r\n   " +
+            "                                     Convolution(C + 1, In(\"B\", C + 1), DIV8(W)," +
+            " 3, 3, 1, 1, 1, 1) +\r\n                                        DropPathAdd(A + 1," +
+            " In(\"C\", C + 1) + \",\" + In(\"A\", A)));\r\n\r\n                                    C +" +
+            "= 2;\r\n                                }\r\n                                A++;\r\n " +
+            "                           }\r\n                        }\r\n\r\n                     " +
+            "   foreach (var block in blocks)\r\n                            net += block;\r\n\r\n " +
+            "                       net +=\r\n                            BatchNormActivation(C" +
+            ", In(\"A\", A), p.Activation) +\r\n                            Convolution(C + 1, In" +
+            "(\"B\", C), p.Classes, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(" +
+            "C + 1, In(\"C\", C + 1)) +\r\n                            GlobalAvgPooling(In(\"B\", C" +
+            " + 1)) +\r\n                            LogSoftmax(\"GAP\") +\r\n                     " +
+            "       Cost(\"LSM\", p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n  " +
+            "                  }\r\n                    break;\r\n\r\n                case Scripts." +
+            "shufflenetv2:\r\n                    {\r\n                        var channels = DIV" +
+            "8(p.Width * 16);\r\n\r\n                        net +=\r\n                            " +
+            "Convolution(1, \"Input\", channels, 3, 3, p.StrideHFirstConv, p.StrideWFirstConv, " +
+            "1, 1) +\r\n                            BatchNormActivation(1, \"C1\", p.Activation) " +
+            "+\r\n                            Convolution(2, \"B1\", channels, 1, 1, 1, 1, 0, 0) " +
+            "+\r\n                            BatchNormActivation(2, \"C2\", p.Activation) +\r\n   " +
+            "                         DepthwiseConvolution(3, \"B2\", 1, 3, 3, 1, 1, 1, 1) +\r\n " +
+            "                           BatchNorm(3, \"DC3\") +\r\n                            Co" +
+            "nvolution(4, \"B3\", channels, 1, 1, 1, 1, 0, 0) +\r\n                            Ba" +
+            "tchNormActivation(4, \"C4\", p.Activation) +\r\n                            Convolut" +
+            "ion(5, \"B1\", channels, 1, 1, 1, 1, 0, 0) +\r\n                            Concat(1" +
+            ", \"C5,B4\");\r\n\r\n                        var C = 6ul;\r\n                        var" +
+            " A = 1ul;\r\n                        var subsample = false;\r\n                     " +
+            "   foreach (var rec in p.ShuffleNet)\r\n                        {\r\n               " +
+            "             if (subsample)\r\n                            {\r\n                    " +
+            "            channels *= 2;\r\n                                net += InvertedResid" +
+            "ual(A++, C, channels, rec.Kernel, rec.Pad, true, rec.Shuffle, rec.SE, p.Activati" +
+            "on);\r\n                                C += 5;\r\n                            }\r\n  " +
+            "                          for (var n = 0ul; n < rec.Iterations; n++)\r\n          " +
+            "                  {\r\n                                net += InvertedResidual(A++" +
+            ", C, channels, rec.Kernel, rec.Pad, false, rec.Shuffle, rec.SE, p.Activation);\r\n" +
+            "                                C += 3;\r\n                            }\r\n        " +
+            "                    subsample = true;\r\n                        }\r\n\r\n            " +
+            "            net +=\r\n                            Convolution(C, In(\"CC\", A), p.Cl" +
+            "asses, 1, 1, 1, 1, 0, 0) +\r\n                            BatchNorm(C + 1, In(\"C\"," +
+            " C)) +\r\n                            GlobalAvgPooling(In(\"B\", C + 1)) +\r\n        " +
+            "                    LogSoftmax(\"GAP\") +\r\n                            Cost(\"LSM\"," +
+            " p.Dataset, p.Classes, \"CategoricalCrossEntropy\", 0.125f);\r\n                    " +
+            "}\r\n                    break;\r\n            }\r\n\r\n            return net;\r\n       " +
+            " }\r\n\r\n\r\n        const string Framework = \"net11.0\";\r\n#if DEBUG\r\n        const st" +
+            "ring Mode = \"Debug\";\r\n#else\r\n        const string Mode = \"Release\";\r\n#endif\r\n\r\n " +
+            "       public static string StorageDirectory { get; } = Path.Combine(Environment" +
+            ".GetFolderPath(RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? Environment" +
+            ".SpecialFolder.MyDocuments : Environment.SpecialFolder.UserProfile), \"convnet\");" +
+            "\r\n        public static string ScriptsDirectory { get; } = Path.Combine(StorageD" +
+            "irectory, \"scripts\");\r\n        public static string ScriptPath { get; } = Path.C" +
+            "ombine(ScriptsDirectory, \"bin\", Mode, Framework);\r\n\r\n        static void Main()\r" +
+            "\n        {\r\n            var script = Generate(new ScriptParameters()\r\n          " +
+            "  {\r\n                Script = Scripts.resnet,\r\n                Activation = Acti" +
+            "vations.Relu,\r\n                Dataset = Datasets.cifar10,\r\n                Mean" +
+            "StdNormalization = true,\r\n                H = 32,\r\n                W = 32,\r\n    " +
+            "            PadH = 4,\r\n                PadW = 4,\r\n                MirrorPad = fa" +
+            "lse,\r\n                StrideHFirstConv = 1,\r\n                StrideWFirstConv = " +
+            "1,\r\n                WeightsFiller = Fillers.HeNormal,\r\n                WeightsFi" +
+            "llerMode = FillerModes.In,\r\n                WeightsGain = 1f,\r\n                W" +
+            "eightsScale = 0.05f,\r\n                WeightsLRM = 1f,\r\n                WeightsW" +
+            "DM = 1f,\r\n                HasBias = false,\r\n                BiasesFiller = Fille" +
+            "rs.Constant,\r\n                BiasesFillerMode = FillerModes.In,\r\n              " +
+            "  BiasesGain = 1f,\r\n                BiasesScale = 0f,\r\n                BiasesLRM" +
+            " = 1f,\r\n                BiasesWDM = 1f,\r\n                BatchNormMomentum = 0.9" +
+            "95f,\r\n                BatchNormEps = 0.0001f,\r\n                BatchNormScaling " +
+            "= false,\r\n                Alpha = 0f,\r\n                Beta = 0f,\r\n             " +
+            "   Groups = 3,\r\n                Iterations = 2,\r\n                Width = 6,\r\n   " +
+            "             GrowthRate = 12,\r\n                Bottleneck = false,\r\n            " +
+            "    Dropout = 0f,\r\n                Compression = 0f,\r\n                SqueezeExc" +
+            "itation = true,\r\n                ChannelZeroPad = true,\r\n                DepthDr" +
+            "op = 0.0f,\r\n                FixedDepthDrop = false,\r\n                EfficientNe" +
+            "t = [new(1, 24, 2, 1, false), new(4, 48, 4, 2, false), new(4, 64, 4, 2, false), " +
+            "new(4, 128, 6, 2, true), new(6, 160, 9, 1, true), new(6, 256, 15, 2, true)],\r\n  " +
+            "              ShuffleNet = [new(7, 3, 1, 2, false), new(7, 3, 1, 2, true), new(7" +
+            ", 3, 1, 2, true)]\r\n            });\r\n\r\n            var fileInfo = new FileInfo(Pa" +
+            "th.Combine(ScriptPath, @\"script.txt\"));\r\n\r\n            if (fileInfo.Directory !=" +
+            " null)\r\n            {\r\n                if (!fileInfo.Directory.Exists)\r\n        " +
+            "            fileInfo.Directory.Create();\r\n\r\n                var streamWriter = f" +
+            "ileInfo.CreateText();\r\n                streamWriter.AutoFlush = true;\r\n         " +
+            "       streamWriter.Write(script);\r\n                streamWriter.Close();\r\n     " +
+            "           streamWriter.Dispose();\r\n            }\r\n        }\r\n    }\r\n}\r\n")]
         public string Script {
             get {
                 return ((string)(this["Script"]));
@@ -1555,24 +1558,12 @@ namespace Convnet.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string CheckInfo {
+        public string Setting1 {
             get {
-                return ((string)(this["CheckInfo"]));
+                return ((string)(this["Setting1"]));
             }
             set {
-                this["CheckInfo"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string DebugInfo {
-            get {
-                return ((string)(this["DebugInfo"]));
-            }
-            set {
-                this["DebugInfo"] = value;
+                this["Setting1"] = value;
             }
         }
     }
