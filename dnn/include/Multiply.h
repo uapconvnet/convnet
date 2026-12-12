@@ -938,8 +938,8 @@ namespace dnn
 						inFirst.NeuronsD1.resize(batchSize, cfg.C1 + VectorSize, cfg.H1, cfg.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
 						inSecond.Neurons.resize(batchSize, cfg.C2 + VectorSize, cfg.H2, cfg.W2, dnnl::memory::data_type::f32, BlockedFmt, engine);
 						inSecond.NeuronsD1.resize(batchSize, cfg.C2 + VectorSize, cfg.H2, cfg.W2, dnnl::memory::data_type::f32, BlockedFmt, engine);
-						mul.Neurons.resize(batchSize, mul.C1 + VectorSize, mul.H1, mul.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
-						mul.NeuronsD1.resize(batchSize, mul.C1 + VectorSize, mul.H1, mul.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
+						mul.Neurons.resize(batchSize, mul.C + VectorSize, mul.H, mul.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
+						mul.NeuronsD1.resize(batchSize, mul.C + VectorSize, mul.H, mul.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
 
 						// the slack resizes above reallocated the buffers, so the forward args cached
 						// by SetBatchSize point to stale memory - rebuild them
@@ -1051,7 +1051,7 @@ namespace dnn
 						// ---- backward: optimized vs reference ----
 						auto PrepareBackward = [&]()
 						{
-							mul.NeuronsD1.resize(batchSize, mul.C1 + VectorSize, mul.H1, mul.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
+							mul.NeuronsD1.resize(batchSize, mul.C + VectorSize, mul.H, mul.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
 							FillLayerBuffer(mul, mul.NeuronsD1, 400000ull + seed);
 
 							inFirst.NeuronsD1.resize(batchSize, cfg.C1 + VectorSize, cfg.H1, cfg.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);

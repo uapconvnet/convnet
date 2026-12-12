@@ -915,8 +915,8 @@ namespace dnn
 						inFirst.NeuronsD1.resize(batchSize, cfg.C1 + VectorSize, cfg.H1, cfg.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
 						inSecond.Neurons.resize(batchSize, cfg.C2 + VectorSize, cfg.H2, cfg.W2, dnnl::memory::data_type::f32, BlockedFmt, engine);
 						inSecond.NeuronsD1.resize(batchSize, cfg.C2 + VectorSize, cfg.H2, cfg.W2, dnnl::memory::data_type::f32, BlockedFmt, engine);
-						add.Neurons.resize(batchSize, add.C1 + VectorSize, add.H1, add.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
-						add.NeuronsD1.resize(batchSize, add.C1 + VectorSize, add.H1, add.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
+						add.Neurons.resize(batchSize, add.C + VectorSize, add.H, add.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
+						add.NeuronsD1.resize(batchSize, add.C + VectorSize, add.H, add.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
 
 						// ---- forward: optimized (training) vs reference ----
 						FillLayerBuffer(inFirst, inFirst.Neurons, 100000ull + seed);
@@ -1024,7 +1024,7 @@ namespace dnn
 						// ---- backward: optimized vs reference ----
 						auto PrepareBackward = [&]()
 						{
-							add.NeuronsD1.resize(batchSize, add.C1 + VectorSize, add.H1, add.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
+							add.NeuronsD1.resize(batchSize, add.C + VectorSize, add.H, add.W, dnnl::memory::data_type::f32, BlockedFmt, engine);
 							FillLayerBuffer(add, add.NeuronsD1, 400000ull + seed);
 
 							inFirst.NeuronsD1.resize(batchSize, cfg.C1 + VectorSize, cfg.H1, cfg.W1, dnnl::memory::data_type::f32, BlockedFmt, engine);
