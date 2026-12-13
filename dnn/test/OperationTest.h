@@ -15,6 +15,7 @@
 // slots. A configuration where only one of the two implementations throws is
 // reported as a failure; a configuration where both throw is skipped.
 //
+#include <algorithm>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -52,12 +53,39 @@ namespace dnn
 			return configs;
 		}
 
-		// one (memory format, broadcast configuration, batch size) combination
+		// drop-path settings for the layers whose inputs carry drop-path semantics
+		// (DropPathAdd); every other layer simply ignores them
+		struct DropPathConfig
+		{
+			bool skipFirst = false;
+			bool skipSecond = false;
+			Float survivalFirst = Float(1);
+			Float survivalSecond = Float(1);
+
+			auto Active() const noexcept
+			{
+				return skipFirst || skipSecond || survivalFirst != Float(1) || survivalSecond != Float(1);
+			}
+
+			std::string ToString() const
+			{
+				std::ostringstream os;
+				os << std::string("_skip") << (skipFirst ? 1 : 0) << (skipSecond ? 1 : 0)
+				   << std::string("_surv") << survivalFirst << std::string("_") << survivalSecond;
+				// a gtest parameter name cannot contain dots
+				auto name = os.str();
+				std::replace(name.begin(), name.end(), '.', '_');
+				return name;
+			}
+		};
+
+		// one (memory format, broadcast configuration, batch size, drop-path) combination
 		struct OperationTestParams
 		{
 			UInt64 format;	// 0 = plain (nchw), 1 = blocked (nChw8c/nChw16c)
 			UInt64 config;	// index into BroadcastConfigs()
 			UInt64 batch;	// batch size
+			DropPathConfig dropPath;	// applied through ApplyDropPath() by the derived fixtures
 
 			std::string ToString() const
 			{
@@ -67,6 +95,8 @@ namespace dnn
 				   << std::string("_C") << cfg.C1 << "x" << cfg.H1 << "x" << cfg.W1
 				   << std::string("_C") << cfg.C2 << "x" << cfg.H2 << "x" << cfg.W2
 				   << std::string("_N") << batch;
+				if (dropPath.Active())
+					os << dropPath.ToString();
 				return os.str();
 			}
 		};
@@ -88,16 +118,23 @@ namespace dnn
 			}
 		};
 
-		// generator sweeping over both memory formats, all broadcast configurations
-		// and both batch sizes
-		inline ::testing::internal::ParamGenerator<OperationTestParams> OperationTestParamsGenerator()
+		// generator sweeping over both memory formats, all broadcast configurations,
+		// both batch sizes and the given drop-path configurations
+		inline ::testing::internal::ParamGenerator<OperationTestParams> OperationTestParamsGenerator(const std::vector<DropPathConfig>& dropPathConfigs)
 		{
 			std::vector<OperationTestParams> params;
 			for (const auto format : { 0ull, 1ull })								// plain, blocked
 				for (auto config = 0ull; config < BroadcastConfigs().size(); config++)	// broadcast configuration
 					for (const auto batch : { 1ull, 3ull })							// batch size
-						params.push_back(OperationTestParams{ format, config, batch });
+						for (const auto& dropPath : dropPathConfigs)
+							params.push_back(OperationTestParams{ format, config, batch, dropPath });
 			return ::testing::ValuesIn(params);
+		}
+
+		// generator without any drop-path configurations
+		inline ::testing::internal::ParamGenerator<OperationTestParams> OperationTestParamsGenerator()
+		{
+			return OperationTestParamsGenerator(std::vector<DropPathConfig>{ DropPathConfig{} });
 		}
 
 		// deterministic pseudo-random values in [-1, 1)
@@ -218,6 +255,16 @@ namespace dnn
 				// by SetBatchSize point to stale memory - rebuild them
 				if (RebuildDescriptors)
 					op->InitializeDescriptors(batchSize);
+
+				// drop-path knobs (Skip flags / survival probabilities), a no-op for the
+				// layers whose inputs carry no drop-path semantics
+				ApplyDropPath();
+			}
+
+			// applied at the end of SetUp(); DropPathAddTest overrides it to set the Skip
+			// flags and the survival probabilities from the test parameters
+			virtual void ApplyDropPath()
+			{
 			}
 
 			// value generators for the two input buffers, overridable by the derived fixtures
@@ -302,7 +349,10 @@ namespace dnn
 				FillSecondInput(inSecond->Neurons);
 				FillSentinel(op->Neurons);
 
-				if (ForwardRefThrows(true))
+				// the reference runs with inference semantics (training = false) so that
+				// a drop-path layer applies its full-depth scales just like the optimized
+				// inference forward does
+				if (ForwardRefThrows(false))
 					GTEST_SKIP() << "forward (inference): the reference does not support this broadcast configuration";
 
 				std::vector<Float> inferRef;
