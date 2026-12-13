@@ -349,12 +349,14 @@ namespace dnn
 							{
 								const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
 								const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, c, 0, 0);
+								// the broadcast value is a scalar: it is read once before the loop, so the loop invariant load cannot alias the read-modify-write stores below (which would block vectorization)
+								const auto secondNeuron = Inputs[second]->Neurons[channelOffset];
 								auto sum = Float(0);
 								PRAGMA_OMP_SIMD(reduction(+:sum))
 								for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
 								{
-									InputsBwd[first]->NeuronsD1[hw] += Inputs[first]->Neurons[hw] >= Inputs[second]->Neurons[channelOffset] ? NeuronsD1[hw] : Float(0);
-									sum += Inputs[first]->Neurons[hw] >= Inputs[second]->Neurons[channelOffset] ? Float(0) : NeuronsD1[hw];
+									InputsBwd[first]->NeuronsD1[hw] += Inputs[first]->Neurons[hw] >= secondNeuron ? NeuronsD1[hw] : Float(0);
+									sum += Inputs[first]->Neurons[hw] >= secondNeuron ? Float(0) : NeuronsD1[hw];
 								}
 								InputsBwd[second]->NeuronsD1[channelOffset] += sum;
 							}
