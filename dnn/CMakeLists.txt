@@ -469,6 +469,8 @@ IF(DNN_BUILD_TESTS)
         test/MultiplyTest.cpp
         test/SubstractTest.cpp
         test/DivideTest.cpp
+        test/MinTest.cpp
+        test/MaxTest.cpp
     )
 
     add_executable(unit_tests ${libdnn_unit_tests})
