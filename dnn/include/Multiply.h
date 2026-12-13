@@ -14,13 +14,11 @@ namespace dnn
 		
 	public:
 		const Byte first, second;
-		FloatArray InputNeurons;
-
+		
 		Multiply(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs) :
 			Layer(device, format, name, LayerTypes::Multiply, 0, 0, inputs[GetFirst(inputs)]->C, inputs[GetFirst(inputs)]->D, inputs[GetFirst(inputs)]->H, inputs[GetFirst(inputs)]->W, 0, 0, 0, inputs),
 			first(GetFirst(inputs)),
-			second(GetSecond(inputs)),
-			InputNeurons(FloatArray())
+			second(GetSecond(inputs))
 		{
 			assert(Inputs.size() == 2);
 			assert(Inputs[first]->D == 1);
@@ -114,14 +112,7 @@ namespace dnn
 			*/
 #endif
 		}
-		
-		// void SetBatchSize(const UInt64 batchSize) final override
-		// {
-		// 	Layer::SetBatchSize(batchSize);
 
-		// 	 if constexpr (TestMultiply)
-		// 	 	InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
-		// }
 /*
 		void ForwardProp(const UInt batchSize, const bool training) final override
 		{
