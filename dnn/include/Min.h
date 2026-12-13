@@ -106,161 +106,143 @@ namespace dnn
 		{
 			if (training)
 			{
-				if constexpr (Reference)
-				{
-					fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) } };
-
-#ifdef DNN_CACHE_PRIMITIVES
-					fwd->execute(Device.stream, fwdArgs);
-#else
-					dnnl::binary(*fwdDesc).execute(Device.stream, fwdArgs);
-#endif
-					Device.stream.wait();
-
-#ifndef DNN_LEAN
-					fast_memzero(NeuronsD1.data(), PaddedCDHW() * batchSize * sizeof(Float));
-#endif // DNN_LEAN
-				}
-				else
-				{
-					const auto plain = IsPlainFormat();
-					const auto size = GetElementsCount();
-					const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * size, FwdTrainingWeight);
-					const auto strideHW = HW() * VectorSize;
+				const auto plain = IsPlainFormat();
+				const auto size = GetElementsCount();
+				const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * size, FwdTrainingWeight);
+				const auto strideHW = HW() * VectorSize;
 					
-					if (plain)
+				if (plain)
+				{
+					if (EqualChannels(Inputs))
 					{
-						if (EqualChannels(Inputs))
+						if (EqualDimensions(Inputs))
 						{
-							if (EqualDimensions(Inputs))
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
-								for_i(batchSize, threads, [=](UInt64 n)
+								for (auto c = 0ull; c < C; c++)
 								{
-									for (auto c = 0ull; c < C; c++)
+									const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
+									PRAGMA_OMP_SIMD()
+									for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
 									{
-										const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
-										PRAGMA_OMP_SIMD()
-										for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
-										{
-											Neurons[hw] = std::min(Inputs[first]->Neurons[hw], Inputs[second]->Neurons[hw]);
+										Neurons[hw] = std::min(Inputs[first]->Neurons[hw], Inputs[second]->Neurons[hw]);
 #ifndef DNN_LEAN
-											NeuronsD1[hw] = 0;
+										NeuronsD1[hw] = 0;
 #endif	
-										}
 									}
-								});
-							}
-							else
-							{
-								for_i(batchSize, threads,[=](UInt64 n)
-								{
-									for (auto c = 0ull; c < C; c++)
-									{
-										const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
-										const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, c, 0, 0);
-										PRAGMA_OMP_SIMD()
-										for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
-										{
-											Neurons[hw] = std::min(Inputs[first]->Neurons[hw], Inputs[second]->Neurons[channelOffset]);
-#ifndef DNN_LEAN
-											NeuronsD1[hw] = 0;
-#endif
-										}
-									}
-								});
-							}
+								}
+							});
 						}
 						else
 						{
-							if (EqualDimensions(Inputs))
+							for_i(batchSize, threads,[=](UInt64 n)
 							{
-								for_i(batchSize, threads, [=](UInt64 n)
+								for (auto c = 0ull; c < C; c++)
 								{
-									const auto channelOffset = Inputs[second]->OffsetPlainMem(n, 0, 0, 0);
-									for (auto c = 0ull; c < C; c++)
+									const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
+									const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, c, 0, 0);
+									PRAGMA_OMP_SIMD()
+									for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
 									{
-										const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
-										for (auto hw = 0ull; hw < HW(); hw++)
-										{
-											Neurons[hw + outputOffset] = std::min(Inputs[first]->Neurons[hw + outputOffset], Inputs[second]->Neurons[hw + channelOffset]);
+										Neurons[hw] = std::min(Inputs[first]->Neurons[hw], Inputs[second]->Neurons[channelOffset]);
 #ifndef DNN_LEAN
-											NeuronsD1[hw + outputOffset] = 0;
+										NeuronsD1[hw] = 0;
 #endif
-										}
 									}
-								});
-							}
-							else
-							{
-								throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
-							}
+								}
+							});
 						}
 					}
 					else
 					{
-						if (EqualChannels(Inputs))
+						if (EqualDimensions(Inputs))
 						{
-							if (EqualDimensions(Inputs)) // same H and W
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
-								for_i(batchSize, threads, [=](UInt64 n)
+								const auto channelOffset = Inputs[second]->OffsetPlainMem(n, 0, 0, 0);
+								for (auto c = 0ull; c < C; c++)
 								{
-									for (auto c = 0ull; c < PaddedC; c += VectorSize)
+									const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
+									for (auto hw = 0ull; hw < HW(); hw++)
 									{
-										const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
-										for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
-										{
-											(min(VecFloat().load_a(&Inputs[first]->Neurons[hw]), VecFloat().load_a(&Inputs[second]->Neurons[hw]))).store_a(&Neurons[hw]);
+										Neurons[hw + outputOffset] = std::min(Inputs[first]->Neurons[hw + outputOffset], Inputs[second]->Neurons[hw + channelOffset]);
 #ifndef DNN_LEAN
-											VecZero.store_nt(&NeuronsD1[hw]);
+										NeuronsD1[hw + outputOffset] = 0;
 #endif
-										}
 									}
-								});
-							}
-							else
-							{
-								for_i(batchSize, threads, [=](UInt64 n)
-								{
-									for (auto c = 0ull; c < PaddedC; c += VectorSize)
-									{
-										const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
-										const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, c, 0, 0);
-										for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
-										{
-											(min(VecFloat().load_a(&Inputs[first]->Neurons[hw]), VecFloat().load_a(&Inputs[second]->Neurons[channelOffset]))).store_a(&Neurons[hw]);
-#ifndef DNN_LEAN
-											VecZero.store_nt(&NeuronsD1[hw]);
-#endif
-										}
-									}
-								});
-							}
+								}
+							});
 						}
 						else
 						{
-							if (EqualDimensions(Inputs))
+							throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
+						}
+					}
+				}
+				else
+				{
+					if (EqualChannels(Inputs))
+					{
+						if (EqualDimensions(Inputs)) // same H and W
+						{
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
-								for_i(batchSize, threads, [=](UInt64 n)
+								for (auto c = 0ull; c < PaddedC; c += VectorSize)
 								{
-									const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, 0, 0);
-									for (auto c = 0ull; c < PaddedC; c += VectorSize)
+									const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
+									for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
 									{
-										const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
-										for (auto hw = 0ull; hw < strideHW; hw += VectorSize)
-										{
-											// the broadcast value is a scalar: the channel 0 value is broadcast to all lanes (a vector load would read the zero padded lanes)
-											(min(VecFloat().load_a(&Inputs[first]->Neurons[hw + outputOffset]), VecFloat(Inputs[second]->Neurons[hw + channelOffset]))).store_a(&Neurons[hw + outputOffset]);
+										(min(VecFloat().load_a(&Inputs[first]->Neurons[hw]), VecFloat().load_a(&Inputs[second]->Neurons[hw]))).store_a(&Neurons[hw]);
 #ifndef DNN_LEAN
-											VecZero.store_nt(&NeuronsD1[hw + outputOffset]);
+										VecZero.store_nt(&NeuronsD1[hw]);
 #endif
-										}
 									}
-								});
-							}
-							else
+								}
+							});
+						}
+						else
+						{
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
-								throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
-							}
+								for (auto c = 0ull; c < PaddedC; c += VectorSize)
+								{
+									const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
+									const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, c, 0, 0);
+									for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
+									{
+										(min(VecFloat().load_a(&Inputs[first]->Neurons[hw]), VecFloat().load_a(&Inputs[second]->Neurons[channelOffset]))).store_a(&Neurons[hw]);
+#ifndef DNN_LEAN
+										VecZero.store_nt(&NeuronsD1[hw]);
+#endif
+									}
+								}
+							});
+						}
+					}
+					else
+					{
+						if (EqualDimensions(Inputs))
+						{
+							for_i(batchSize, threads, [=](UInt64 n)
+							{
+								const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, 0, 0);
+								for (auto c = 0ull; c < PaddedC; c += VectorSize)
+								{
+									const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
+									for (auto hw = 0ull; hw < strideHW; hw += VectorSize)
+									{
+										// the broadcast value is a scalar: the channel 0 value is broadcast to all lanes (a vector load would read the zero padded lanes)
+										(min(VecFloat().load_a(&Inputs[first]->Neurons[hw + outputOffset]), VecFloat(Inputs[second]->Neurons[hw + channelOffset]))).store_a(&Neurons[hw + outputOffset]);
+#ifndef DNN_LEAN
+										VecZero.store_nt(&NeuronsD1[hw + outputOffset]);
+#endif
+									}
+								}
+							});
+						}
+						else
+						{
+							throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
 						}
 					}
 				}
