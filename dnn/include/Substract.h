@@ -230,17 +230,17 @@ namespace dnn
 					}
 				}
 			}
-		}
-		else
-		{
-			fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) } };
+			else
+            {
+                fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) } };
 #ifdef DNN_CACHE_PRIMITIVES
-			fwd->execute(Device.stream, fwdArgs);
+                fwd->execute(Device.stream, fwdArgs);
 #else
-			dnnl::binary(*fwdDesc).execute(Device.stream, fwdArgs);
+                dnnl::binary(*fwdDesc).execute(Device.stream, fwdArgs);
 #endif
-			Device.stream.wait();
-		}
+                Device.stream.wait();
+            }
+        }
 
 		void BackwardProp(const UInt64 batchSize) final override
 		{
