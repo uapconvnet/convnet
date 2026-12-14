@@ -466,6 +466,7 @@ IF(DNN_BUILD_TESTS)
     set(libdnn_unit_tests
         test/OperationTest.h
         test/AddTest.cpp
+        test/AverageTest.cpp
         test/MultiplyTest.cpp
         test/SubstractTest.cpp
         test/DivideTest.cpp
