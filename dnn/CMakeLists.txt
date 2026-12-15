@@ -473,6 +473,7 @@ IF(DNN_BUILD_TESTS)
         test/MinTest.cpp
         test/MaxTest.cpp
         test/DropPathAddTest.cpp
+        src/fast_memset.c
     )
 
     add_executable(unit_tests ${libdnn_unit_tests})
