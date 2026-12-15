@@ -265,7 +265,7 @@ namespace dnn
 				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
 				
 				if (!plain)
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						for (auto c = 0ull; c < InputLayerBwd->C; c++)
 							for (auto h = 0ull; h < H; h++)
@@ -273,7 +273,7 @@ namespace dnn
 									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c, h, w)] += NeuronsD1[OffsetPaddedMem(n, 0, h, w)] * factor;
 					});
 				else
-					for_i(batchSize, threads, [=](UInt n)
+					for_i(batchSize, threads, [=](UInt64 n)
 					{
 						const auto start = n * HW();
 						const auto inStart = n * InputLayerBwd->CDHW();
@@ -678,7 +678,7 @@ namespace dnn
 					output[i] = InputLayerBwd->NeuronsD1[i];
 			}
 
-			if constexpr ((Reference || ReferenceReduction) && !TestReduction)
+			if constexpr (ReferenceReduction && !TestReduction)
 			{
 				switch (Op)
 				{

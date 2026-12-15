@@ -133,7 +133,7 @@ namespace dnn
 		}
 
 		/*
-		void ForwardProp(const UInt batchSize, const bool training) final override
+		void ForwardProp(const UInt64 batchSize, const bool training) final override
 		{
 			if (training)
 			{
@@ -147,7 +147,7 @@ namespace dnn
 #endif
 				Device.stream.wait();
 #else
-				if constexpr (!Reference && !ReferenceConcat)
+				if constexpr (!ReferenceConcat)
 				{
 					const auto plain = IsPlainFormat();
 					const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
@@ -239,11 +239,11 @@ namespace dnn
 										}
 							});
 						else
-							for_i(batchSize, threads, [=](UInt n)
+							for_i(batchSize, threads, [=](UInt64 n)
 							{
 								const auto outputSampleOffset = n * CDHW();
 								auto channelOffset = 0ull;
-								UInt inputIndex, outputIndex;
+								UInt64 inputIndex, outputIndex;
 								for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
 								{
 									const auto inputSampleOffset = n * Inputs[inputLayer]->CDHW();

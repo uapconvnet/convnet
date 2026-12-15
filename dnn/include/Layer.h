@@ -2358,7 +2358,7 @@ namespace dnn
 			const auto lr = rate.MaximumRate * WeightsLRM;
 			const auto weightDecay = rate.L2Penalty * WeightsWDM;
 			const auto eps = rate.Eps;
-			const auto oneMinusBeta1 = (Float(1) - beta1) / rate.N;
+			const auto oneMinusBeta1 = Float(1) - beta1;
 			const auto oneMinusBeta2 = Float(1) - beta2;
 			const auto batchRecip = Float(1) / rate.N;
 			B1 = B1 == Float(0) ? beta1 : B1;
@@ -2371,15 +2371,17 @@ namespace dnn
 			{
 				for (auto i = 0ull; i < WeightCount; i++)
 				{
-					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i]);
-					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
+					auto grad = (*weights.WeightsD1)[i] * batchRecip + weightDecay * (*weights.Weights)[i];
 
-					auto diff = std::abs((*weights.WeightsPar3)[i] - (*weights.WeightsD1)[i]) * batchRecip;
+					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
+
+					auto diff = std::abs((*weights.WeightsPar3)[i] - grad);
 					auto dfc = Float(1) / (Float(1) + std::exp(-diff));
-					(*weights.WeightsPar3)[i] = (*weights.WeightsD1)[i];
+					(*weights.WeightsPar3)[i] = grad;
 					auto exp_avg1 = ((*weights.WeightsPar1)[i] / oneMinusB1) * dfc;
 
-					(*weights.Weights)[i] -= lr * exp_avg1 / std::sqrt(((*weights.WeightsPar2)[i] / oneMinusB2) + eps) + (weightDecay * (*weights.Weights)[i]);
+					(*weights.Weights)[i] -= lr * exp_avg1 / std::sqrt(((*weights.WeightsPar2)[i] / oneMinusB2) + eps);
 				}
 			}
 			else
@@ -2393,15 +2395,17 @@ namespace dnn
 					par2.load_a(&(*weights.WeightsPar2)[i]);
 					par3.load_a(&(*weights.WeightsPar3)[i]);
 
-					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1);
-					par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
+					auto grad = (weightD1 * batchRecip) + (weightDecay * weight);
 
-					auto diff = abs(par3 - weightD1) * batchRecip;
+					par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+					par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+
+					auto diff = abs(par3 - grad);
 					auto dfc = VecFloat(1) / (VecFloat(1) + exp(-diff));
-					par3 = weightD1;
+					par3 = grad;
 					auto exp_avg1 = (par1 / oneMinusB1) * dfc;
-					
-					weight -= lr * exp_avg1 / sqrt((par2 / oneMinusB2) + eps) + (weightDecay * weight);
+
+					weight -= lr * exp_avg1 / sqrt((par2 / oneMinusB2) + eps);
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2417,15 +2421,17 @@ namespace dnn
 				// PRAGMA_OMP_SIMD()
 				for (auto i = 0ull; i < BiasCount; i++)
 				{
-					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i]);
-					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
+					auto grad = BiasesD1[i] * batchRecip + weightDecayBias * Biases[i];
 
-					auto diff = std::abs(BiasesPar3[i] - BiasesD1[i]) * batchRecip;
+					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
+
+					auto diff = std::abs(BiasesPar3[i] - grad);
 					auto dfc = Float(1) / (Float(1) + std::exp(-diff));
-					BiasesPar3[i] = BiasesD1[i];
+					BiasesPar3[i] = grad;
 					auto exp_avg1 = (BiasesPar1[i] / oneMinusB1) * dfc;
-										
-					Biases[i] -= lrBias * exp_avg1 / std::sqrt((BiasesPar2[i] / oneMinusB2) + eps) + (weightDecayBias * Biases[i]);
+
+					Biases[i] -= lrBias * exp_avg1 / std::sqrt((BiasesPar2[i] / oneMinusB2) + eps);
 				}
 			}
 
