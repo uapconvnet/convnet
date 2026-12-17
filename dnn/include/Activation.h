@@ -660,7 +660,7 @@ namespace dnn
 				auto stream = dnnl::stream(eng);
 				auto activations = magic_enum::enum_names<Activations>();
 
-				std::for_each(std::execution::par, activations.begin(), activations.end(), [&msg, &errorLimit, &ret, &lock, &eng, &stream](const std::string_view& activation)
+				std::for_each(activations.begin(), activations.end(), [&msg, &errorLimit, &ret, &lock, &eng, &stream](const std::string_view& activation)
 				{
 					if (magic_enum::enum_cast<Activations>(activation).has_value())
 					{

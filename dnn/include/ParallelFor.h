@@ -15,6 +15,16 @@
 #include <thread>
 #endif
 
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <functional>
+#include <mutex>
+#include <vector>
+
+#include "AlignedAllocator.h"
+
 #define CONCAt2(a, b) a##b
 #define CONCAT2(a, b) CONCAt2(a, b)
 #define CHAIn2(a, b) a b
@@ -550,19 +560,112 @@ namespace dnn
 				f(i);
 	}
 
+#if DNNL_CPU_RUNTIME == DNNL_RUNTIME_OMP
+	static void zero_parallel(void *dest, size_t numbytes, int threads)
+	{
+		const auto PAGE_8MB = 8ull*1024ull*1024ull;
+		const size_t chunks = numbytes / PAGE_8MB;
+		const size_t rem = numbytes % PAGE_8MB;
+
+		omp_set_num_threads(threads);
+
+		if (!chunks)
+		{
+			fast_memset(dest, 0, rem);
+			return;
+		}
+
+		#pragma omp parallel for schedule(static)
+		for (long long i = 0; i < static_cast<long long>(chunks); ++i)
+		{
+			const size_t tail = (i + 1 == static_cast<long long>(chunks)) ? rem : 0ull;
+			fast_memset(reinterpret_cast<unsigned char *>(dest) + static_cast<size_t>(i) * PAGE_8MB, 0, PAGE_8MB + tail);
+		}
+	}
+
+	static int calibrate_memzero_threads_impl()
+	{
+		const size_t probe = 64ull << 20;
+
+		AlignedAllocator<unsigned char, 64ull> alloc;
+		unsigned char *buf = alloc.allocate(probe);
+		std::memset(buf, 0, probe); // commit pages before timing
+
+		const int max_t = omp_get_max_threads();
+		const int orig_t = max_t;
+		std::vector<double> bw(max_t + 1, 0.0);
+
+		for (int t = 1; t <= max_t; ++t)
+		{
+			double best = 1e18;
+			for (int r = 0; r < 5; ++r)
+			{
+				const auto t0 = std::chrono::steady_clock::now();
+				zero_parallel(buf, probe, t);
+				const auto t1 = std::chrono::steady_clock::now();
+				best = std::min(best, std::chrono::duration<double>(t1 - t0).count());
+			}
+			bw[t] = static_cast<double>(probe) / best / 1e9;
+		}
+
+		const double peak = *std::max_element(bw.begin(), bw.end());
+		int knee = max_t;
+		for (int t = 1; t <= max_t; ++t)
+		{
+			if (bw[t] >= 0.95 * peak)
+			{
+				knee = t;
+				break;
+			}
+		}
+
+		alloc.deallocate(buf, probe);
+		omp_set_num_threads(orig_t);
+		return knee;
+	}
+#endif
+
+	inline int calibrated_memzero_threads()
+	{
+#if DNNL_CPU_RUNTIME == DNNL_RUNTIME_OMP
+		if (omp_in_parallel()) return 1;
+
+		static std::once_flag once;
+		static int cached = 1;
+		std::call_once(once, [] { cached = calibrate_memzero_threads_impl(); });
+		return cached;
+#else
+		return 1;
+#endif
+	}
+
 	inline void fast_memzero(void *dest, size_t numbytes)
 	{
-  		const auto PAGE_4MB = 1ull << 22ull; // 4MB page size
-		const auto res = std::lldiv(static_cast<long long>(numbytes), static_cast<long long>(PAGE_4MB));
+		const auto PAGE_8MB = 8ull*1024ull*1024ull;
 		
+		const auto res = std::lldiv(static_cast<long long>(numbytes), static_cast<long long>(PAGE_8MB));
+
 		if (!res.quot)
+		{
 			fast_memset(dest, 0, static_cast<size_t>(res.rem));
-		else
-			for_i(static_cast<size_t>(res.quot), [=](size_t i)
-			{
-				const auto tail = ((i + 1ull) == static_cast<size_t>(res.quot)) ? static_cast<size_t>(res.rem) : 0ull;
-      			const auto ptr = reinterpret_cast<unsigned char *>(dest) + i * PAGE_4MB;
-				fast_memset(ptr, 0, PAGE_4MB + tail);
-			});
+			return;
+		}
+
+		const size_t chunks = static_cast<size_t>(res.quot);
+		const int nthr = std::min<int>(calibrated_memzero_threads(), static_cast<int>(chunks));
+
+		if (nthr <= 1)
+		{
+			// Serial is enough: fast_memset already uses streaming stores for large buffers.
+			fast_memset(dest, 0, numbytes);
+			return;
+		}
+
+		for_i(chunks, static_cast<size_t>(nthr), [=](size_t i)
+		{
+			const auto tail = ((i + 1ull) == chunks) ? static_cast<size_t>(res.rem) : 0ull;
+			const auto ptr = reinterpret_cast<unsigned char *>(dest) + i * PAGE_8MB;
+			fast_memset(ptr, 0, PAGE_8MB + tail);
+		});
 	}
 }
