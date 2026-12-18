@@ -136,7 +136,7 @@ namespace dnn
 	constexpr auto WeightsLimit = Float(500);	// limit for all the weights and biases [-WeightsLimit,WeightsLimit]
 	constexpr auto PlainFmt = dnnl::memory::format_tag::abcd;
 	
-	inline auto GetThreads(const UInt64 range, const UInt64 workPerItem, const Float weight = Float(1)) NOEXCEPT
+	inline UInt64 GetThreads(const UInt64 range, const UInt64 workPerItem, const Float weight = Float(1)) NOEXCEPT
 	{
 		if (range <= 1ull || omp_in_parallel())
 			return 1ull;
