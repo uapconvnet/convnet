@@ -126,184 +126,57 @@ namespace dnn
 		{
 			if (training)
 			{
-#ifdef DNN_LEAN
-				DNN_UNREF_PAR(batchSize);
 
-#ifdef DNN_CACHE_PRIMITIVES
-				fwd->execute(Device.stream, fwdArgs);
-#else
-				dnnl::concat(*fwdDesc).execute(Device.stream, fwdArgs);
-#endif
-				Device.stream.wait();
-#else
-				if constexpr (!ReferenceConcat)
-				{
-					const auto plain = IsPlainFormat();
-					const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
+				const auto plain = IsPlainFormat();
+				const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
-#ifdef DNN_STOCHASTIC
-					if (batchSize == 1)
+				if (!plain)
+					for_i(batchSize, threads, [=](UInt n)
 					{
-						if (!plain)
+						auto channelOffset = 0ull;
+						for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
 						{
-							auto channelOffset = 0ull;
-							for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
-							{
-								for (auto c = channelOffset; c < channelOffset + Inputs[inputLayer]->C; c++)
-									for (auto h = 0ull; h < H; h++)
-										for (auto w = 0ull; w < W; w++)
-										{
-											Neurons[OffsetPaddedMem(0, c, h, w)] = Inputs[inputLayer]->Neurons[Inputs[inputLayer]->OffsetPaddedMem(0, c - channelOffset, h, w)];
-#ifndef DNN_LEAN
-											NeuronsD1[OffsetPaddedMem(0, c, h, w)] = Float(0);
-#endif
-										}
-
-								channelOffset += Inputs[inputLayer]->C;
-							}
-
-							for (auto c = channelOffset; c < DivUp(channelOffset); c++)
+							for (auto c = channelOffset; c < channelOffset + Inputs[inputLayer]->C; c++)
 								for (auto h = 0ull; h < H; h++)
 									for (auto w = 0ull; w < W; w++)
 									{
-										Neurons[OffsetPaddedMem(0, c, h, w)] = Float(0);
+										Neurons[OffsetPaddedMem(n, c, h, w)] = Inputs[inputLayer]->Neurons[Inputs[inputLayer]->OffsetPaddedMem(n, c - channelOffset, h, w)];
 #ifndef DNN_LEAN
-										NeuronsD1[OffsetPaddedMem(0, c, h, w)] = Float(0);
+										NeuronsD1[OffsetPaddedMem(n, c, h, w)] = Float(0);
 #endif
 									}
+
+							channelOffset += Inputs[inputLayer]->C;
 						}
-						else
-						{
-							auto channelOffset = 0ull;
-							UInt inputIndex, outputIndex;
-							for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
-							{
-								for (auto c = channelOffset; c < channelOffset + Inputs[inputLayer]->C; c++)
+
+						for (auto c = channelOffset; c < DivUp(channelOffset); c++)
+							for (auto h = 0ull; h < H; h++)
+								for (auto w = 0ull; w < W; w++)
 								{
-									inputIndex = (c - channelOffset) * HW();
-									outputIndex = c * HW();
-									PRAGMA_OMP_SIMD()
-									for (auto hw = 0ull; hw < HW(); hw++)
-									{
-										Neurons[outputIndex + hw] = Inputs[inputLayer]->Neurons[inputIndex + hw];
+									Neurons[OffsetPaddedMem(n, c, h, w)] = Float(0);
 #ifndef DNN_LEAN
-										NeuronsD1[outputIndex + hw] = Float(0);
+									NeuronsD1[OffsetPaddedMem(n, c, h, w)] = Float(0);
 #endif
-									}
 								}
-								channelOffset += Inputs[inputLayer]->C;
-							}
-						}
-					}
-					else
-					{
-#endif
-						if (!plain)
-							for_i(batchSize, threads, [=](UInt n)
-							{
-								auto channelOffset = 0ull;
-								for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
-								{
-									for (auto c = channelOffset; c < channelOffset + Inputs[inputLayer]->C; c++)
-										for (auto h = 0ull; h < H; h++)
-											for (auto w = 0ull; w < W; w++)
-											{
-												Neurons[OffsetPaddedMem(n, c, h, w)] = Inputs[inputLayer]->Neurons[Inputs[inputLayer]->OffsetPaddedMem(n, c - channelOffset, h, w)];
-#ifndef DNN_LEAN
-												NeuronsD1[OffsetPaddedMem(n, c, h, w)] = Float(0);
-#endif
-											}
-
-									channelOffset += Inputs[inputLayer]->C;
-								}
-
-								for (auto c = channelOffset; c < DivUp(channelOffset); c++)
-									for (auto h = 0ull; h < H; h++)
-										for (auto w = 0ull; w < W; w++)
-										{
-											Neurons[OffsetPaddedMem(n, c, h, w)] = Float(0);
-#ifndef DNN_LEAN
-											NeuronsD1[OffsetPaddedMem(n, c, h, w)] = Float(0);
-#endif
-										}
-							});
-						else
-							for_i(batchSize, threads, [=](UInt64 n)
-							{
-								const auto outputSampleOffset = n * CDHW();
-								auto channelOffset = 0ull;
-								UInt64 inputIndex, outputIndex;
-								for (auto inputLayer = 0ull; inputLayer < Inputs.size(); inputLayer++)
-								{
-									const auto inputSampleOffset = n * Inputs[inputLayer]->CDHW();
-									for (auto c = channelOffset; c < channelOffset + Inputs[inputLayer]->C; c++)
-									{
-										inputIndex = ((c - channelOffset) * HW()) + inputSampleOffset;
-										outputIndex = (c * HW()) + outputSampleOffset;
-										PRAGMA_OMP_SIMD()
-										for (auto hw = 0ull; hw < HW(); hw++)
-										{
-											Neurons[outputIndex + hw] = Inputs[inputLayer]->Neurons[inputIndex + hw];
-#ifndef DNN_LEAN
-											NeuronsD1[outputIndex + hw] = Float(0);
-#endif
-										}
-									}
-									channelOffset += Inputs[inputLayer]->C;
-								}
-							});
-#ifdef DNN_STOCHASTIC
-					}
-#endif
-					if constexpr (TestConcat)
-					{
-						fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, OutputNeurons.data()) } };
-						for (auto i = 0ull; i < Inputs.size(); i++)
-							fwdArgs.insert({ DNNL_ARG_MULTIPLE_SRC + int(i), dnnl::memory(srcMemsDesc[i], Device.engine, Inputs[i]->Neurons.data()) });
-
-						PRAGMA_OMP_SIMD()
-						for (auto i = 0ull; i < OutputNeurons.size(); i++)
-							OutputNeurons[i] = Float(0);
-
-#ifdef DNN_CACHE_PRIMITIVES
-						fwd->execute(Device.stream, fwdArgs);
-#else
-						dnnl::concat(*fwdDesc).execute(Device.stream, fwdArgs);
-#endif
-						Device.stream.wait();
-
-
-						const auto margin = Float(0.0001);
-
-						for (auto i = 0ull; i < Neurons.size(); i++)
-						{
-							if (((OutputNeurons[i] - margin) > Neurons[i]) || ((OutputNeurons[i] + margin) < Neurons[i]))
-							{
-								cimg_library::cimg::dialog("Concat Sanity Check", (std::string("Forward Check not passed: ") + Name).c_str(), "OK");
-								break;
-							}
-
-							if (NeuronsD1[i] != Float(0))
-							{
-								cimg_library::cimg::dialog("Concat Sanity Check", (std::string("Forward Check D1 not passed: ") + Name).c_str(), "OK");
-								break;
-							}
-						}
-					}
-				}
+                    });
 				else
-				{
-#ifdef DNN_CACHE_PRIMITIVES
-					fwd->execute(Device.stream, fwdArgs);
-#else
-					dnnl::concat(*fwdDesc).execute(Device.stream, fwdArgs);
-#endif
-					Device.stream.wait();
+					for_i(batchSize, threads, [=](UInt64 n)
+					{
+                        auto channelOffset = 0ull;
+                        for (auto inputLayer = 0ull; inputLayer < InputsBwd.size(); inputLayer++)
+                        {
+                            for (auto c = channelOffset; c < channelOffset + InputsBwd[inputLayer]->C; c++)
+                                for (auto h = 0ull; h < H; h++)
+                                    for (auto w = 0ull; w < W; w++)
+                                    {
+                                        Neurons[OffsetPlainMem(n, c - channelOffset, h, w)] = Inputs[inputLayer]->Neurons[Inputs[inputLayer]->OffsetPlainMem(n, c, h, w)];
 #ifndef DNN_LEAN
-					fast_memzero(NeuronsD1.data(), PaddedCDHW() * batchSize * sizeof(Float));
+                                        NeuronsD1[OffsetPlainMem(n, c, h, w)] = Float(0);
 #endif
-				}
-#endif
+                                    }
+                            channelOffset += Inputs[inputLayer]->C;
+                        }
+					});
 			}
 			else
 			{
