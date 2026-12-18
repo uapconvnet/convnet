@@ -138,17 +138,17 @@ namespace dnn
 	constexpr auto WeightsLimit = Float(500);	// limit for all the weights and biases [-WeightsLimit,WeightsLimit]
 	constexpr auto PlainFmt = dnnl::memory::format_tag::abcd;
 	
-	inline UInt64 GetThreads(const UInt64 range, const UInt64 workPerItem, const Float weight = Float(1)) NOEXCEPT
+	inline auto GetThreads(const UInt64 range, const UInt64 workPerItem, const Float weight = Float(1)) NOEXCEPT
 	{
 		if (range <= 1ull || omp_in_parallel())
 			return 1ull;
 
 		const auto maxThreads = static_cast<UInt64>(omp_get_max_threads());
-		const auto maxByRange = std::min(range, maxThreads);
+		const auto maxByRange = std::min<UInt64>(range, maxThreads);
 		if (maxByRange <= 1ull)
 			return 1ull;
 
-		// Calibrated on this machine (AMD Ryzen 9 9950X, 16 threads):
+		// Calibrated on this machine (AMD Ryzen 9 9950X, 16 threads, SMT Disabled):
 		// the knee is around 5.0e4 work units per thread.
 		constexpr long double minWorkPerThread = 5.0e4L;
 
@@ -158,7 +158,7 @@ namespace dnn
 
 		const auto wanted = static_cast<UInt64>(std::ceil(work / minWorkPerThread));
 
-		return std::min(maxByRange, std::max<UInt64>(1ull, wanted));
+		return std::min<UInt64>(maxByRange, std::max<UInt64>(1ull, wanted));
 	}
 	
 	
