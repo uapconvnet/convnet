@@ -1061,7 +1061,7 @@ namespace dnn
 #endif
 						if (training)
 						{
-							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 							if (!plain)
 							{
@@ -1102,7 +1102,7 @@ namespace dnn
 						}
 						else
 						{
-							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
+							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdInferenceWeight);
 
 							if (!plain)
 								for_i(batchSize, threads, [=](UInt64 n)
@@ -1180,7 +1180,7 @@ namespace dnn
 #endif
 						if (training)
 						{
-							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 							if (!plain)
 							{
@@ -1229,7 +1229,7 @@ namespace dnn
 						}
 						else
 						{
-							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
+							const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdInferenceWeight);
 
 							if (!plain)
 							{
@@ -1304,7 +1304,7 @@ namespace dnn
 			case Activations::TanhExp:
 			{
 				const auto plain = IsPlainFormat();
-				const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 				const auto strideHW = HW() * VectorSize;
 
 				if (GetMemoryNDims(*InputLayerBwd->DstMemDesc) == 2)

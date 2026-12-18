@@ -229,12 +229,11 @@ namespace dnn
 
 				if (!training)
 				{
-					const auto maxThreads = GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
+					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdInferenceWeight);
 
 					if (plain) // nchw
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt64>(maxThreads, C);
 
 						for_i(C, threads, [=](UInt64 c)
 						{
@@ -255,7 +254,6 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{
@@ -286,12 +284,11 @@ namespace dnn
 				}
 				else
 				{
-					const auto maxThreads = GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdTrainingWeight);
 
 					if (plain)
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt64>(maxThreads, C);
 
 						for_i(C, threads, [=](UInt64 c)
 						{
@@ -465,7 +462,6 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{
@@ -674,14 +670,13 @@ namespace dnn
 				const auto enabled = Enabled;
 				const auto strideH = W * VectorSize;
 				const auto plain = IsPlainFormat();
-				const auto maxThreads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), BwdTrainingWeight);
 				const auto padded = C == PaddedC;
 				const auto part = padded ? PaddedC : (PaddedC - VectorSize);
 				
 				if (plain)
 				{
 					const auto partialHW = GetVectorPart(HW());
-					const auto threads = std::min<UInt64>(maxThreads, C);
 
 					for_i(C, threads, [=](UInt64 c)
 					{
@@ -791,7 +786,6 @@ namespace dnn
 				}
 				else
 				{
-					const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 					for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 					{
@@ -928,8 +922,7 @@ namespace dnn
 		void ForwardPropRef(const UInt64 batchSize, const bool training)
 		{
 			const auto plain = IsPlainFormat();
-			const auto maxThreads = GetThreads(batchSize * (plain ? CDHW() : PaddedCDHW()), Float(5));
-			const auto threads = std::min<UInt64>(maxThreads, batchSize);
+			const auto threads = GetThreads(batchSize, plain ? CDHW() : PaddedCDHW(), Float(5));
 
 			if (!training)
 			{
@@ -1160,9 +1153,7 @@ namespace dnn
 #endif // DNN_LEAN
 
 			const auto plain = IsPlainFormat();
-			const auto elements = batchSize * (plain ? CDHW() : PaddedCDHW());
-			const auto maxThreads = GetThreads(elements, Float(5));
-			const auto threads = std::min<UInt64>(maxThreads, batchSize);
+			const auto threads = GetThreads(batchSize, plain ? CDHW() : PaddedCDHW(), Float(5));
 			const auto enabled = Enabled;
 
 			const auto strideHW = HW() * VectorSize;

@@ -18,8 +18,8 @@ namespace dnn
         //std::unique_ptr<dnnl::binary> bwdSecond;
 #endif
 		std::vector<Float> scales;
-		dnnl::memory scaleFirst;
-		dnnl::memory scaleSecond;
+		//dnnl::memory scaleFirst;
+		//dnnl::memory scaleSecond;
 		
 	public:
 		const Byte first, second;
@@ -30,9 +30,9 @@ namespace dnn
 			first(GetFirst(inputs)),
 			second(GetSecond(inputs)),
 			SurvivalProbability(FloatVector(2, Float(1))),
-			scales(std::vector<Float>(2, Float(1))),
-			scaleFirst(dnnl::memory::desc::host_scalar(dnnl::memory::data_type::f32), Float(1)),
-			scaleSecond(dnnl::memory::desc::host_scalar(dnnl::memory::data_type::f32), Float(1))
+			scales(std::vector<Float>(2, Float(1)))
+			//scaleFirst(dnnl::memory::desc::host_scalar(dnnl::memory::data_type::f32), Float(1)),
+		    //scaleSecond(dnnl::memory::desc::host_scalar(dnnl::memory::data_type::f32), Float(1))
 		{
 			assert(Inputs.size() == 2);
 			assert(Inputs[0]->D == Inputs[1]->D);
@@ -88,13 +88,13 @@ namespace dnn
 			}
 
 			
-			dnnl::primitive_attr attr;
-			attr.set_scales_mask(DNNL_ARG_SRC_0, 0);
-			attr.set_scales_mask(DNNL_ARG_SRC_1, 0);
+			//dnnl::primitive_attr attr;
+			//attr.set_scales_mask(DNNL_ARG_SRC_0, 0);
+			//attr.set_scales_mask(DNNL_ARG_SRC_1, 0);
 			
-			fwdDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *Inputs[first]->DstMemDesc, *Inputs[second]->DstMemDesc, *DstMemDesc, attr));
+			//fwdDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *Inputs[first]->DstMemDesc, *Inputs[second]->DstMemDesc, *DstMemDesc, attr));
 			
-			//fwdDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *Inputs[first]->DstMemDesc, *Inputs[second]->DstMemDesc, *DstMemDesc));
+			fwdDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *Inputs[first]->DstMemDesc, *Inputs[second]->DstMemDesc, *DstMemDesc));
 			
 			DstMemDesc = std::make_unique<dnnl::memory::desc>(fwdDesc->dst_desc());
 			DiffDstMemDesc = std::make_unique<dnnl::memory::desc>(fwdDesc->dst_desc());
@@ -192,14 +192,14 @@ namespace dnn
             scales[first] = (!fullDepth && Inputs[first]->Skip) ? Float(0) : Float(1);
 			scales[second] = (!fullDepth && Inputs[second]->Skip) ? Float(0) : Float(1);
             
-            scaleFirst.set_host_scalar_value(scales[first]);
-            scaleSecond.set_host_scalar_value(scales[second]);
+            //scaleFirst.set_host_scalar_value(scales[first]);
+            //scaleSecond.set_host_scalar_value(scales[second]);
 
 			if (training)
 			{
 				const auto plain = IsPlainFormat();
 				const auto size = GetElementsCount();
-				const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * size, FwdTrainingWeight);
+				const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, size, FwdTrainingWeight);
 				const auto strideHW = HW() * VectorSize;
 					
 				if (plain)
@@ -444,7 +444,8 @@ namespace dnn
 			}
 			else
 			{
-				fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_0, scaleFirst }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_1, scaleSecond } };
+				//fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_0, scaleFirst }, { DNNL_ARG_ATTR_SCALES | DNNL_ARG_SRC_1, scaleSecond } };
+                fwdArgs = std::unordered_map<int, dnnl::memory>{ { DNNL_ARG_SRC_0, dnnl::memory(*Inputs[first]->DstMemDesc, Device.engine, Inputs[first]->Neurons.data()) }, { DNNL_ARG_SRC_1, dnnl::memory(*Inputs[second]->DstMemDesc, Device.engine, Inputs[second]->Neurons.data()) }, { DNNL_ARG_DST, dnnl::memory(*DstMemDesc, Device.engine, Neurons.data()) } };
 #ifdef DNN_CACHE_PRIMITIVES
 				fwd->execute(Device.stream, fwdArgs);
 #else
@@ -464,7 +465,7 @@ namespace dnn
 
 			const auto plain = IsPlainFormat();
 			const auto size = GetElementsCount();
-			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * size, BwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, size, BwdTrainingWeight);
 			const auto strideHW = HW() * VectorSize;
 			const auto fullDepth = (SurvivalProbability[first] == Float(1) && SurvivalProbability[second] == Float(1));
 			
@@ -706,7 +707,7 @@ namespace dnn
 		void ForwardPropRef(const UInt64 batchSize, const bool training)
 		{
 			const auto plain = IsPlainFormat();
-			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 			const auto fullDepth = !training || (SurvivalProbability[first] == Float(1) && SurvivalProbability[second] == Float(1));
 
@@ -859,7 +860,7 @@ namespace dnn
 			ZeroGradientMulti(batchSize);
 #endif
 			const auto plain = IsPlainFormat();
-			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 			const auto fullDepth = (SurvivalProbability[first] == Float(1) && SurvivalProbability[second] == Float(1));
 

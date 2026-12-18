@@ -137,7 +137,7 @@ namespace dnn
 			{
 				const auto plain = IsPlainFormat();
 				const auto strideHW = HW() * VectorSize;
-				const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+				const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 				if (!plain)
 				{
@@ -296,7 +296,7 @@ namespace dnn
 			const auto plain = IsPlainFormat();
 			const auto strideHW = HW() * VectorSize;
 			
-			const auto threads = batchSize == 1ull ? 1ull :GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull :GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 			if (EqualChannels(Inputs))
 			{
@@ -482,7 +482,7 @@ namespace dnn
 		void ForwardPropRef(const UInt64 batchSize, const bool training)
 		{
 			const auto plain = IsPlainFormat();
-			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 			if (plain)
 			{
@@ -630,7 +630,7 @@ namespace dnn
 			ZeroGradientMulti(batchSize);
 #endif
 			const auto plain = IsPlainFormat();
-			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+			const auto threads = batchSize == 1ull ? 1ull : GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 			if (plain)
 			{

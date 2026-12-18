@@ -138,30 +138,27 @@ namespace dnn
 	constexpr auto WeightsLimit = Float(500);	// limit for all the weights and biases [-WeightsLimit,WeightsLimit]
 	constexpr auto PlainFmt = dnnl::memory::format_tag::abcd;
 	
-	inline auto GetThreads(const UInt64 elements, const Float weight = Float(1)) NOEXCEPT
+	inline UInt64 GetThreads(const UInt64 range, const UInt64 workPerItem, const Float weight = Float(1)) NOEXCEPT
 	{
-		static const auto maxThreads = static_cast<UInt64>(omp_get_max_threads());
+		if (range <= 1ull || omp_in_parallel())
+			return 1ull;
 
-		constexpr auto ultraLightThreshold =   2097152ull;
-		constexpr auto lightThreshold =        8338608ull;
-		constexpr auto mediumThreshold =      68338608ull;
-		constexpr auto heavyThreshold =      120338608ull;
-		constexpr auto maximumThreshold =    187538608ull;
-		
-		const auto ultraLight = 2ull;
-		const auto light      = maxThreads >=  6ull ?  4ull : 2ull;
-		const auto medium     = maxThreads >=  8ull ?  8ull : maxThreads >=  6ull ?  6ull : maxThreads >=  4ull ?  4ull : 2ull;
-		const auto heavy      = maxThreads >= 32ull ? 16ull : maxThreads >= 24ull ?  16ll : maxThreads >= 16ull ? 16ull : maxThreads >= 12ull ? 12ull : maxThreads >= 8ull ? 8ull : maxThreads >= 6ull ? 6ull : maxThreads >= 4ull ? 4ull : 2ull;
-		const auto ultraHeavy = maxThreads >= 32ull ? 32ull : maxThreads >= 24ull ? 24ull : maxThreads >= 16ull ? 16ull : maxThreads >= 12ull ? 12ull : maxThreads >= 8ull ? 8ull : maxThreads >= 6ull ? 6ull : maxThreads >= 4ull ? 4ull : 2ull;
+		const auto maxThreads = static_cast<UInt64>(omp_get_max_threads());
+		const auto maxByRange = std::min(range, maxThreads);
+		if (maxByRange <= 1ull)
+			return 1ull;
 
-		const auto load = static_cast<UInt64>(Float(elements) * weight);
+		// Calibrated on this machine (AMD Ryzen 9 9950X, 16 threads):
+		// the knee is around 5.0e4 work units per thread.
+		constexpr long double minWorkPerThread = 5.0e4L;
 
-		return
-			load < ultraLightThreshold ? ultraLight :
-			load < lightThreshold ?           light :
-			load < mediumThreshold ?         medium :
-			load < heavyThreshold ?           heavy :
-			load < maximumThreshold ?    ultraHeavy : maxThreads;
+		const auto work = static_cast<long double>(range)
+			* static_cast<long double>(workPerItem)
+			* static_cast<long double>(weight);
+
+		const auto wanted = static_cast<UInt64>(std::ceil(work / minWorkPerThread));
+
+		return std::min(maxByRange, std::max<UInt64>(1ull, wanted));
 	}
 	
 	

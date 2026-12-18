@@ -187,7 +187,7 @@ namespace dnn
 			else
 			{
 #endif
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)
@@ -262,7 +262,7 @@ namespace dnn
 			{
 #endif
 				const auto strideHW = HW() * VectorSize;
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 				
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)
@@ -327,7 +327,7 @@ namespace dnn
 			else
 			{
 #endif
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)
@@ -391,7 +391,7 @@ namespace dnn
 			{
 #endif
 				const auto strideHW = HW() * VectorSize;
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 				const bool padded = InputLayerBwd->PaddedC == InputLayerBwd->C;
 
 				if (!plain)
@@ -456,7 +456,7 @@ namespace dnn
 			else
 			{
 #endif
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)
@@ -505,7 +505,7 @@ namespace dnn
 			{
 #endif
 				const auto strideHW = HW() * VectorSize;
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 				const bool padded = InputLayerBwd->PaddedC == InputLayerBwd->C;
 
 				if (!plain)
@@ -571,7 +571,7 @@ namespace dnn
 			else
 			{
 #endif
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)
@@ -622,7 +622,7 @@ namespace dnn
 			{
 #endif
 				const auto strideHW = HW() * VectorSize;
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 				const bool padded = InputLayerBwd->PaddedC == InputLayerBwd->C;
 
 				if (!plain)

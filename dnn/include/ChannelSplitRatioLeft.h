@@ -172,7 +172,7 @@ namespace dnn
 #endif
 					if (training)
 					{
-						const auto threads = GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+						const auto threads = GetThreads(batchSize, GetElementsCount(), FwdTrainingWeight);
 
 						if (!plain)
 							for_i(batchSize, threads, [=](UInt64 n)
@@ -214,7 +214,7 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
+						const auto threads = GetThreads(batchSize, GetElementsCount(), FwdInferenceWeight);
 
 						if (!plain)
 							for_i(batchSize, threads, [=](UInt64 n)
@@ -271,7 +271,7 @@ namespace dnn
 			else
 			{
 #endif
-				const auto threads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 				if (!plain)
 					for_i(batchSize, threads, [=](UInt64 n)

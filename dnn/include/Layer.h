@@ -807,7 +807,7 @@ namespace dnn
 					
 					if (elements % VectorSize == 0ull && (batchSize * elements) > 548576ull)
 					{
-						const auto threads = std::min<UInt64>(GetThreads(batchSize * elements, Float(5)), batchSize);
+						const auto threads = GetThreads(batchSize, elements, Float(5));
 												
 						auto vMin = FloatVector(batchSize, std::numeric_limits<Float>::max());
 						auto vMax = FloatVector(batchSize, std::numeric_limits<Float>::lowest());

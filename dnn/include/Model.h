@@ -2589,9 +2589,7 @@ namespace dnn
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-
-			const auto elements = batchSize * C * D * H * W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
 
 			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
@@ -2628,9 +2626,7 @@ namespace dnn
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-
-			const auto elements = batchSize * C * D * H * W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
 
             for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
@@ -2709,9 +2705,7 @@ namespace dnn
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-
-			const auto elements = batchSize * C * D * H * W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
 
 			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
@@ -2748,9 +2742,7 @@ namespace dnn
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-
-			const auto elements = batchSize * C * D * H * W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(elements, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
 
 			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{

@@ -3,9 +3,10 @@
 
 #define DATA_OFF(f, n, c, d, h, w) \
     (ndims == 2) ? (f).off(n, c) \
-                 : ((ndims == 3) ? (f).off(n, c, w) \
-                                 : ((ndims == 4) ? (f).off(n, c, h, w) \
-                                                 : (f).off(n, c, d, h, w)))
+        : ((ndims == 3) ? (f).off(n, c, w) \
+            : ((ndims == 4) ? (f).off(n, c, h, w) \
+            ; (f).off(n, c, d, h, w)))
+
 namespace dnn
 {
 	class BatchNormActivation final : public Layer
@@ -121,7 +122,7 @@ namespace dnn
 		{
 			Layer::SetBatchSize(batchSize);
 
-			if constexpr (Reference || TestBatchNormalization || ReferenceBatchNormalization)
+			if constexpr (TestBatchNormalization || ReferenceBatchNormalization)
 				InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
 		}
 
@@ -196,7 +197,7 @@ namespace dnn
 			//const auto ndims = GetMemoryNDims(fwdDesc->src_desc());
 			//src[DATA_OFF(data_d, n, c, d, h, w)]);
 
-			if constexpr ((Reference || ReferenceBatchNormalization) && !TestBatchNormalization)
+			if constexpr (ReferenceBatchNormalization && !TestBatchNormalization)
 				ForwardPropRef(batchSize, training);
 			else
 			{
@@ -207,12 +208,11 @@ namespace dnn
 
 				if (!training)
 				{
-					const auto maxThreads = GetThreads(batchSize * GetElementsCount(), FwdInferenceWeight);
-										
+					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdInferenceWeight);
+
 					if (plain) // nchw
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt64>(maxThreads, C);
 
 						for_i(C, threads, [=](UInt64 c)
 						{
@@ -233,7 +233,6 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{
@@ -263,12 +262,11 @@ namespace dnn
 				}
 				else
 				{
-					const auto maxThreads = GetThreads(batchSize * GetElementsCount(), FwdTrainingWeight);
+					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdTrainingWeight);
 
 					if (plain)
 					{
 						const auto partialHW = GetVectorPart(HW());
-						const auto threads = std::min<UInt64>(maxThreads, C);
 
 						for_i(C, threads, [=](UInt64 c)
 						{
@@ -282,7 +280,7 @@ namespace dnn
 							auto correction1 = VecFloat(0);
 							auto correction0Float = Float(0);
 							auto correction1Float = Float(0);
-															
+
 							if constexpr (SingleMeanVariancePass)
 							{
 								for (auto n = 0ull; n < batchSize; n++)
@@ -347,7 +345,7 @@ namespace dnn
 								variance = std::max(Float(0), variance);
 								Variance[c] = variance;
 							}
-							
+
 							RunningMean[c] = RunningMean[c] * Momentum + OneMinusMomentum * mean;
 							RunningVariance[c] = RunningVariance[c] * Momentum + OneMinusMomentum * unbiasedVariance;
 
@@ -392,7 +390,6 @@ namespace dnn
 					}
 					else
 					{
-						const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 						{		
@@ -451,7 +448,7 @@ namespace dnn
 
 								mean /= Float(batchSize * HW());
 								mean.store_a(&Mean[channelOffset]);
-								
+
 								auto correction1 = VecFloat(0);
 								for (auto n = 0ull; n < batchSize; n++)
 								{
@@ -541,7 +538,7 @@ namespace dnn
 			}
 		}
 
-	    void BackwardProp(const UInt64 batchSize) final override
+        void BackwardProp(const UInt64 batchSize) final override
 		{
 			auto output = FloatArray();
 			if constexpr (TestBatchNormalization)
@@ -551,7 +548,7 @@ namespace dnn
 					output[i] = InputLayerBwd->NeuronsD1[i];
 			}
 
-			if constexpr ((Reference || ReferenceBatchNormalization ) && !TestBatchNormalization)
+			if constexpr (ReferenceBatchNormalization && !TestBatchNormalization)
 				BackwardPropRef(batchSize);
 			else
 			{
@@ -561,14 +558,13 @@ namespace dnn
 
 				const auto strideH = W * VectorSize;
 				const auto plain = IsPlainFormat();
-				const auto maxThreads = GetThreads(batchSize * GetElementsCount(), BwdTrainingWeight);
+				const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), BwdTrainingWeight);
 				const auto padded = C == PaddedC;
 				const auto part = padded ? PaddedC : (PaddedC - VectorSize);
 				
 				if (plain)
 				{
 					const auto partialHW = GetVectorPart(HW());
-					const auto threads = std::min<UInt64>(maxThreads, C);
 
 					for_i(C, threads, [=](UInt64 c)
 					{
@@ -679,7 +675,6 @@ namespace dnn
 				}
 				else
 				{
-					const auto threads = std::min<UInt64>(maxThreads, PaddedC / VectorSize);
 
 					for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
 					{
@@ -718,7 +713,7 @@ namespace dnn
 								}
 							}
 						}
-						
+
 						diffGamma *= invStdDev;
 
 						if (Scaling)
@@ -898,10 +893,9 @@ namespace dnn
 					RunningVariance[c] = (Momentum * RunningVariance[c]) + (OneMinusMomentum * Variance[c] * unbiasedFactor);
 				}
 			}
-				
+
 			const auto plain = IsPlainFormat();
-			const auto maxThreads = GetThreads(batchSize * (plain ? CDHW() : PaddedCDHW()), Float(5));
-			const auto threads = std::min<UInt64>(maxThreads, batchSize);
+			const auto threads = GetThreads(batchSize, plain ? CDHW() : PaddedCDHW(), Float(5));
 			const auto strideHW = HW() * VectorSize;
 
 			if (training)
@@ -1009,9 +1003,7 @@ namespace dnn
 #endif // DNN_LEAN
 
 			const auto plain = IsPlainFormat();
-			const auto elements = batchSize * (plain ? CDHW() : PaddedCDHW());
-			const auto maxThreads = GetThreads(elements, Float(5));
-			const auto threads = std::min<UInt64>(maxThreads, batchSize);
+			const auto threads = GetThreads(batchSize, plain ? CDHW() : PaddedCDHW(), Float(5));
 			const auto strideHW = HW() * VectorSize;
 
 			if (InputLayerBwd->DstMemDesc->get_ndims() == 2)
@@ -1324,7 +1316,7 @@ namespace dnn
 		
 		UInt64 GetNeuronsSize(const UInt64 batchSize) const override
 		{
-			if constexpr (ReferenceBatchNormalization || Reference)
+			if constexpr (ReferenceBatchNormalization)
 				return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));
 			else
 				return Layer::GetNeuronsSize(batchSize);
