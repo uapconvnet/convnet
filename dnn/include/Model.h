@@ -872,7 +872,7 @@ namespace dnn
 				for (auto cost : CostLayers)
 				{
 					cost->SetSampleLabel(dummyLabels);
-					cost->SetSampleLabels(std::vector<std::vector<LabelInfo>>(batchSize, dummyLabels));
+					cost->SetSampleLabels(std::vector<std::vector<LabelInfo>>(n, dummyLabels));
 				}
 
 				auto WarmForward = [&](const bool training)
@@ -922,8 +922,8 @@ namespace dnn
 					{
 						weight = candidate;
 						if (forward)
-							return TimeIt([&] { layer->ForwardProp(batchSize, training); });
-						return TimeIt([&] { SeedGradients(layer); layer->BackwardProp(batchSize); });
+							return TimeIt([&] { layer->ForwardProp(n, training); });
+						return TimeIt([&] { SeedGradients(layer); layer->BackwardProp(n); });
 					};
 
 					const Float currentTime = Measure(original);
@@ -966,17 +966,33 @@ namespace dnn
                         layerType == LayerTypes::LogSoftmax || layerType == LayerTypes::Softmax)
                             continue;
 
-                    if (layerType == LayerTypes::BatchNormActivation || layerType == LayerTypes::BatchNormActivationDropout || layerType == LayerTypes::Dropout)
-                    { 
-                        WarmForward(false);
-                        OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
+                    bool cached = false;
+                    for (auto j = 1ull; i < i; i++)
+                    {
+                        if (Layers[j]->LayerType == layerType && Layers[j]->CDHW() == Layers[i]->CDHW())
+                        {
+                            Layers[i]->FwdInferenceWeight = Layers[j]->FwdInferenceWeight;
+                            Layers[i]->FwdTrainingWeight = Layers[j]->FwdTrainingWeight;
+                            Layers[i]->BwdTrainingWeight = Layers[j]->BwdTrainingWeight;
+                            cached = true;
+                            break;
+                        }
                     }
 
-					WarmForward(true);
-					OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
+                    if (!cached)
+                    {
+                        if (layerType == LayerTypes::BatchNormActivation || layerType == LayerTypes::BatchNormActivationDropout || layerType == LayerTypes::Dropout)
+                        { 
+                            WarmForward(false);
+                            OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
+                        }
 
-					WarmForward(true);
-					OptimizeWeight(Layers[i].get(), Layers[i]->BwdTrainingWeight, false, false);
+                        WarmForward(true);
+                        OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
+
+                        WarmForward(true);
+                        OptimizeWeight(Layers[i].get(), Layers[i]->BwdTrainingWeight, false, false);
+                    }
 				}
 			}
 			catch (...)
