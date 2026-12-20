@@ -879,7 +879,7 @@ namespace dnn
 				{
 					for (auto i = 1ull; i < Layers.size(); i++)
 						if (!Layers[i]->Skip)
-							Layers[i]->ForwardProp(batchSize, training);
+							Layers[i]->ForwardProp(n, training);
 				};
 
 				auto SeedGradients = [&](Layer* layer)
@@ -967,7 +967,7 @@ namespace dnn
                             continue;
 
                     bool cached = false;
-                    for (auto j = 1ull; i < i; i++)
+                    for (auto j = 1ull; j < i; j++)
                     {
                         if (Layers[j]->LayerType == layerType && Layers[j]->CDHW() == Layers[i]->CDHW())
                         {
