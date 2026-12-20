@@ -563,7 +563,8 @@ namespace dnn
 		std::atomic<UInt64> FirstUnlockedLayer;
 		std::atomic<bool> BatchSizeChanging;
 		std::atomic<bool> ResettingWeights;
-		
+		bool IsOptimzed;
+
 		void(*NewEpoch)(UInt64, UInt64, UInt64, UInt64, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt64, Float, UInt64, Float, Float, Float, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, Float, Float, Float, Float, Float, Float, UInt64, Float, Float, Float, UInt64, UInt64);
 
 		auto GetModelName(const std::string& definition) const
@@ -697,7 +698,8 @@ namespace dnn
 			updateTime(std::chrono::duration<Float>(Float(0))),
 			FirstUnlockedLayer(1),
 			BatchSizeChanging(false),
-			ResettingWeights(false)
+			ResettingWeights(false),
+            IsOptimzed(false)
 		{
 #ifdef DNN_LOG
 			dnnl_set_verbose(2);
@@ -830,6 +832,158 @@ namespace dnn
 			
 			BatchSizeChanging.store(false);
 
+			return true;
+		}
+
+		// Finds the most optimal FwdInferenceWeight, FwdTrainingWeight and
+		// BwdTrainingWeight for every layer, but only where the weight is
+		// actually used. The resolution is changed first, like in Training()
+        // then ForwardProp and
+		// BackwardProp are timed with different weights and the fastest
+		// weight is kept. Layers (or phases) whose timing does not depend on
+		// the weight keep their current weight, so weights that are never
+		// consulted (for example the DNNL inference path of some layers) are
+		// left untouched.
+		bool Optimize(const UInt64 batchSize, const UInt64 depth, const UInt64 height, const UInt64 width, const UInt64 padD, const UInt64 padH, const UInt64 padW)
+		{
+            if (IsOptimzed)
+                return true;
+
+			if (Layers.empty() || DataProv == nullptr || batchSize < 1ull || depth < 1ull || height < 1ull || width < 1ull)
+				return false;
+
+			if (!ChangeResolution(batchSize, depth, height, width, padD, padH, padW))
+				return false;
+
+			// Every call site guards with batchSize == 1 ? 1 : GetThreads(...)
+			// and GetThreads itself returns 1 for range <= 1, so the weights
+			// have no effect at batchSize 1.
+			if (batchSize <= 1ull)
+				return true;
+
+			try
+			{
+				// Deterministic input so the measurements are comparable.
+				for (auto i = 0ull; i < Layers[0]->Neurons.size(); i++)
+					Layers[0]->Neurons[i] = std::fmod(Float(i + 1ull) * Float(0.6180339887), Float(2.0)) - Float(1.0);
+
+				// Cost layers index into the sample labels in ForwardProp.
+				const auto dummyLabels = std::vector<LabelInfo>(DataProv->Hierarchies, LabelInfo{ 0ull, 0ull, Float(1) });
+				for (auto cost : CostLayers)
+				{
+					cost->SetSampleLabel(dummyLabels);
+					cost->SetSampleLabels(std::vector<std::vector<LabelInfo>>(batchSize, dummyLabels));
+				}
+
+				auto WarmForward = [&](const bool training)
+				{
+					for (auto i = 1ull; i < Layers.size(); i++)
+						if (!Layers[i]->Skip)
+							Layers[i]->ForwardProp(batchSize, training);
+				};
+
+				auto SeedGradients = [&](Layer* layer)
+				{
+					if (!layer->NeuronsD1.empty())
+						for (auto i = 0ull; i < layer->NeuronsD1.size(); i++)
+							layer->NeuronsD1[i] = std::fmod(Float(i + 1ull) * Float(0.6180339887), Float(2.0)) - Float(1.0);
+				};
+
+				// Median of a few timed calls after one untimed warmup call.
+				auto TimeIt = [&](const std::function<void()>& call) -> Float
+				{
+					call();
+
+					auto timer = std::chrono::high_resolution_clock();
+					std::vector<Float> samples;
+					for (auto repetition = 0ull; repetition < 3ull; repetition++)
+					{
+						const auto start = timer.now();
+						call();
+						samples.push_back(std::chrono::duration<Float>(timer.now() - start).count());
+					}
+
+					std::nth_element(samples.begin(), samples.begin() + samples.size() / 2ull, samples.end());
+					return samples[samples.size() / 2ull];
+				};
+
+				// Times the layer with the given weight, probing extreme
+				// weights first. If neither extreme is clearly faster than the
+				// current weight, the weight is not in use (or already
+				// optimal) and is left unchanged; otherwise the fastest
+				// candidate weight is kept.
+				auto OptimizeWeight = [&](Layer* layer, Float& weight, const bool forward, const bool training)
+				{
+					const Float original = weight;
+					if (original < Float(0))
+						return;
+
+					auto Measure = [&](const Float candidate) -> Float
+					{
+						weight = candidate;
+						if (forward)
+							return TimeIt([&] { layer->ForwardProp(batchSize, training); });
+						return TimeIt([&] { SeedGradients(layer); layer->BackwardProp(batchSize); });
+					};
+
+					const Float currentTime = Measure(original);
+					const Float lowTime = Measure(Float(0));
+					const Float highTime = Measure(std::min<Float>(Float(1024), original * Float(16)));
+
+					weight = original;
+					if (lowTime >= currentTime * Float(0.95) && highTime >= currentTime * Float(0.95))
+						return;
+
+					Float bestWeight = original;
+					Float bestTime = currentTime;
+					constexpr Float candidates[] = { Float(0.1), Float(0.25), Float(0.5), Float(1), Float(2), Float(3), Float(4), Float(6), Float(8), Float(10), Float(12), Float(16), Float(24), Float(32), Float(48), Float(64), Float(96), Float(128), Float(192), Float(256) };
+					for (const auto candidate : candidates)
+					{
+						if (candidate == original)
+							continue;
+
+						const Float time = Measure(candidate);
+						if (time < bestTime)
+						{
+							bestWeight = candidate;
+							bestTime = time;
+						}
+					}
+
+					weight = bestTime < currentTime * Float(0.95) ? bestWeight : original;
+				};
+
+				for (auto i = 1ull; i < Layers.size(); i++)
+				{
+					if (Layers[i]->LayerType == LayerTypes::GroupNorm || Layers[i]->LayerType == LayerTypes::LayerNorm ||
+                        Layers[i]->LayerType == LayerTypes::BatchNorm || Layers[i]->LayerType == LayerTypes::BatchNormRelu ||
+                        Layers[i]->LayerType == LayerTypes::Convolution || Layers[i]->LayerType == LayerTypes::ConvolutionTranspose || Layers[i]->LayerType == LayerTypes::DepthwiseConvolution ||
+                        Layers[i]->LayerType == LayerTypes::AvgPooling || Layers[i]->LayerType == LayerTypes::MaxPooling ||
+                        Layers[i]->LayerType == LayerTypes::GlobalAvgPooling || Layers[i]->LayerType == LayerTypes::GlobalMaxPooling ||
+                        Layers[i]->LayerType == LayerTypes::Cost || Layers[i]->LayerType == LayerTypes::Dense || Layers[i]->LayerType == LayerTypes::Resampling || Layers[i]->LayerType == LayerTypes::Shuffle ||
+                        Layers[i]->LayerType == LayerTypes::LogSoftmax || Layers[i]->LayerType == LayerTypes::Softmax)
+                            continue;
+
+                    if (Layers[i]->LayerType == LayerTypes::BatchNormActivation || Layers[i]->LayerType == LayerTypes::BatchNormActivationDropout || Layers[i]->LayerType == LayerTypes::Dropout)
+                    { 
+                        WarmForward(false);
+                        OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
+                    }
+
+					WarmForward(true);
+					OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
+
+					WarmForward(true);
+					OptimizeWeight(Layers[i].get(), Layers[i]->BwdTrainingWeight, false, false);
+				}
+			}
+			catch (...)
+			{
+				TaskState.store(TaskStates::Stopped);
+				return false;
+			}
+            
+            IsOptimzed = true;
 			return true;
 		}
 
@@ -1606,12 +1760,19 @@ namespace dnn
 				Rate = CurrentTrainingRate.MaximumRate;
 				CurrentCycle = CurrentTrainingRate.Cycles;
 
+                
 				if (!ChangeResolution(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
 				{
 					State.store(States::Completed);
 					return;
 				}
 
+                if (!Optimize(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
+                {
+                    State.store(States::Completed);
+					return;
+                }
+                
 				if (Dropout != CurrentTrainingRate.Dropout)
 					ChangeDropout(CurrentTrainingRate.Dropout, N);
 
