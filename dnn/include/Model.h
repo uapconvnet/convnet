@@ -844,21 +844,21 @@ namespace dnn
 		// the weight keep their current weight, so weights that are never
 		// consulted (for example the DNNL inference path of some layers) are
 		// left untouched.
-		bool Optimize(const UInt64 batchSize, const UInt64 depth, const UInt64 height, const UInt64 width, const UInt64 padD, const UInt64 padH, const UInt64 padW)
+		bool Optimize(const UInt64 n, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW)
 		{
             if (IsOptimzed)
                 return true;
 
-			if (Layers.empty() || DataProv == nullptr || batchSize < 1ull || depth < 1ull || height < 1ull || width < 1ull)
+			if (Layers.empty() || DataProv == nullptr || n < 1ull || d < 1ull || h < 1ull || w < 1ull)
 				return false;
 
-			if (!ChangeResolution(batchSize, depth, height, width, padD, padH, padW))
+			if (!ChangeResolution(n, d, h, w, padD, padH, padW))
 				return false;
 
-			// Every call site guards with batchSize == 1 ? 1 : GetThreads(...)
+			// Every call site guards with n == 1 ? 1 : GetThreads(...)
 			// and GetThreads itself returns 1 for range <= 1, so the weights
-			// have no effect at batchSize 1.
-			if (batchSize <= 1ull)
+			// have no effect at n 1.
+			if (n <= 1ull)
 				return true;
 
 			try
@@ -955,16 +955,18 @@ namespace dnn
 
 				for (auto i = 1ull; i < Layers.size(); i++)
 				{
-					if (Layers[i]->LayerType == LayerTypes::GroupNorm || Layers[i]->LayerType == LayerTypes::LayerNorm ||
-                        Layers[i]->LayerType == LayerTypes::BatchNorm || Layers[i]->LayerType == LayerTypes::BatchNormRelu ||
-                        Layers[i]->LayerType == LayerTypes::Convolution || Layers[i]->LayerType == LayerTypes::ConvolutionTranspose || Layers[i]->LayerType == LayerTypes::DepthwiseConvolution ||
-                        Layers[i]->LayerType == LayerTypes::AvgPooling || Layers[i]->LayerType == LayerTypes::MaxPooling ||
-                        Layers[i]->LayerType == LayerTypes::GlobalAvgPooling || Layers[i]->LayerType == LayerTypes::GlobalMaxPooling ||
-                        Layers[i]->LayerType == LayerTypes::Cost || Layers[i]->LayerType == LayerTypes::Dense || Layers[i]->LayerType == LayerTypes::Resampling || Layers[i]->LayerType == LayerTypes::Shuffle ||
-                        Layers[i]->LayerType == LayerTypes::LogSoftmax || Layers[i]->LayerType == LayerTypes::Softmax)
+					const auto layerType = Layers[i]->LayerType;
+
+					if (layerType == LayerTypes::GroupNorm || layerType == LayerTypes::LayerNorm ||
+                        layerType == LayerTypes::BatchNorm || layerType == LayerTypes::BatchNormRelu ||
+                        layerType == LayerTypes::Convolution || layerType == LayerTypes::ConvolutionTranspose || layerType == LayerTypes::DepthwiseConvolution ||
+                        layerType == LayerTypes::AvgPooling || layerType == LayerTypes::MaxPooling ||
+                        layerType == LayerTypes::GlobalAvgPooling || layerType == LayerTypes::GlobalMaxPooling ||
+                        layerType == LayerTypes::Cost || layerType == LayerTypes::Dense || layerType == LayerTypes::Resampling || layerType == LayerTypes::Shuffle ||
+                        layerType == LayerTypes::LogSoftmax || layerType == LayerTypes::Softmax)
                             continue;
 
-                    if (Layers[i]->LayerType == LayerTypes::BatchNormActivation || Layers[i]->LayerType == LayerTypes::BatchNormActivationDropout || Layers[i]->LayerType == LayerTypes::Dropout)
+                    if (layerType == LayerTypes::BatchNormActivation || layerType == LayerTypes::BatchNormActivationDropout || layerType == LayerTypes::Dropout)
                     { 
                         WarmForward(false);
                         OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
