@@ -981,8 +981,18 @@ namespace dnn
 
                     if (!cached)
                     {
-                        WarmForward(false);
-                        OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
+                        if (layerType != LayerTypes::Add && 
+                            layerType != LayerTypes::Average && 
+                            layerType != LayerTypes::Divide && 
+                            layerType != LayerTypes::DropPathAdd && 
+                            layerType != LayerTypes::Max && 
+                            layerType != LayerTypes::Min && 
+                            layerType != LayerTypes::Multiply &&
+                            layerType != LayerTypes::Substract)
+                        {
+                            WarmForward(false);
+                            OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
+                        }
 
                         WarmForward(true);
                         OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
