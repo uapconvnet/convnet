@@ -8,18 +8,21 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Convnet.Properties;
 using System;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace Convnet.Common
 {
-    public class DefinitionEditor : TextEditor, INotifyPropertyChanged
+    public class DefinitionEditor : TextEditor
     {
         protected override Type StyleKeyOverride => typeof(TextEditor);
 
-        public new event PropertyChangedEventHandler? PropertyChanged;
+        private string definition = string.Empty;
+        private TextLocation textLocation = new(1, 1);
+        private double verticalOffset;
+        private int caretOffset;
+        private int selectionLength;
+        private int selectionStart;
+        private int textLocationRequest;
+        private int verticalOffsetRequest;
 
         public DefinitionEditor()
         {
@@ -43,6 +46,14 @@ namespace Convnet.Common
             };
             TextArea.IndentationStrategy = new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(Options);
             TextArea.RightClickMovesCaret = true;
+            TextChanged += (sender, args) =>
+            {
+                SynchronizeText();
+                SynchronizeEditorState();
+            };
+            TextArea.Caret.PositionChanged += (sender, args) => SynchronizeEditorState();
+            TextArea.SelectionChanged += (sender, args) => SynchronizeEditorState();
+            TextArea.TextView.ScrollOffsetChanged += (sender, args) => SynchronizeVerticalOffset();
         
             var cmdKey = ApplicationHelper.GetPlatformCommandKey();
 
@@ -101,111 +112,91 @@ namespace Convnet.Common
             cm.Items.Add(redo);
 
             ContextMenu = cm;
+            SynchronizeProperties();
         }
 
         public static readonly DirectProperty<DefinitionEditor, string> DefinitionProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, string>(
             nameof(Definition),
             o => o.Definition,
-            (o, v) =>
-            {
-                if (string.Compare(o.Definition, v) != 0)
-                    o.Definition = v;
-            },
-            "",
+            (o, v) => o.Definition = v,
+            string.Empty,
             Avalonia.Data.BindingMode.TwoWay);
 
         public string Definition
         {
-            get { return base.Text; }
+            get => base.Text;
             set
             {
-                if (value != base.Text)
-                {
-                    base.Text = value;
-                    SetValue(DefinitionProperty, value);
-                    OnPropertyChanged(nameof(Definition));
-                }
+                var text = value ?? string.Empty;
+                if (base.Text != text)
+                    base.Text = text;
+                SynchronizeText();
             }
         }
 
-        protected override void OnTextChanged(EventArgs e)
-        {
-            //SetCurrentValue(DefinitionProperty, base.Text);
-            base.OnTextChanged(e);
-            OnPropertyChanged(nameof(Length));
-        }
-
-        public int Length
-        {
-            get { return base.Text.Length; }
-        }
+        public int Length => base.Text.Length;
 
         public static readonly DirectProperty<DefinitionEditor, TextLocation> TextLocationProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, TextLocation>(
-           nameof(TextLocation),
-           o => o.TextLocation,
-           (o, v) =>
-           {
-               if (!o.TextLocation.Equals(v))
-                   o.TextLocation = v;
-           },
-           new TextLocation(1, 1),
-           Avalonia.Data.BindingMode.TwoWay);
+            nameof(TextLocation),
+            o => o.TextLocation,
+            (o, v) => o.TextLocation = v,
+            new TextLocation(1, 1),
+            Avalonia.Data.BindingMode.TwoWay);
 
         public TextLocation TextLocation
         {
-            get => base.Document.GetLocation(SelectionStart);
+            get => Document.GetLocation(CaretOffset);
             set
             {
-                if (value.Line <= Document.LineCount && GetValue<TextLocation>(TextLocationProperty) != value)
-                    Dispatcher.UIThread.InvokeAsync(() => 
-                    { 
-                        TextArea.Caret.Line = value.Line; 
-                        TextArea.Caret.Column = value.Column; 
-                        TextArea.Caret.BringCaretToView();
-                        if (Settings.Default.FocusedEditor == 0)
-                        {
-                            TextArea.Caret.Show();
-                        }
-                        ScrollTo(1, 1);
-                        ScrollTo(value.Line, value.Column); 
-                        OnPropertyChanged(nameof(TextLocation)); 
-                    }, DispatcherPriority.ContextIdle);
+                if (Document is null || value.Line < 1 || value.Line > Document.LineCount || TextLocation.Equals(value))
+                    return;
+
+                var request = ++textLocationRequest;
+                Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (request != textLocationRequest || Document is null || value.Line > Document.LineCount)
+                        return;
+
+                    TextArea.Caret.Location = value;
+                    TextArea.Caret.BringCaretToView();
+                    if (Settings.Default.FocusedEditor == 0)
+                        TextArea.Caret.Show();
+                    ScrollTo(value.Line, value.Column);
+                    SynchronizeEditorState();
+                }, DispatcherPriority.ContextIdle);
             }
         }
 
         public static readonly DirectProperty<DefinitionEditor, double> VerticalOffsetProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, double>(
-                nameof(VerticalOffset),
-                o => o.VerticalOffset,
-                (o, v) =>
-                {
-                    if (!o.VerticalOffset.Equals(v))
-                        o.VerticalOffset = v;
-                },
-                0,
-                Avalonia.Data.BindingMode.TwoWay);
+            nameof(VerticalOffset),
+            o => o.VerticalOffset,
+            (o, v) => o.VerticalOffset = v,
+            0,
+            Avalonia.Data.BindingMode.TwoWay);
 
         public new double VerticalOffset
         {
-            get => base.VerticalOffset;
+            get => TextArea.TextView.VerticalOffset;
             set
             {
-                if (base.VerticalOffset != value)
-                    Dispatcher.UIThread.InvokeAsync(() =>
-                    {
-                        this.ScrollToVerticalOffset(value);
-                        OnPropertyChanged(nameof(VerticalOffset));
-                    }, DispatcherPriority.ContextIdle);
+                if (double.IsNaN(value) || double.IsInfinity(value) || value < 0 || VerticalOffset.Equals(value))
+                    return;
+
+                var request = ++verticalOffsetRequest;
+                Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (request != verticalOffsetRequest)
+                        return;
+                    ScrollToVerticalOffset(value);
+                    SynchronizeVerticalOffset();
+                }, DispatcherPriority.ContextIdle);
             }
         }
 
         public static readonly DirectProperty<DefinitionEditor, int> CaretOffsetProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, int>(
             nameof(CaretOffset),
             o => o.CaretOffset,
-            (o, v) =>
-            {
-                if (o.CaretOffset != v)
-                    o.CaretOffset = v;
-            },
+            (o, v) => o.CaretOffset = v,
             0,
             Avalonia.Data.BindingMode.TwoWay);
 
@@ -214,61 +205,76 @@ namespace Convnet.Common
             get => base.CaretOffset;
             set
             {
-                if (base.CaretOffset != value)
-                {
-                    base.CaretOffset = value;
-                    OnPropertyChanged(nameof(CaretOffset));
-                }
+                var offset = Math.Clamp(value, 0, Document?.TextLength ?? 0);
+                if (base.CaretOffset != offset)
+                    base.CaretOffset = offset;
+                SynchronizeEditorState();
             }
         }
 
         public static readonly DirectProperty<DefinitionEditor, int> SelectionLengthProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, int>(
             nameof(SelectionLength),
             o => o.SelectionLength,
-            (o, v) =>
-            {
-                if (o.SelectionLength != v)
-                    o.SelectionLength = v;
-            },
+            (o, v) => o.SelectionLength = v,
             0,
             Avalonia.Data.BindingMode.TwoWay);
 
         public new int SelectionLength
         {
-            get { return base.SelectionLength; }
+            get => base.SelectionLength;
             set
             {
-                if (base.SelectionLength != value)
-                {
-                    base.SelectionLength = value;
-                    OnPropertyChanged(nameof(SelectionLength));
-                }
+                var documentLength = Document?.TextLength ?? 0;
+                var start = Math.Clamp(base.SelectionStart, 0, documentLength);
+                var length = Math.Clamp(value, 0, documentLength - start);
+                if (base.SelectionLength != length)
+                    base.Select(start, length);
+                SynchronizeEditorState();
             }
         }
 
         public static readonly DirectProperty<DefinitionEditor, int> SelectionStartProperty = AvaloniaProperty.RegisterDirect<DefinitionEditor, int>(
             nameof(SelectionStart),
             o => o.SelectionStart,
-            (o, v) =>
-            {
-                if (o.SelectionStart != v)
-                    o.SelectionStart = v;
-            },
+            (o, v) => o.SelectionStart = v,
             0,
             Avalonia.Data.BindingMode.TwoWay);
 
         public new int SelectionStart
         {
             get => base.SelectionStart;
-            set 
+            set
             {
-                if (base.SelectionStart != value)
-                {
-                    base.SelectionStart = value;
-                    OnPropertyChanged(nameof(SelectionStart));
-                }
+                var documentLength = Document?.TextLength ?? 0;
+                var start = Math.Clamp(value, 0, documentLength);
+                var length = Math.Min(base.SelectionLength, documentLength - start);
+                if (base.SelectionStart != start || base.SelectionLength != length)
+                    base.Select(start, length);
+                SynchronizeEditorState();
             }
         }
+
+        private void SynchronizeProperties()
+        {
+            SynchronizeText();
+            SynchronizeEditorState();
+            SynchronizeVerticalOffset();
+        }
+
+        private void SynchronizeText() => SetAndRaise(DefinitionProperty, ref definition, base.Text);
+
+        private void SynchronizeEditorState()
+        {
+            if (Document is null)
+                return;
+
+            SetAndRaise(TextLocationProperty, ref textLocation, TextLocation);
+            SetAndRaise(CaretOffsetProperty, ref caretOffset, base.CaretOffset);
+            SetAndRaise(SelectionStartProperty, ref selectionStart, base.SelectionStart);
+            SetAndRaise(SelectionLengthProperty, ref selectionLength, base.SelectionLength);
+        }
+
+        private void SynchronizeVerticalOffset() => SetAndRaise(VerticalOffsetProperty, ref verticalOffset, VerticalOffset);
 
         public static object? VisualLine { get; private set; }
 
@@ -283,56 +289,5 @@ namespace Convnet.Common
         //        OnPropertyChanged(nameof(FilePath));
         //    }
         //}
-
-
-        #region INotifyPropertyChanged Members
-
-        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        {
-            this.VerifyPropertyName(propertyName);
-
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        #region Debugging Aides
-
-        /// <summary>
-        /// Warns the developer if this object does not have
-        /// a public property with the specified name. This 
-        /// method does not exist in a Release build.
-        /// </summary>
-        [Conditional("DEBUG")]
-        [DebuggerStepThrough]
-        public void VerifyPropertyName([CallerMemberName] string? propertyName = null)
-        {
-            // If you raise PropertyChanged and do not specify a property name,
-            // all properties on the object are considered to be changed by the binding system.
-            if (String.IsNullOrEmpty(propertyName))
-                return;
-
-            // Verify that the property name matches a real,  
-            // public, instance property on this object.
-            if (TypeDescriptor.GetProperties(this)[propertyName] == null)
-            {
-                string msg = "Invalid property name: " + propertyName;
-
-                if (this.ThrowOnInvalidPropertyName)
-                    throw new ArgumentException(msg);
-                else
-                    Debug.Fail(msg);
-            }
-        }
-
-        /// <summary>
-        /// Returns whether an exception is thrown, or if a Debug.Fail() is used
-        /// when an invalid property name is passed to the VerifyPropertyName method.
-        /// The default value is false, but subclasses used by unit tests might 
-        /// override this property's getter to return true.
-        /// </summary>
-        protected virtual bool ThrowOnInvalidPropertyName { get; private set; }
-
-        #endregion // Debugging Aides
-
-        #endregion // INotifyPropertyChanged Members
     }
 }
