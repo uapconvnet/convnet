@@ -86,7 +86,7 @@ namespace Convnet.PageViewModels
         
         public DNNTrainingRate TestRate
         {
-            get => Settings.Default.TestRate ?? new DNNTrainingRate(DNNOptimizers.NAG, 0.9f, 0.0005f, 0, 0.999f, 0.000001f, 128, 1, 32, 32, 0, 4, 4, 1, 200, 1, 0.05f, 0.0001f, 0.1f, 0.003f, 1, 1, false, false, 0, 0, false, 0, 0, 0, 0, DNNInterpolations.Cubic, 10, 12);
+            get => Settings.Default.TestRate ?? new DNNTrainingRate(DNNOptimizers.NAG, 0.9f, 0.999f, 0.0005f, 0, 1E-08f, 128, 1, 32, 32, 0, 4, 4, 1, 200, 1, 0.05f, 0.0001f, 0.1f, 0.003f, 1, 1, false, false, 0, 0, false, 0, 0, 0, 0, DNNInterpolations.Cubic, 10, 12);
             private set
             {
                 if (value == Settings.Default.TestRate)
