@@ -981,11 +981,8 @@ namespace dnn
 
                     if (!cached)
                     {
-                        if (layerType == LayerTypes::BatchNormActivation || layerType == LayerTypes::BatchNormActivationDropout || layerType == LayerTypes::Dropout)
-                        { 
-                            WarmForward(false);
-                            OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
-                        }
+                        WarmForward(false);
+                        OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
 
                         WarmForward(true);
                         OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
