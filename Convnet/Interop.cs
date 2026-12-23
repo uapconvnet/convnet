@@ -1092,9 +1092,7 @@ namespace Interop
             {
                 if (value == padH)
                     return;
-                if (value == 0)
-                    throw new DataValidationException("This field is not > 0");
-
+                
                 padH = value;
                 OnPropertyChanged(nameof(PadH));
             }
@@ -1106,6 +1104,7 @@ namespace Interop
             {
                 if (value == padW)
                     return;
+                    
                 padW = value;
                 OnPropertyChanged(nameof(PadW));
             }
@@ -1950,7 +1949,7 @@ namespace Interop
             get { return n; }
             set
             {
-                if (value == n)
+                if (value == n || value == 0)
                     return;
 
                 n = value;
@@ -3392,7 +3391,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNRefreshStatistics(UInt64 layerIndex, [In,Out] ref StatsInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeParamIndex = 0, SizeConst = 10)][In,Out] UInt64[] label);
+        private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10)][In,Out] UInt64[] label);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetImage(UInt64 layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000)][In,Out] Byte[] image);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3460,7 +3459,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetConfusionMatrix(UInt64 costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10000000)][In, Out] UInt64[] confusionMatrix);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000, SizeParamIndex = 0)][In, Out] Float[] biases);
+        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000][In, Out] Float[] biases);
 
         private static Byte FloatSaturate(Float value) => value > (Float)255 ? (Byte)255 : value < (Float)0 ? (Byte)0 : (Byte)value;
         private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
