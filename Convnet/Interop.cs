@@ -3459,7 +3459,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetConfusionMatrix(UInt64 costLayerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10000000)][In, Out] UInt64[] confusionMatrix);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000][In, Out] Float[] biases);
+        private static extern void DNNGetLayerWeights(UInt64 layerIndex, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 500000000)] [In,Out] Float[] weights, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 5000000)][In, Out] Float[] biases);
 
         private static Byte FloatSaturate(Float value) => value > (Float)255 ? (Byte)255 : value < (Float)0 ? (Byte)0 : (Byte)value;
         private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
