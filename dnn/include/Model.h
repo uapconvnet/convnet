@@ -563,6 +563,9 @@ namespace dnn
 		std::atomic<UInt64> FirstUnlockedLayer;
 		std::atomic<bool> BatchSizeChanging;
 		std::atomic<bool> ResettingWeights;
+        Float TrainBatchWeight;
+        Float TestBatchWeight;
+        Float TestAugmentedBatchWeight;
 		bool IsOptimzed;
 
 		void(*NewEpoch)(UInt64, UInt64, UInt64, UInt64, Float, Float, Float, bool, bool, Float, Float, bool, Float, Float, UInt64, Float, UInt64, Float, Float, Float, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, Float, Float, Float, Float, Float, Float, UInt64, Float, Float, Float, UInt64, UInt64);
@@ -699,7 +702,10 @@ namespace dnn
 			FirstUnlockedLayer(1),
 			BatchSizeChanging(false),
 			ResettingWeights(false),
-            IsOptimzed(false)
+            IsOptimzed(false),
+            TrainBatchWeight(Float(10.0)),
+            TestBatchWeight(Float(10.0)),
+            TestAugmentedBatchWeight(Float(10.0))
 		{
 #ifdef DNN_LOG
 			dnnl_set_verbose(2);
@@ -935,7 +941,7 @@ namespace dnn
 
 					Float bestWeight = original;
 					Float bestTime = currentTime;
-					constexpr Float candidates[] = { Float(0.1), Float(0.25), Float(0.5), Float(1), Float(2), Float(3), Float(4), Float(6), Float(8), Float(10), Float(12), Float(16), Float(24), Float(32), Float(48), Float(64), Float(96), Float(128), Float(192), Float(256) };
+					constexpr Float candidates[] = { Float(0.05), Float(0.1), Float(0.25), Float(0.75), Float(0.5), Float(1), Float(2), Float(3), Float(4), Float(6), Float(8), Float(10), Float(12), Float(16), Float(24), Float(32), Float(48), Float(64), Float(96), Float(128), Float(192), Float(256) };
 					for (const auto candidate : candidates)
 					{
 						if (candidate == original)
@@ -2845,7 +2851,7 @@ namespace dnn
 			const auto hierarchies = DataProv->Hierarchies;
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TrainBatchWeight);
 
             for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
@@ -2924,7 +2930,7 @@ namespace dnn
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TestBatchWeight);
 
 			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
@@ -2961,7 +2967,7 @@ namespace dnn
 		{
 			auto SampleLabels = std::vector<std::vector<LabelInfo>>(batchSize, std::vector<LabelInfo>(DataProv->Hierarchies));
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
-			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, Float(10));
+			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TestAugmentedBatchWeight);
 
 			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
