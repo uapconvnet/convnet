@@ -28,11 +28,6 @@ namespace Convnet.Dialogs
             InitializeComponent();
         }
 
-        private void InitializeComponent()
-        {
-            AvaloniaXamlLoader.Load(this);
-        }
-
         private void OnOpened(object? sender, System.EventArgs e)
         {
             if (Rate != null)
@@ -70,7 +65,7 @@ namespace Convnet.Dialogs
                 var tbge = this.FindControl<TextBox>("textBoxGotoEpoch");
                 if (tbge != null)
                 {
-                    tbge.Text = tpvm?.GotoEpoch.ToString(); ;
+                    tbge.Text = tpvm?.GotoEpoch.ToString();
                 }
 
                 var sgdr = this.FindControl<CheckBox>("CheckBoxSGDR");
@@ -87,6 +82,8 @@ namespace Convnet.Dialogs
                 var strategy = this.FindControl<CheckBox>("CheckBoxStrategy");
                 if (strategy != null)
                     strategy.IsChecked = Settings.Default.UseTrainingStrategy;
+
+                comboBoOptimizer_SelectionChanged(null, null);
 
                 var tbc = this.FindControl<TextBox>("textBoxCycles");
                 if (tbc != null)
@@ -181,8 +178,8 @@ namespace Convnet.Dialogs
                     var tb = this.FindControl<TextBox>("textBoxGotoEpoch");
                     if (tb != null)
                     {
-                        uint.TryParse(tb.Text, out uint gotoEpoch);
-                        if ((gotoEpoch > (tpvm.SGDR ? Rate.Epochs * Rate.Cycles * Rate.EpochMultiplier : Rate.Epochs)) || (gotoEpoch < 1))
+                        ulong maxGotoEpoch = tpvm.SGDR ? (ulong)Rate.Epochs * Rate.Cycles * Rate.EpochMultiplier : Rate.Epochs;
+                        if (!uint.TryParse(tb.Text, out uint gotoEpoch) || gotoEpoch < 1 || gotoEpoch > maxGotoEpoch)
                         {
                             Dispatcher.UIThread.Post(() => MessageBox.Show("Goto epoch is to large", "Warning", MessageBoxButtons.OK));
                             return;
@@ -215,7 +212,7 @@ namespace Convnet.Dialogs
             Close();
         }
 
-        private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        private void Window_Closing(object? sender, Avalonia.Controls.WindowClosingEventArgs e)
         {
             var bc = this.FindControl<Button>("buttonCancel");
             if (bc != null)
@@ -250,7 +247,8 @@ namespace Convnet.Dialogs
             var tbcc = this.FindControl<TextBox>("textBoxColorCast");
             if (tbca != null && tbcc != null)
             {
-                tbca.IsEnabled = (float.TryParse(tbcc.Text, out float result) && result > 0.0f);
+                bool color = Model?.Dataset is not (DNNDatasets.mnist or DNNDatasets.fashionmnist);
+                tbca.IsEnabled = color && float.TryParse(tbcc.Text, out float result) && result > 0.0f;
                 e.Handled = true;
             }
         }
@@ -266,8 +264,8 @@ namespace Convnet.Dialogs
             if (cbs != null)
             {
                 var useStrategy = cbs.IsChecked.HasValue && cbs.IsChecked.Value;
-                if (tpvm?.PageVM?.Model != null)
-                    tpvm?.PageVM?.Model.SetUseTrainingStrategy(useStrategy);
+                var model = tpvm?.PageVM?.Model ?? Model;
+                model?.SetUseTrainingStrategy(useStrategy);
                 Settings.Default.UseTrainingStrategy = useStrategy;
                 Settings.Default.Save();
 
@@ -281,8 +279,8 @@ namespace Convnet.Dialogs
             if (cbs != null)
             {
                 var useStrategy = cbs.IsChecked.HasValue && cbs.IsChecked.Value;
-                if (tpvm?.PageVM?.Model != null)
-                    tpvm?.PageVM?.Model.SetUseTrainingStrategy(useStrategy);
+                var model = tpvm?.PageVM?.Model ?? Model;
+                model?.SetUseTrainingStrategy(useStrategy);
                 Settings.Default.UseTrainingStrategy = useStrategy;
                 Settings.Default.Save();
 
@@ -317,9 +315,11 @@ namespace Convnet.Dialogs
             }
         }
 
-        private void comboBoOptimizer_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+        private void comboBoOptimizer_SelectionChanged(object? sender, SelectionChangedEventArgs? e)
         {
-            DNNOptimizers optimizer = (DNNOptimizers)comboBoOptimizer.SelectedIndex;
+            DNNOptimizers optimizer = comboBoOptimizer.SelectedItem is DNNOptimizers selected
+                ? selected
+                : Rate?.Optimizer ?? DNNOptimizers.NAG;
 
             switch (optimizer)
             {
@@ -336,8 +336,10 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaBound:
                 case DNNOptimizers.AdaDelta:
                 case DNNOptimizers.Adam:  
+                case DNNOptimizers.AdamS:
                 case DNNOptimizers.Adamax:
                 case DNNOptimizers.AmsBound:
+                case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.RMSProp:
                     {
                         textBlockMomentum.Opacity = 1;
@@ -389,10 +391,12 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaBound:
                 case DNNOptimizers.AdaBoundW:
                 case DNNOptimizers.Adam:
+                case DNNOptimizers.AdamS:
                 case DNNOptimizers.AdamW:
                 case DNNOptimizers.Adamax:
                 case DNNOptimizers.AmsBound:
                 case DNNOptimizers.AmsBoundW:
+                case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.RMSProp:
                     {
                         textBlockBeta2.Opacity = 1;
@@ -407,8 +411,10 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaDelta:
                 case DNNOptimizers.AdaGrad:
                 case DNNOptimizers.Adam:
+                case DNNOptimizers.AdamS:
                 case DNNOptimizers.AdamW:
                 case DNNOptimizers.Adamax:
+                case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.RMSProp:
                 case DNNOptimizers.NAG:
                 case DNNOptimizers.SGD:
