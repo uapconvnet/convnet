@@ -15,7 +15,6 @@ namespace Convnet.Dialogs
         public DNNTrainingRate? Rate { get; set; }
         public DNNModel? Model { get; set; }
         public string? Path { get; set; }
-
         public TestPageViewModel? tpvm;
         public bool DialogResult { get; set; }
 
@@ -82,7 +81,6 @@ namespace Convnet.Dialogs
             }
         }
 
-
         private void ButtonTest_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
             //if (IsValid(this))
@@ -93,8 +91,7 @@ namespace Convnet.Dialogs
                     Dispatcher.UIThread.Post(() => MessageBox.Show("Your model uses batch normalization.\r\nThe batch size cannot be equal to 1 in this case.", "Warning", MessageBoxButtons.OK));
                     return;
                 }
-               
-               
+
                 DialogResult = true;
                 Close();
             }

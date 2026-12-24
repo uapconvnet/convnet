@@ -49,7 +49,7 @@ namespace Convnet.PageViewModels
 
 
         public override string DisplayName => "Main";
-                
+
         public ObservableCollection<DNNCostLayer>? CostLayers
         {
             get => costLayers;
@@ -73,10 +73,21 @@ namespace Convnet.PageViewModels
             get => model;
             set
             {
+                if (model == value)
+                    return;
+
+                if (model != null)
+                {
+                    model.TrainProgress -= TrainProgress;
+                    model.TestProgress -= TestProgress;
+                }
+
                 this.RaiseAndSetIfChanged(ref model, value);
                 if (model != null)
                 {
                     Dataset = model.Dataset;
+                    CostLayers = model.CostLayers != null ? new ObservableCollection<DNNCostLayer>(model.CostLayers) : null;
+                    CostIndex = (int)model.CostIndex;
                     OnModelChanged();
                 }
             }
@@ -146,13 +157,8 @@ namespace Convnet.PageViewModels
             progressBarMinimum = 0.0;
             progressBarMaximum = 100.0;
 
-            if (model != null && model.CostLayers != null)
-            {
+            if (model != null)
                 Model = model;
-                dataset = Model.Dataset;
-                costLayers = new ObservableCollection<DNNCostLayer>(model.CostLayers);
-                costIndex = (int)Model.CostIndex;
-            }
 
             if (Model != null)
             {   Model.TrainProgress += TrainProgress;
@@ -172,7 +178,10 @@ namespace Convnet.PageViewModels
                 TrainPageVM.SaveAs += PageVM_SaveAs;
 
                 Pages = new ReadOnlyCollection<PageViewModelBase?>([EditPageVM, TestPageVM, TrainPageVM]);
-                CurrentPage = Pages[Settings.Default.CurrentPage];
+                var currentPageIndex = Settings.Default.CurrentPage;
+                if (currentPageIndex < 0 || currentPageIndex >= Pages.Count)
+                    currentPageIndex = 0;
+                CurrentPage = Pages[currentPageIndex];
             }
         }
 
@@ -183,7 +192,7 @@ namespace Convnet.PageViewModels
 
         private async void PageVM_Open(object? sender, EventArgs e)
         {
-            var path = string.Empty;
+            string? path = null;
 
             if (Model != null)
             {
@@ -226,6 +235,14 @@ namespace Convnet.PageViewModels
 
                         title = "Load";
                     }
+                    else if (CurrentPage is TestPageViewModel)
+                    {
+                        filterList?.Add(typeWeights);
+
+                        defaultFileType = typeWeights;
+
+                        title = "Load";
+                    }
 
                     if (CurrentPage is EditPageViewModel)
                     {
@@ -238,7 +255,7 @@ namespace Convnet.PageViewModels
 
                         title = "Open";
                     }
-                    
+
                     IStorageFolder? startingLocation = null;
                     startingLocation = await provider.TryGetFolderFromPathAsync(folder).ConfigureAwait(false);
 
@@ -265,6 +282,7 @@ namespace Convnet.PageViewModels
                         if (CurrentPage is TrainPageViewModel tpvm)
                         {
                             var backup = Settings.Default.TrainingLog != null ? new ObservableCollection<DNNTrainingResult>(Settings.Default.TrainingLog) : new ObservableCollection<DNNTrainingResult>();
+                            var loaded = false;
 
                             try
                             {
@@ -294,6 +312,7 @@ namespace Convnet.PageViewModels
                                 }
 
                                 Model?.LoadLog(path);
+                                loaded = true;
                             }
                             catch (Exception ex)
                             {
@@ -304,7 +323,8 @@ namespace Convnet.PageViewModels
                             Settings.Default.Save();
 
                             tpvm.RefreshTrainingPlot();
-                            Dispatcher.UIThread.Post(() => MessageBox.Show(path + " is loaded", "Information", MessageBoxButtons.OK));
+                            if (loaded)
+                                Dispatcher.UIThread.Post(() => MessageBox.Show(path + " is loaded", "Information", MessageBoxButtons.OK));
                         }
                     }
                     else if (path.EndsWith(".bin"))
@@ -326,6 +346,22 @@ namespace Convnet.PageViewModels
                                     Dispatcher.UIThread.Post(() => MessageBox.Show(path + " is incompatible", "Information", MessageBoxButtons.OK));
                             }
                         }
+                        else if (CurrentPage is TestPageViewModel)
+                        {
+                            if (Model != null)
+                            {
+                                if (Model.LoadWeights(path, Settings.Default.PersistOptimizer, true) == 0)
+                                {
+                                    Dispatcher.UIThread.Post(() =>
+                                    {
+                                        Settings.Default.Optimizer = (int)Model.Optimizer;
+                                        MessageBox.Show(path + " is loaded", "Information", MessageBoxButtons.OK);
+                                    });
+                                }
+                                else
+                                    Dispatcher.UIThread.Post(() => MessageBox.Show(path + " is incompatible", "Information", MessageBoxButtons.OK));
+                            }
+                        }
                     }
                     else if (path.EndsWith(".txt"))
                     {
@@ -333,7 +369,7 @@ namespace Convnet.PageViewModels
                         {
                             if (Model != null)
                             {
-                                var reader = new StreamReader(path, true);
+                                using var reader = new StreamReader(path, true);
                                 var definition = reader.ReadToEnd().Trim();
                                 epvm.Definition = definition;
                                 Settings.Default.DefinitionEditing = definition;
@@ -348,7 +384,7 @@ namespace Convnet.PageViewModels
                         {
                             if (Model != null)
                             {
-                                var reader = new StreamReader(path, true);
+                                using var reader = new StreamReader(path, true);
                                 var script = reader.ReadToEnd().Trim();
                                 epvm.Script = script;
                                 Settings.Default.Script = script;
@@ -376,6 +412,7 @@ namespace Convnet.PageViewModels
                 if (result == MessageBoxResult.Yes)
                     if (Model.SaveWeights(Path.Combine(StateDirectory, fileName), Settings.Default.PersistOptimizer) == 0)
                     {
+                        Directory.CreateDirectory(path);
                         File.Copy(Path.Combine(StateDirectory, fileName), Path.Combine(path, shortFileName), true);
                         Dispatcher.UIThread.Post(() => MessageBox.Show("Weights are saved", "Information", MessageBoxButtons.OK));
                     }
@@ -441,7 +478,7 @@ namespace Convnet.PageViewModels
                     path = file?.TryGetLocalPath();
 
                     MessageBoxResult result = MessageBoxResult.Yes;
-                    if (File.Exists(path))
+                    if (path != null && File.Exists(path))
                         result = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Do you want to overwrite the existing file?", "File already exists", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button2)).ConfigureAwait(false);
         
                     if (result == MessageBoxResult.Yes)
@@ -463,7 +500,7 @@ namespace Convnet.PageViewModels
                                 }
                             }
                         }
-                    
+
                         if (CurrentPage is EditPageViewModel)
                         {
                             if (path != null)
@@ -474,19 +511,6 @@ namespace Convnet.PageViewModels
                                     {
                                         File.WriteAllText(path, Settings.Default.DefinitionEditing);
                                         Dispatcher.UIThread.Post(() => MessageBox.Show("Definition is saved", "Information", MessageBoxButtons.OK));
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Exception", MessageBoxButtons.OK));
-                                    }
-                                }
-
-                                if (path.EndsWith(".cs"))
-                                {
-                                    try
-                                    {
-                                        File.WriteAllText(path, Settings.Default.Script);
-                                        Dispatcher.UIThread.Post(() => MessageBox.Show("Script is saved", "Information", MessageBoxButtons.OK));
                                     }
                                     catch (Exception ex)
                                     {
@@ -522,16 +546,17 @@ namespace Convnet.PageViewModels
                 switch (NetworkState)
                 {
                     case DNNStates.Training:
-                        ProgressValue = (double)(SampleIndex + 1ul) / Model.AdjustedTrainSamplesCount;
+                        ProgressValue = Model.AdjustedTrainSamplesCount > 0 ? (double)(SampleIndex + 1ul) / Model.AdjustedTrainSamplesCount : 0.0;
                         ProgressBarMaximum = Model.AdjustedTrainSamplesCount;
                         break;
 
                     case DNNStates.Testing:
-                        ProgressValue = (double)(SampleIndex + 1ul) / Model.AdjustedTestSamplesCount;
+                        ProgressValue = Model.AdjustedTestSamplesCount > 0 ? (double)(SampleIndex + 1ul) / Model.AdjustedTestSamplesCount : 0.0;
                         ProgressBarMaximum = Model.AdjustedTestSamplesCount;
                         break;
 
                     default:
+                        ProgressValue = 0.0;
                         ProgressBarValue = 0.0;
                         SampleIndex = 0ul;
                         break;
@@ -549,7 +574,7 @@ namespace Convnet.PageViewModels
             {
                 if (NetworkState == DNNStates.Testing)
                 {
-                    ProgressValue = (double)(SampleIndex + 1ul) / Model.AdjustedTestSamplesCount;
+                    ProgressValue = Model.AdjustedTestSamplesCount > 0 ? (double)(SampleIndex + 1ul) / Model.AdjustedTestSamplesCount : 0.0;
                     ProgressBarMaximum = Model.AdjustedTestSamplesCount;
                 }
                 else

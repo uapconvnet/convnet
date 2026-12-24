@@ -878,8 +878,7 @@ namespace dnn
 				auto WarmForward = [&](const bool training)
 				{
 					for (auto i = 1ull; i < Layers.size(); i++)
-						if (!Layers[i]->Skip)
-							Layers[i]->ForwardProp(n, training);
+						Layers[i]->ForwardProp(n, training);
 				};
 
 				auto SeedGradients = [&](Layer* layer)

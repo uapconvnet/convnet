@@ -201,8 +201,6 @@ namespace Convnet.PageViewModels
             SaveCommand = ReactiveCommand.Create(() => Save?.Invoke(this, EventArgs.Empty)); 
             SaveAsCommand = ReactiveCommand.Create(() => SaveAs?.Invoke(this, EventArgs.Empty));
 
-            InitializeTrainingPlot();
-
             refreshRate = Settings.Default.RefreshInterval;
             sgdr = Settings.Default.SGDR;
             gotoEpoch = Settings.Default.GotoEpoch;
@@ -211,6 +209,8 @@ namespace Convnet.PageViewModels
             currentPlotType = (PlotType)Settings.Default.PlotType;
             currentLegendPosition = currentPlotType == PlotType.Accuracy ? LegendPosition.BottomRight : LegendPosition.TopRight;
             optimizer = (DNNOptimizers)Settings.Default.Optimizer;
+
+            InitializeTrainingPlot();
             
             AddCommandButtons();
 
@@ -599,39 +599,46 @@ namespace Convnet.PageViewModels
 
         private async void TrainPageViewModel_ModelChanged(object? sender, EventArgs e)
         {
-            showProgress = false;
-            showSample = false;
-            showWeights = false;
-            showWeightsSnapshot = false;
+            ShowProgress = false;
+            ShowSample = false;
+            ShowWeights = false;
+            ShowWeightsSnapshot = false;
 
             gotoEpoch = Settings.Default.GotoEpoch;
-            showTrainingPlot = Settings.Default.ShowTrainingPlot;
-            currentPlotType = (PlotType)Settings.Default.PlotType;
-            currentLegendPosition = currentPlotType == PlotType.Accuracy ? LegendPosition.BottomRight : LegendPosition.TopRight;
+            gotoCycle = Settings.Default.GotoCycle;
+            ShowTrainingPlot = Settings.Default.ShowTrainingPlot;
+            CurrentPlotType = (PlotType)Settings.Default.PlotType;
+            Optimizer = (DNNOptimizers)Settings.Default.Optimizer;
 
-            if (pageVM != null && pageVM.Model != null && pageVM.Model.CostLayers != null)
+            if (pageVM != null && pageVM.Model != null)
             {
                 pageVM.Model.NewEpoch += NewEpoch;
                 pageVM.Model.TrainProgress += TrainProgress;
 
-                costLayersComboBox?.Items.Clear();
-                for (uint layer = 0u; layer < pageVM.Model.CostLayerCount; layer++)
+                if (pageVM.Model.CostLayers != null)
                 {
-                    var item = new ComboBoxItem
+                    costLayersComboBox?.Items.Clear();
+                    for (uint layer = 0u; layer < pageVM.Model.CostLayerCount; layer++)
                     {
-                        Name = "CostLayer" + layer.ToString(),
-                        Content = pageVM.Model.CostLayers[layer].Name,
-                        Tag = layer
-                    };
-                    costLayersComboBox?.Items.Add(item);
+                        var item = new ComboBoxItem
+                        {
+                            Name = "CostLayer" + layer.ToString(),
+                            Content = pageVM.Model.CostLayers[layer].Name,
+                            Tag = layer
+                        };
+                        costLayersComboBox?.Items.Add(item);
+                    }
                 }
             }
             if (pageVM != null && pageVM.Model != null && costLayersComboBox != null && layersComboBox != null)
             {
-                costLayersComboBox.SelectedIndex = (int)pageVM.Model.CostIndex;
-                selectedCostIndex = costLayersComboBox.SelectedIndex;
-                costLayersComboBox.IsEnabled = pageVM.Model.CostLayerCount > 1;
-                costLayersComboBox.IsVisible = pageVM.Model.CostLayerCount > 1;
+                if (pageVM.Model.CostLayers != null)
+                {
+                    costLayersComboBox.SelectedIndex = (int)pageVM.Model.CostIndex;
+                    selectedCostIndex = costLayersComboBox.SelectedIndex;
+                    costLayersComboBox.IsEnabled = pageVM.Model.CostLayerCount > 1;
+                    costLayersComboBox.IsVisible = pageVM.Model.CostLayerCount > 1;
+                }
                 layersComboBox.ItemsSource = pageVM.Model.Layers;
                 layersComboBox.SelectedIndex = 0;
                 pageVM.Model.SelectedIndex = 0;
@@ -652,6 +659,9 @@ namespace Convnet.PageViewModels
                 if (clear == MessageBoxResult.Yes)
                 {
                     TrainingLog.Clear();
+                    pageVM?.Model?.ClearLog();
+                    SelectedIndex = -1;
+                    Settings.Default.Save();
                 }
             }
 
@@ -681,7 +691,7 @@ namespace Convnet.PageViewModels
                     {
                         try
                         {
-                            File.WriteAllText(Path.Combine(path, "Program.cs"), Settings.Default.ScriptActive.Trim() == String.Empty ? Settings.Default.Script : Settings.Default.ScriptActive);
+                            File.WriteAllText(Path.Combine(path, "Program.cs"), string.IsNullOrWhiteSpace(Settings.Default.ScriptActive) ? Settings.Default.Script : Settings.Default.ScriptActive);
                         }
                         catch (Exception)
                         { 
@@ -784,6 +794,7 @@ namespace Convnet.PageViewModels
                                 RefreshTimer.Stop();
                                 RefreshTimer.Elapsed -= new ElapsedEventHandler(RefreshTimer_Elapsed);
                                 RefreshTimer.Dispose();
+                                RefreshTimer = null;
                             }
 
                             if (pageVM != null && pageVM.Model != null)
@@ -803,24 +814,30 @@ namespace Convnet.PageViewModels
                                 CommandToolBar[8].IsVisible = true;
                                 CommandToolBar[9].IsVisible = true;
 
-                                if (layersComboBox != null && pageVM.Model.Layers != null && (pageVM.Model.Layers[layersComboBox.SelectedIndex].WeightCount > 0 || pageVM.Model.Layers[layersComboBox.SelectedIndex].IsNormLayer))
+                                CommandToolBar[17].IsVisible = true;
+                                CommandToolBar[18].IsVisible = false;
+                                CommandToolBar[19].IsVisible = false;
+                                CommandToolBar[20].IsVisible = false;
+                                CommandToolBar[21].IsVisible = false;
+                                CommandToolBar[22].IsVisible = false;
+
+                                if (layersComboBox != null && pageVM.Model.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
                                 {
-                                    CommandToolBar[17].IsVisible = !Settings.Default.DisableLocking;
-                                    CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
-                                    CommandToolBar[19].IsVisible = true;
-                                    CommandToolBar[20].IsVisible = true;
-                                }
-                                else
-                                {
-                                    CommandToolBar[17].IsVisible = false;
-                                    CommandToolBar[18].IsVisible = false;
-                                    CommandToolBar[19].IsVisible = false;
-                                    CommandToolBar[20].IsVisible = false;
+                                    var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
+                                    if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
+                                    {
+                                        CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
+                                        CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
+                                        CommandToolBar[20].IsVisible = true;
+                                        CommandToolBar[21].IsVisible = true;
+                                        CommandToolBar[22].IsVisible = true;
+                                    }
                                 }
 
                                 pageVM.OnPageTaskStatusChange();
                             }
                             ShowProgress = false;
+                            ShowSample = false;
                         }
                         break;
                 }
@@ -1189,7 +1206,18 @@ namespace Convnet.PageViewModels
         public LegendPosition CurrentLegendPosition
         {
             get => currentLegendPosition;
-            set => this.RaiseAndSetIfChanged(ref currentLegendPosition, value);
+            set
+            {
+                if (currentLegendPosition == value)
+                    return;
+
+                this.RaiseAndSetIfChanged(ref currentLegendPosition, value);
+                if (plotModel != null && plotModel.Legends.Count > 0)
+                {
+                    plotModel.Legends[0].LegendPosition = currentLegendPosition;
+                    plotModel.InvalidatePlot(true);
+                }
+            }
         }
 
         public ObservableCollection<DataPoint>? PointsTrain
@@ -1440,6 +1468,9 @@ namespace Convnet.PageViewModels
             SelectedIndex = -1;
             ProgressText = String.Empty;
             Label = String.Empty;
+            InputSnapshot = null;
+            ShowProgress = false;
+            ShowSample = false;
             RefreshTrainingPlot();
         }
 
@@ -1454,7 +1485,7 @@ namespace Convnet.PageViewModels
             {
                 if (pageVM != null && pageVM.Model != null && pageVM.Model?.TaskState == DNNTaskStates.Running)
                 {
-                    await MessageBox.Show("You must stop testing first.", "Information", MessageBoxButtons.OK);
+                    await MessageBox.Show("You must stop training first.", "Information", MessageBoxButtons.OK);
                     return;
                 }
 
@@ -1473,7 +1504,7 @@ namespace Convnet.PageViewModels
 
                         await dialog.ShowDialog(App.MainWindow);
 
-                        if (dialog.DialogResult)
+                        if (dialog.DialogResult && dialog.Rate != null)
                         {
                             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
 
@@ -1493,7 +1524,8 @@ namespace Convnet.PageViewModels
                             RefreshTimer = new Timer(1000 * Settings.Default.RefreshInterval);
                             RefreshTimer.Elapsed += new ElapsedEventHandler(RefreshTimer_Elapsed);
 
-                            pageVM.Model.SetCostIndex((uint)SelectedCostIndex);
+                            if (SelectedCostIndex >= 0)
+                                pageVM.Model.SetCostIndex((uint)SelectedCostIndex);
                             pageVM.Model.Start(true);
                             RefreshTimer.Start();
                             CommandToolBar[0].IsVisible = false;
@@ -1511,9 +1543,10 @@ namespace Convnet.PageViewModels
                             CommandToolBar[21].IsVisible = false;
                             CommandToolBar[22].IsVisible = false;
 
-                            if (layersComboBox != null && pageVM.Model.Layers != null && pageVM.Model.Layers[layersComboBox.SelectedIndex].WeightCount > 0)
+                            if (layersComboBox != null && pageVM.Model.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
                             {
-                                if ((pageVM.Model.Layers[layersComboBox.SelectedIndex].IsNormLayer && pageVM.Model.Layers[layersComboBox.SelectedIndex].Scaling) || !pageVM.Model.Layers[layersComboBox.SelectedIndex].IsNormLayer)
+                                var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
+                                if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
                                 {
                                     CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
                                     CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
@@ -1522,6 +1555,7 @@ namespace Convnet.PageViewModels
                             }
 
                             ShowProgress = true;
+                            ShowSample = true;
 
                             pageVM?.OnPageTaskStatusChange();
                         }
@@ -1540,6 +1574,9 @@ namespace Convnet.PageViewModels
                         CommandToolBar[7].IsVisible = true;
                         CommandToolBar[8].IsVisible = true;
                         CommandToolBar[9].IsVisible = false;
+
+                        ShowProgress = true;
+                        ShowSample = true;
                     }
                 }
             }, DispatcherPriority.Normal);
@@ -1557,6 +1594,7 @@ namespace Convnet.PageViewModels
                         RefreshTimer.Stop();
                         RefreshTimer.Elapsed -= new ElapsedEventHandler(RefreshTimer_Elapsed);
                         RefreshTimer.Dispose();
+                        RefreshTimer = null;
                     }
 
                     pageVM.Model?.Stop();
@@ -1577,9 +1615,10 @@ namespace Convnet.PageViewModels
                     CommandToolBar[21].IsVisible = false;
                     CommandToolBar[22].IsVisible = false;
 
-                    if (layersComboBox != null && pageVM.Model?.Layers != null && pageVM.Model?.Layers[layersComboBox.SelectedIndex].WeightCount > 0)
+                    if (layersComboBox != null && pageVM.Model?.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
                     {
-                        if ((pageVM.Model.Layers[layersComboBox.SelectedIndex].IsNormLayer && pageVM.Model.Layers[layersComboBox.SelectedIndex].Scaling) || !pageVM.Model.Layers[layersComboBox.SelectedIndex].IsNormLayer)
+                        var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
+                        if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
                         {
                             CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
                             CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
@@ -1590,6 +1629,7 @@ namespace Convnet.PageViewModels
                     }
 
                     ShowProgress = false;
+                    ShowSample = false;
                     
                     pageVM?.OnPageTaskStatusChange();
                 }
@@ -1836,7 +1876,7 @@ namespace Convnet.PageViewModels
                         {
                             if (path.EndsWith(".bin"))
                             {
-                                if (layersComboBox != null && pageVM.Model?.LoadLayerWeights(path, (uint)layersComboBox.SelectedIndex) == 0)
+                                if (layersComboBox != null && layersComboBox.SelectedIndex >= 0 && pageVM.Model.Layers != null && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count && pageVM.Model.LoadLayerWeights(path, (uint)layersComboBox.SelectedIndex) == 0)
                                 {
                                     Dispatcher.UIThread.Post(() => LayersComboBox_SelectionChanged(sender, null), DispatcherPriority.Render);
                                     await Dispatcher.UIThread.Invoke(() => MessageBox.Show("Layer weights are loaded", "Information", MessageBoxButtons.OK));
@@ -1857,7 +1897,7 @@ namespace Convnet.PageViewModels
 
         private async void SaveLayerWeightsButtonClick(object? sender, RoutedEventArgs e)
         {
-            if (pageVM != null && pageVM.Model != null && pageVM.Model.Layers != null && App.MainWindow != null && layersComboBox != null)
+            if (pageVM != null && pageVM.Model != null && pageVM.Model.Layers != null && App.MainWindow != null && layersComboBox != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
             {
                 var layerIndex = layersComboBox.SelectedIndex;
 
@@ -1881,7 +1921,7 @@ namespace Convnet.PageViewModels
                     var files = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
                     {
                         SuggestedFileName = pageVM.Model.Layers[layerIndex].Name,
-                        DefaultExtension = "*.bin",
+                        DefaultExtension = "bin",
                         Title = "Save layer weights",
                         ShowOverwritePrompt = true,
                         SuggestedStartLocation = startingLocation,
@@ -1912,10 +1952,10 @@ namespace Convnet.PageViewModels
         private async void ResetLayerWeightsButtonClick(object? sender, RoutedEventArgs e)
         {
             var result = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Reset layer weights?", "Reset Layer Weights", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button2));
-            if (result == MessageBoxResult.Yes && layersComboBox != null)
+            if (result == MessageBoxResult.Yes && layersComboBox != null && layersComboBox.SelectedIndex >= 0 && pageVM?.Model?.Layers != null && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
             {
-                uint index = (uint)layersComboBox.SelectedIndex;
-                pageVM?.Model?.ResetLayerWeights((uint)layersComboBox.SelectedIndex);
+                var index = layersComboBox.SelectedIndex;
+                pageVM.Model.ResetLayerWeights((uint)index);
                 LayersComboBox_SelectionChanged(sender, null);
             }
         }

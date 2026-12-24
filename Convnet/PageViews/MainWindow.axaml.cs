@@ -36,19 +36,6 @@ namespace Convnet.PageViews
         
         public PageViewModel? PageVM;
 
-        //public ReactiveCommand<RxVoid, RxVoid> CutCommand { get; }
-        public void Cut()
-        {
-            //var elem = TopLevel.GetTopLevel(this).GetFocusedElement();
-            ApplicationCommands.Cut.Execute(null, null);
-        }
-        public bool CanCut
-        {
-            get => ApplicationCommands.Cut.CanExecute(null, null);
-        }
-
-        
-
         private bool PersistLog(string path)
         {
             try

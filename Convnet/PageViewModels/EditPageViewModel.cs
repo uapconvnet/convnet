@@ -51,7 +51,7 @@ namespace Convnet.PageViewModels
         private static bool initAction = true;
         private readonly DispatcherTimer clickWaitTimer;
         private PageViewModel? pageVM;
-
+        //private FileSystemWatcher watcher;
 
         public override string DisplayName => "Edit";
     
@@ -92,8 +92,7 @@ namespace Convnet.PageViewModels
 
             AddCommandButtons();
 
-
-            using var watcher = new FileSystemWatcher(ScriptsDirectory, "Program.cs");
+            /* watcher = new FileSystemWatcher(ScriptsDirectory, "Program.cs");
             
             watcher.NotifyFilter = NotifyFilters.Attributes
                                 | NotifyFilters.CreationTime
@@ -107,7 +106,7 @@ namespace Convnet.PageViewModels
             watcher.Changed += OnChanged;
             watcher.Error += OnError;
             watcher.IncludeSubdirectories = false;
-            watcher.EnableRaisingEvents = true;
+            watcher.EnableRaisingEvents = true; */
         }
 
         private void OnChanged(object sender, FileSystemEventArgs e)
@@ -116,11 +115,12 @@ namespace Convnet.PageViewModels
             {
                 return;
             }
-            Console.WriteLine($"Changed: {e.FullPath}");
-            System.Threading.Thread.Sleep(250);
+            //Console.WriteLine($"Changed: {e.FullPath}");
+            //System.Threading.Thread.Sleep(250);
             try
             {
-                Script = File.ReadAllText(Path.Combine(ScriptsDirectory, "Program.cs"));
+                var script = File.ReadAllText(Path.Combine(ScriptsDirectory, "Program.cs"));
+                Dispatcher.UIThread.Post(() => Script = script);
             }
             catch (Exception ex)
             {
@@ -232,7 +232,7 @@ namespace Convnet.PageViewModels
             get => definition; 
             set
             {
-                if (value.Equals(definition) || value.Trim().Length < 3)
+                if (value == null || value.Equals(definition) || value.Trim().Length < 3)
                     return;
 
                 Settings.Default.DefinitionEditing = value;
@@ -399,11 +399,10 @@ namespace Convnet.PageViewModels
             set
             {
                 if (value != definitionStatus)
-                {
                     this.RaiseAndSetIfChanged(ref definitionStatus, value);
-                    var sameDefinition = Definition.ToLower().Equals(Settings.Default.DefinitionActive.ToLower());
-                    CanSynchronize = definitionStatus && !sameDefinition && PageVM != null && PageVM.Model != null && PageVM.Model.TaskState == DNNTaskStates.Stopped;
-                }
+
+                var sameDefinition = string.Equals(Definition, Settings.Default.DefinitionActive, StringComparison.CurrentCultureIgnoreCase);
+                CanSynchronize = definitionStatus && !sameDefinition && PageVM != null && PageVM.Model != null && PageVM.Model.TaskState == DNNTaskStates.Stopped;
             }
         }
 
@@ -418,7 +417,7 @@ namespace Convnet.PageViewModels
             get => modelName;
             set
             {
-                if (value.Equals(modelName))
+                if (value == null || value.Equals(modelName))
                     return;
 
                 if (value.Trim().All(c => char.IsLetterOrDigit(c) || c == '-' || c == '(' || c == ')'))
@@ -431,7 +430,7 @@ namespace Convnet.PageViewModels
             get => script;
             set
             {
-                if (value.Equals(script))
+                if (value == null || value.Equals(script))
                     return;
 
                 Settings.Default.Script = value;
@@ -446,7 +445,7 @@ namespace Convnet.PageViewModels
             get => checkinfo;
             set
             {
-                if (value.Equals(checkinfo))
+                if (value == null || value.Equals(checkinfo))
                     return;
 
                 Settings.Default.CheckInfo = value;
@@ -459,7 +458,7 @@ namespace Convnet.PageViewModels
             get => debuginfo;
             set
             {
-                if (value.Equals(debuginfo))
+                if (value == null || value.Equals(debuginfo))
                     return;
 
                 Settings.Default.DebugInfo = value;
@@ -467,19 +466,27 @@ namespace Convnet.PageViewModels
             }
         }
 
-      
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
         private async void Synchronize(object? sender, RoutedEventArgs e)
         {
+            if (PageVM?.Model?.TaskState != DNNTaskStates.Stopped)
+            {
+                await MessageBox.Show("You must stop training or testing before synchronizing.", "Information", MessageBoxButtons.OK);
+                return;
+            }
+
             try
             {
                 var modelname = Definition.Split(Environment.NewLine.ToCharArray(), StringSplitOptions.RemoveEmptyEntries)[0].Trim().Replace("[", "").Replace("]", "").Trim();
                 var notSameModelName = modelname != PageVM?.Model?.Name || modelname != ModelName;
-                var sameDefinition = Definition.ToLower(CultureInfo.CurrentCulture).Equals(Settings.Default.DefinitionActive.ToLower(CultureInfo.CurrentCulture));
+                var sameDefinition = string.Equals(Definition, Settings.Default.DefinitionActive, StringComparison.CurrentCultureIgnoreCase);
                 var pathDefinition = Path.Combine(DefinitionsDirectory, modelname + ".txt");
                 var pathStateDefinition = Path.Combine(StateDirectory, modelname + ".txt");
                 var pathWeightsDirectory = Path.Combine(DefinitionsDirectory, modelname);
-                var pathWeights = Settings.Default.PersistOptimizer ? Path.Combine(pathWeightsDirectory, PageVM?.Dataset.ToString().ToLower(CultureInfo.CurrentCulture) + "-" + Settings.Default.Optimizer.ToString().ToLower(CultureInfo.CurrentCulture) + @".bin") : Path.Combine(pathWeightsDirectory, PageVM?.Dataset.ToString().ToLower(CultureInfo.CurrentCulture) + ".bin");
+                var dataset = PageVM?.Model?.Dataset.ToString().ToLower(CultureInfo.CurrentCulture) ?? string.Empty;
+                var optimizer = PageVM?.Model?.Optimizer.ToString().ToLower(CultureInfo.CurrentCulture) ?? ((DNNOptimizers)Settings.Default.Optimizer).ToString().ToLower(CultureInfo.CurrentCulture);
+                var pathWeights = Settings.Default.PersistOptimizer ? Path.Combine(pathWeightsDirectory, "(" + dataset + ")(" + optimizer + ").bin") : Path.Combine(pathWeightsDirectory, "(" + dataset + ").bin");
 
                 if (notSameModelName || !sameDefinition)
                 {
@@ -502,11 +509,8 @@ namespace Convnet.PageViewModels
                         if (sameDefinition)
                         {
                             var keepWeights = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Keep model weights?", "Same Model", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button1), DispatcherPriority.Render);
-                            if (keepWeights == MessageBoxResult.Yes)
-                            {
-                                PageVM?.Model?.SaveWeights(pathWeights, Settings.Default.PersistOptimizer);
+                            if (keepWeights == MessageBoxResult.Yes && PageVM?.Model?.SaveWeights(pathWeights, Settings.Default.PersistOptimizer) == 0)
                                 reloadWeights = true;
-                            }
                         }
 
                         try
@@ -530,7 +534,11 @@ namespace Convnet.PageViewModels
                             PageVM?.Model?.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
 
                             if (reloadWeights)
+                            {
                                 PageVM?.Model?.LoadWeights(pathWeights, Settings.Default.PersistOptimizer);
+                                if (PageVM?.Model != null)
+                                    Settings.Default.Optimizer = (int)PageVM.Model.Optimizer;
+                            }
 
                             ModelName = modelname;
                             Settings.Default.ModelNameActive = PageVM?.Model?.Name;
@@ -557,73 +565,9 @@ namespace Convnet.PageViewModels
                         }
                     }
                 }
-                else
-                {
-                    if (notSameModelName)
-                    {
-                        var ok = true;
-                        if (File.Exists(Path.Combine(DefinitionsDirectory, modelname + ".txt")))
-                        {
-                            var overwrite = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("File already exists! Overwrite?", "File already exists", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button2));
-                            ok = overwrite == MessageBoxResult.Yes;
-                        }
 
-                        if (ok)
-                        {
-                            File.WriteAllText(pathDefinition, Definition);
-                            File.WriteAllText(pathStateDefinition, Definition);
-
-                            if (!Directory.Exists(pathWeightsDirectory))
-                                Directory.CreateDirectory(pathWeightsDirectory);
-
-                            var keepWeights = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show("Keep model weights?", "Same Model", MessageBoxButtons.YesNo, MessageBoxIcon.None, MessageBoxDefaultButton.Button1));
-                            if (keepWeights == MessageBoxResult.Yes)
-                                PageVM?.Model?.SaveWeights(pathWeights, Settings.Default.PersistOptimizer);
-
-                            try
-                            {
-                                PageVM?.Model?.Dispose();
-                                PageVM?.Model = new DNNModel(Definition);
-                                PageVM?.Model?.SetFormat(Settings.Default.PlainFormat);
-                                PageVM?.Model?.SetOptimizer((DNNOptimizers)Settings.Default.Optimizer);
-                                PageVM?.Model?.SetPersistOptimizer(Settings.Default.PersistOptimizer);
-                                PageVM?.Model?.SetDisableLocking(Settings.Default.DisableLocking);
-                                PageVM?.Model?.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
-                                Settings.Default.Save();
-                                if (PageVM?.Model != null)
-                                    PageVM?.Model.BlockSize = (UInt64)Settings.Default.PixelSize;
-
-                                if (keepWeights == MessageBoxResult.Yes)
-                                    PageVM?.Model?.LoadWeights(pathWeights, Settings.Default.PersistOptimizer);
-
-                                ModelName = modelname;
-                                Settings.Default.ModelNameActive = PageVM?.Model?.Name;
-                                Settings.Default.DefinitionEditing = Definition;
-                                Settings.Default.DefinitionActive = Definition;
-                                Settings.Default.Script = Script;
-                                Settings.Default.ScriptActive = Script;
-
-                                Settings.Default.Save();
-
-                                if (App.MainWindow != null)
-                                    App.MainWindow.Title = PageVM?.Model?.Name + " - Convnet Explorer";
-
-                                CanSynchronize = false;
-
-                                GC.Collect(GC.MaxGeneration);
-                                GC.WaitForFullGCComplete();
-
-                                Dispatcher.UIThread.Post(() => MessageBox.Show("Model synchronized", "Information", MessageBoxButtons.OK));
-                            }
-                            catch (Exception ex)
-                            {
-                                Dispatcher.UIThread.Post(() => MessageBox.Show("An error occured during synchronization:\r\n" + ex.ToString(), "Synchronize Debug Information", MessageBoxButtons.OK));
-                            }
-                        }
-                    }
-                }
-
-                Settings.Default.Dataset = PageVM?.Model?.Dataset.ToString().ToLower(CultureInfo.CurrentCulture);
+                if (PageVM?.Model != null)
+                    Settings.Default.Dataset = PageVM.Model.Dataset.ToString().ToLower(CultureInfo.CurrentCulture);
                 Settings.Default.Save();
             }
             catch (Exception ex)
@@ -692,7 +636,7 @@ namespace Convnet.PageViewModels
                     }
                 }
             }
-            
+
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             {
                 try
@@ -736,7 +680,7 @@ namespace Convnet.PageViewModels
                 }
 
                 Definition = File.ReadAllText(fileName);
-                ModelName = Definition.Split(separator, StringSplitOptions.RemoveEmptyEntries)[0].Replace("[", "").Replace("]", "");
+                ModelName = Definition.Split(separator, StringSplitOptions.RemoveEmptyEntries)[0].Replace("[", "").Replace("]", "").Trim();
                 DefinitionStatus = Dispatcher.UIThread.Invoke(() => CheckDefinition());
 
                 fileInfo.Delete();

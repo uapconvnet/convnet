@@ -45,11 +45,21 @@ namespace Convnet.PageViewModels
         public static IEnumerable<DNNInterpolations> GetInterpolations => Enum.GetValues<DNNInterpolations>().Cast<DNNInterpolations>();
 
         public abstract string DisplayName { get; }
-       
+
         public ObservableCollection<Control> CommandToolBar
         {
             get => commandToolBar;
-            set => this.RaiseAndSetIfChanged(ref commandToolBar, value);
+            set
+            {
+                if (ReferenceEquals(commandToolBar, value))
+                    return;
+
+                commandToolBar?.CollectionChanged -= CommandToolBarCollectionChanged;
+                commandToolBar = value ?? new ObservableCollection<Control>();
+                this.RaisePropertyChanged(nameof(CommandToolBar));
+                commandToolBar.CollectionChanged += CommandToolBarCollectionChanged;
+                CommandToolBarVisibility = commandToolBar.Count > 0;
+            }
         }
 
         public bool CommandToolBarVisibility

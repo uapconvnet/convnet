@@ -216,7 +216,6 @@ namespace Convnet.Common
                 EnableHyperlinks = true,
                 EnableEmailHyperlinks = true,
                 AcceptsTab = true
-                
             };
             TextArea.IndentationStrategy = new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(Options);
             TextArea.RightClickMovesCaret = true;
@@ -235,7 +234,7 @@ namespace Convnet.Common
             TextArea.Caret.PositionChanged += (sender, args) => SynchronizeEditorState();
             TextArea.SelectionChanged += (sender, args) => SynchronizeEditorState();
             TextArea.TextView.ScrollOffsetChanged += (sender, args) => SynchronizeVerticalOffset();
-            
+
             var cmdKey = ApplicationHelper.GetPlatformCommandKey();
 
             var cm = new ContextMenu();

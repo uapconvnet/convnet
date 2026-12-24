@@ -103,7 +103,7 @@ namespace Convnet.PageViewModels
 
             AddCommandButtons();
 
-            confusionDataView = GetConfusionDataView();;
+            confusionDataView = GetConfusionDataView();
             showProgress = false;
             showSample = false;
             
@@ -180,6 +180,7 @@ namespace Convnet.PageViewModels
 
                 costLayersComboBox.SelectedIndex = (int)((PageVM != null && PageVM.Model != null) ? PageVM.Model.CostIndex : 0);
                 costLayersComboBox.IsEnabled = PageVM?.Model?.CostLayerCount > 1;
+                costLayersComboBox.IsVisible = PageVM?.Model?.CostLayerCount > 1;
                 costLayersComboBox.SelectionChanged += CostLayersComboBox_SelectionChanged;
 
                 CommandToolBar.Add(costLayersComboBox);
@@ -208,13 +209,16 @@ namespace Convnet.PageViewModels
             }
         }
 
-        private async void TestPageVM_ModelChanged(object? sender, EventArgs e)
+        private void TestPageVM_ModelChanged(object? sender, EventArgs e)
         {
             if (PageVM != null && PageVM.Model != null && PageVM.Model.CostLayers != null)
             {
                 PageVM.Model.TestProgress += TestProgress;
                 ShowProgress = false;
                 ShowSample = false;
+                ProgressText = string.Empty;
+                Label = string.Empty;
+                InputSnapshot = null;
 
                 if (ConfusionDataView != null)
                 {
@@ -238,6 +242,7 @@ namespace Convnet.PageViewModels
                     }
                     costLayersComboBox.SelectedIndex = (int)PageVM.Model.CostIndex;
                     costLayersComboBox.IsEnabled = PageVM.Model.CostLayerCount > 1;
+                    costLayersComboBox.IsVisible = PageVM.Model.CostLayerCount > 1;
 
                     dataProviderComboBox.SelectedIndex = (int)PageVM.Dataset;
                 }
@@ -249,7 +254,7 @@ namespace Convnet.PageViewModels
         {
             if (State != DNNStates.Completed)
             {
-                Dispatcher.UIThread.Invoke(async () =>
+                Dispatcher.UIThread.Invoke(() =>
                 {
                     if (PageVM != null && PageVM.Model != null)
                     {
@@ -263,15 +268,22 @@ namespace Convnet.PageViewModels
             }
             else
             {
-                Dispatcher.UIThread.Invoke(async () =>
+                Dispatcher.UIThread.Invoke(() =>
                 {
                     if (PageVM != null && PageVM.Model != null && costLayersComboBox != null)
                     {
                         ProgressText = string.Format(stringTesting, SampleIndex, PageVM.Model.BatchSize, AvgTestLoss, TestErrors, TestErrorPercentage, 100 - TestErrorPercentage);
 
                         PageVM.Model.Stop();
-                        PageVM.Model.SetCostIndex((UInt64)costLayersComboBox.SelectedIndex);
-                        PageVM.Model.GetConfusionMatrix();
+                        if (costLayersComboBox.SelectedIndex >= 0)
+                        {
+                            var costIndex = (UInt64)costLayersComboBox.SelectedIndex;
+                            PageVM.Model.SetCostIndex(costIndex);
+                            PageVM.Model.GetConfusionMatrix();
+                            PageVM.Model.UpdateCostInfo(costIndex);
+                        }
+                        else
+                            PageVM.Model.GetConfusionMatrix();
                         
                         if (ConfusionDataView != null)
                         {
@@ -289,6 +301,8 @@ namespace Convnet.PageViewModels
 
                     IsValid = true;
                     ShowSample = false;
+                    ShowProgress = false;
+                    pageVM?.OnPageTaskStatusChange();
                 });
             }
         }
@@ -337,6 +351,10 @@ namespace Convnet.PageViewModels
         {
             ProgressText = string.Empty;
             Label = string.Empty;
+            InputSnapshot = null;
+            ShowProgress = false;
+            ShowSample = false;
+            IsValid = true;
         }
 
         private void StartButtonClick(object? sender, RoutedEventArgs e)
@@ -346,7 +364,7 @@ namespace Convnet.PageViewModels
                 if (PageVM?.Model?.TaskState == DNNTaskStates.Running)
                 {
 
-                    await MessageBox.Show("You must stop training first.", "Information", MessageBoxButtons.OK);
+                    await MessageBox.Show("You must stop testing first.", "Information", MessageBoxButtons.OK);
 
                     return;
                 }
@@ -364,7 +382,7 @@ namespace Convnet.PageViewModels
 
                     await dialog.ShowDialog(App.MainWindow);
 
-                    if (dialog.DialogResult)
+                    if (dialog.DialogResult && dialog.Rate != null)
                     {
                         IsValid = false;
 
@@ -372,7 +390,7 @@ namespace Convnet.PageViewModels
                         Settings.Default.Save();
 
                         PageVM.Model.AddTrainingRate(new DNNTrainingRate(dialog.Rate.Optimizer, dialog.Rate.Momentum, dialog.Rate.Beta2, dialog.Rate.L2Penalty, dialog.Rate.Dropout, dialog.Rate.Eps, dialog.Rate.N, dialog.Rate.D, dialog.Rate.H, dialog.Rate.W, dialog.Rate.PadD, dialog.Rate.PadH, dialog.Rate.PadW, 1, 1, dialog.Rate.EpochMultiplier, dialog.Rate.MaximumRate, dialog.Rate.MinimumRate, dialog.Rate.FinalRate, dialog.Rate.Gamma, dialog.Rate.DecayAfterEpochs, dialog.Rate.DecayFactor, dialog.Rate.HorizontalFlip, dialog.Rate.VerticalFlip, dialog.Rate.InputDropout, dialog.Rate.Cutout, dialog.Rate.CutMix, dialog.Rate.AutoAugment, dialog.Rate.ColorCast, dialog.Rate.ColorAngle, dialog.Rate.Distortion, dialog.Rate.Interpolation, dialog.Rate.Scaling, dialog.Rate.Rotation), true, 1, PageVM.Model.TrainingSamples);
-                        if (costLayersComboBox != null)
+                        if (costLayersComboBox != null && costLayersComboBox.SelectedIndex >= 0)
                             PageVM.Model.SetCostIndex((uint)costLayersComboBox.SelectedIndex);
                         
                         PageVM.Model.Start(false);
@@ -409,6 +427,26 @@ namespace Convnet.PageViewModels
                 if (stop == MessageBoxResult.Yes)
                 {
                     PageVM?.Model?.Stop();
+
+                    if (PageVM?.Model != null && costLayersComboBox != null)
+                    {
+                        if (costLayersComboBox.SelectedIndex >= 0)
+                        {
+                            var costIndex = (UInt64)costLayersComboBox.SelectedIndex;
+                            PageVM.Model.SetCostIndex(costIndex);
+                            PageVM.Model.GetConfusionMatrix();
+                            PageVM.Model.UpdateCostInfo(costIndex);
+                        }
+                        else
+                            PageVM.Model.GetConfusionMatrix();
+
+                        if (ConfusionDataView != null)
+                        {
+                            ConfusionDataView.Dispose();
+                            ConfusionDataView = null;
+                        }
+                        ConfusionDataView = GetConfusionDataView();
+                    }
 
                     ToolTip.SetTip(CommandToolBar[0], "Start Testing");
                     CommandToolBar[0].IsVisible = true;

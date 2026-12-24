@@ -12,7 +12,7 @@ namespace Convnet.Common
     public class FormattedTextBlock : TextBlock, INotifyPropertyChanged
     {
         protected override Type StyleKeyOverride => typeof(TextBlock);
-       
+
         public new event PropertyChangedEventHandler? PropertyChanged;
 
         private static readonly string spanHeader = "<Span xml:space=\"preserve\" xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">{0}</Span>";
@@ -54,7 +54,7 @@ namespace Convnet.Common
                 }
             }
         }
-       
+
         #region INotifyPropertyChanged Members
 
         protected virtual void OnPropertyChanged(string propertyName)
