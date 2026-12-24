@@ -25,11 +25,6 @@ namespace Convnet.Dialogs
             InitializeComponent();
         }
 
-        private void InitializeComponent()
-        {
-            AvaloniaXamlLoader.Load(this);
-        }
-
         private void OnOpened(object? sender, System.EventArgs e)
         {
             if (Rate != null)
