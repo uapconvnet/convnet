@@ -121,7 +121,7 @@ namespace dnn
 	constexpr auto Reference = false;
 	constexpr auto ReferenceBatchNormalization = false;
 	constexpr auto ReferenceReduction = false;
-		
+
 	typedef float Float;
 	typedef double Double;
 	typedef long long Int;
@@ -158,8 +158,7 @@ namespace dnn
 
 		return std::min<UInt64>(maxByRange, std::max<UInt64>(1ull, wanted));
 	}
-	
-	
+
 #if defined(DNN_AVX2)
 	typedef Vec8f VecFloat;
 	typedef Vec8fb VecFloatBool;
@@ -172,7 +171,7 @@ namespace dnn
 	constexpr auto BlockedFmt = dnnl::memory::format_tag::nChw16c;
 #endif
 	const auto VecZero = VecFloat(Float(0));
-	
+
 	/*
 	static inline int div_up(int value, int divisor) {	return (value + divisor - 1) / divisor;	}
 	// Round value down to a multiple of factor.
@@ -683,7 +682,7 @@ namespace dnn
 	inline auto IsStringBool(const std::string& text)
 	{
 		const auto textLower = StringToLower(text);
-		
+
 		if (textLower == std::string("true") || textLower == std::string("yes") || textLower == std::string("false") || textLower == std::string("no"))
 			return true;
 
@@ -693,7 +692,7 @@ namespace dnn
 	inline auto StringToBool(const std::string& text)
 	{
 		const auto textLower = StringToLower(text);
-		
+
 		if (textLower == std::string("true") || textLower == std::string("yes"))
 			return true;
 
