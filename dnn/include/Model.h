@@ -970,6 +970,28 @@ namespace dnn
                     {
                         if (Layers[j]->LayerType == layerType && Layers[j]->CDHW() == Layers[i]->CDHW())
                         {
+                            if (layerType == LayerTypes::BatchNormActivation)
+                            {
+                                auto bnI = dynamic_cast<BatchNormActivation*>(Layers[i].get());
+                                auto bnJ = dynamic_cast<BatchNormActivation*>(Layers[j].get());
+                                if (bnI->ActivationFunction != bnJ->ActivationFunction)
+                                    continue;
+                            }
+                            if (layerType == LayerTypes::BatchNormActivationDropout)
+                            {
+                                auto bnI = dynamic_cast<BatchNormActivationDropout*>(Layers[i].get());
+                                auto bnJ = dynamic_cast<BatchNormActivationDropout*>(Layers[j].get());
+                                if (bnI->ActivationFunction != bnJ->ActivationFunction)
+                                    continue;
+                            }
+                            if (layerType == LayerTypes::Activation)
+                            {
+                                auto actI = dynamic_cast<Activation*>(Layers[i].get());
+                                auto actJ = dynamic_cast<Activation*>(Layers[j].get());
+                                if (actI->ActivationFunction != actJ->ActivationFunction)
+                                    continue;
+                            }
+
                             Layers[i]->FwdInferenceWeight = Layers[j]->FwdInferenceWeight;
                             Layers[i]->FwdTrainingWeight = Layers[j]->FwdTrainingWeight;
                             Layers[i]->BwdTrainingWeight = Layers[j]->BwdTrainingWeight;
