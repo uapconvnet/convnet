@@ -67,13 +67,15 @@ namespace Interop
     public enum Fillers
     {
         Constant = 0,
-		HeNormal = 1,
-		HeUniform = 2,
-		LeCunNormal = 3,
+        HeNormal = 1,
+        HeUniform = 2,
+        LeCunNormal = 3,
 		LeCunUniform = 4,
-		Normal = 5,
-		TruncatedNormal = 6,
-		Uniform = 7
+        Normal = 5,
+        TruncatedNormal = 6,
+        Uniform = 7,
+		XavierNormal = 8,
+		XavierUniform = 9
 	};
 
     public enum FillerModes
@@ -718,7 +720,9 @@ namespace Interop
 		LeCunUniform = 4,
 		Normal = 5,
 		TruncatedNormal = 6,
-		Uniform = 7
+		Uniform = 7,
+		XavierNormal = 8,
+		XavierUniform = 9
     };
 
     [Serializable()]

@@ -600,7 +600,7 @@ namespace Convnet.Properties {
             "   tinyimagenet = 4\r\n    }\r\n\r\n    public enum Fillers\r\n    {\r\n        Constant =" +
             " 0,\r\n        HeNormal = 1,\r\n        HeUniform = 2,\r\n        LeCunNormal = 3,\r\n  " +
             "      LeCunUniform = 4,\r\n        Normal = 5,\r\n        TruncatedNormal = 6,\r\n    " +
-            "    Uniform = 7\r\n    }\r\n\r" +
+            "    Uniform = 7,\r\n   XavierNormal = 8,\r\n XavierUniform = 9\r\n    }\r\n\r" +
             "\n    public enum FillerModes\r\n    {\r\n        Avg = 0,\r\n        In = 1,\r\n        " +
             "Out = 2\r\n    }\r\n\r\n    public enum Activations\r\n    {\r\n        FRelu = 1,\r\n      " +
             "  HardSwish = 10,\r\n        HardSigmoid = 11,\r\n        Sigmoid = 12,\r\n        Mis" +
