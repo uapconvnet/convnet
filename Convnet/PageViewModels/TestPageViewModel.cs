@@ -364,7 +364,7 @@ namespace Convnet.PageViewModels
                 if (PageVM?.Model?.TaskState == DNNTaskStates.Running)
                 {
 
-                    await MessageBox.Show("You must stop testing first.", "Information", MessageBoxButtons.OK);
+                    await MessageBox.Show("You must stop training first.", "Information", MessageBoxButtons.OK);
 
                     return;
                 }
