@@ -339,7 +339,6 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdamS:
                 case DNNOptimizers.Adamax:
                 case DNNOptimizers.AmsBound:
-                case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.RMSProp:
                     {
                         textBlockMomentum.Opacity = 1;
@@ -348,7 +347,7 @@ namespace Convnet.Dialogs
                         textBoxL2penalty.IsEnabled = false;
                     }
                     break;
-
+                    
                 case DNNOptimizers.AdaGrad:
                     {
                         textBlockMomentum.Opacity = 0.5;
@@ -361,6 +360,7 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaBoundW:
                 case DNNOptimizers.AdamW:
                 case DNNOptimizers.AmsBoundW:
+                case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.NAG:
                 case DNNOptimizers.SGDMomentum:
                 case DNNOptimizers.SGDW:
