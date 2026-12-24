@@ -69,7 +69,7 @@ namespace Interop
         Constant = 0,
 		HeNormal = 1,
 		HeUniform = 2,
-		LecunNormal = 3,
+		LeCunNormal = 3,
 		LeCunUniform = 4,
 		Normal = 5,
 		TruncatedNormal = 6,
@@ -712,13 +712,13 @@ namespace Interop
     public enum DNNFillers
     {
         Constant = 0,
-        HeNormal = 1,
-        HeUniform = 2,
-        LeCunNormal = 3,
-        LeCunUniform = 4,
-        Normal = 5,
-        TruncatedNormal = 6,
-        Uniform = 7
+		HeNormal = 1,
+		HeUniform = 2,
+		LeCunNormal = 3,
+		LeCunUniform = 4,
+		Normal = 5,
+		TruncatedNormal = 6,
+		Uniform = 7
     };
 
     [Serializable()]
