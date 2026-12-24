@@ -954,6 +954,9 @@ namespace dnn
 
 				for (auto i = 1ull; i < Layers.size(); i++)
 				{
+					if (!CheckTaskState())
+						return false;
+					
 					const auto layerType = Layers[i]->LayerType;
 
 					if (layerType == LayerTypes::GroupNorm || layerType == LayerTypes::LayerNorm ||
