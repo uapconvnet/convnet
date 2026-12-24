@@ -1018,11 +1018,20 @@ namespace dnn
                             OptimizeWeight(Layers[i].get(), Layers[i]->FwdInferenceWeight, true, false);
                         }
 
+                        if (!CheckTaskState())
+                            return false;
+
                         WarmForward(true);
                         OptimizeWeight(Layers[i].get(), Layers[i]->FwdTrainingWeight, true, true);
 
+                        if (!CheckTaskState())
+                            return false;
+
                         WarmForward(true);
                         OptimizeWeight(Layers[i].get(), Layers[i]->BwdTrainingWeight, false, false);
+
+                        if (!CheckTaskState())
+                            return false;
                     }
 				}
 			}
