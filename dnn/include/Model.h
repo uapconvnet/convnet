@@ -1133,7 +1133,7 @@ namespace dnn
 					const auto batchSize = std::min(n, DataProv->TrainSamplesCount);
 					if (batchSize > 1)
 					{
-						OptimizeBatchWeight(TrainBatchWeight, batchSize, true, [&] { (void)TrainBatch(0, batchSize); });
+						OptimizeBatchWeight(TrainBatchWeight, batchSize, false, [&] { (void)TrainBatch(0, batchSize); });
 						if (!CheckTaskState())
 							return false;
 					}
@@ -1156,7 +1156,7 @@ namespace dnn
 					const auto batchSize = std::min(n, DataProv->TestSamplesCount);
 					if (batchSize > 1)
 					{
-						OptimizeBatchWeight(TestAugmentedBatchWeight, batchSize, true, [&] { (void)TestAugmentedBatch(0, batchSize); });
+						OptimizeBatchWeight(TestAugmentedBatchWeight, batchSize, false, [&] { (void)TestAugmentedBatch(0, batchSize); });
 						if (!CheckTaskState())
 							return false;
 					}
