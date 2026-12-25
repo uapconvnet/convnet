@@ -1831,12 +1831,6 @@ namespace dnn
 					return;
 				}
 
-                if (!Optimize(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
-                {
-                    State.store(States::Completed);
-					return;
-                }
-                
 				if (Dropout != CurrentTrainingRate.Dropout)
 					ChangeDropout(CurrentTrainingRate.Dropout, N);
 
@@ -1854,6 +1848,12 @@ namespace dnn
 				for (auto index = 0ull; index < DataProv->TestSamplesCount; index++)
 					TestSamplesFlip.push_back(Flip{ Bernoulli<bool>(Float(0.5)), Bernoulli<bool>(Float(0.5)) });
 
+                if (!Optimize(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
+                {
+                    State.store(States::Completed);
+					return;
+                }
+                
 				SetOptimizer(CurrentTrainingRate.Optimizer);
 				for (auto& layer : Layers)
 					if (layer->CheckOptimizer(Optimizer))
