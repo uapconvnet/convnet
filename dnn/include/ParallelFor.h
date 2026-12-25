@@ -224,8 +224,8 @@ namespace dnn
 		PRAGMA_OMP_PARALLEL_THREADS(thrds)
 		{
 			PRAGMA_OMP_FOR_SCHEDULE_DYNAMIC(1)
-				for (auto i = 0ll; i < static_cast<long long>(range); i++)
-					f(i);
+			for (auto i = 0ll; i < static_cast<long long>(range); i++)
+				f(i);
 		}
 #else
 #pragma omp parallel for schedule(dynamic,1) num_threads(thrds)
@@ -234,10 +234,10 @@ namespace dnn
 #endif
 #else
 		for_(0ull, range, [&](const blocked_range& r)
-			{
-				for (auto i = r.begin(); i < r.end(); i++)
-					f(i);
-			});
+		{
+			for (auto i = r.begin(); i < r.end(); i++)
+				f(i);
+		});
 #endif
 	}
 
@@ -253,8 +253,8 @@ namespace dnn
 			PRAGMA_OMP_PARALLEL_THREADS(thrds)
 			{
 				PRAGMA_OMP_FOR_SCHEDULE_DYNAMIC(1)
-					for (auto i = 0ll; i < static_cast<long long>(range); i++)
-						f(i);
+				for (auto i = 0ll; i < static_cast<long long>(range); i++)
+					f(i);
 			}
 #else
 #pragma omp parallel for schedule(dynamic,1) num_threads(thrds)
@@ -264,10 +264,10 @@ namespace dnn
 #else
 			DNN_UNREF_PAR(threads);
 			for_(0ull, range, [&](const blocked_range& r)
-				{
-					for (auto i = r.begin(); i < r.end(); i++)
-						f(i);
-				});
+			{
+				for (auto i = r.begin(); i < r.end(); i++)
+					f(i);
+			});
 #endif
 		}
 		else

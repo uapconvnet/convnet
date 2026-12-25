@@ -1133,7 +1133,7 @@ namespace dnn
 					const auto batchSize = std::min(n, DataProv->TrainSamplesCount);
 					if (batchSize > 1)
 					{
-						OptimizeBatchWeight(TrainBatchWeight, batchSize, false, [&] { (void)TrainBatch(0, batchSize); });
+						OptimizeBatchWeight(TrainBatchWeight, batchSize, true, [&] { (void)TrainBatch(0, batchSize); });
 						if (!CheckTaskState())
 							return false;
 					}
@@ -1156,7 +1156,7 @@ namespace dnn
 					const auto batchSize = std::min(n, DataProv->TestSamplesCount);
 					if (batchSize > 1)
 					{
-						OptimizeBatchWeight(TestAugmentedBatchWeight, batchSize, false, [&] { (void)TestAugmentedBatch(0, batchSize); });
+						OptimizeBatchWeight(TestAugmentedBatchWeight, batchSize, true, [&] { (void)TestAugmentedBatch(0, batchSize); });
 						if (!CheckTaskState())
 							return false;
 					}
@@ -2974,7 +2974,7 @@ namespace dnn
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TrainBatchWeight);
 
-            for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
+            for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto randomIndex = (index + batchIndex >= DataProv->TrainSamplesCount) ? RandomTrainSamples[batchIndex] : RandomTrainSamples[index + batchIndex];
 				auto imgByte = Image<Byte>(DataProv->TrainSamples[randomIndex]);
@@ -3090,7 +3090,7 @@ namespace dnn
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TestAugmentedBatchWeight);
 
-			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
+			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto sampleIndex = ((index + batchIndex) >= DataProv->TestSamplesCount) ? batchIndex : index + batchIndex;
 
