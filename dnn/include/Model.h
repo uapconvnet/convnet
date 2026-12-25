@@ -843,13 +843,13 @@ namespace dnn
 
 		// Finds the most optimal FwdInferenceWeight, FwdTrainingWeight and
 		// BwdTrainingWeight for every layer, but only where the weight is
-		// actually used. The resolution is changed first, like in Training()
-        // then ForwardProp and
-		// BackwardProp are timed with different weights and the fastest
-		// weight is kept. Layers (or phases) whose timing does not depend on
-		// the weight keep their current weight, so weights that are never
-		// consulted (for example the DNNL inference path of some layers) are
-		// left untouched.
+		// actually used, and the most optimal TrainBatchWeight,
+		// TestBatchWeight and TestAugmentedBatchWeight. The resolution is
+		// changed first, like in Training() then ForwardProp and BackwardProp
+		// are timed with different weights and the fastest weight is kept.
+		// Layers (or phases) whose timing does not depend on the weight keep
+		// their current weight, so weights that are never consulted (for
+		// example the DNNL inference path of some layers) are left untouched.
 		bool Optimize(const UInt64 n, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW)
 		{
             if (IsOptimzed)
@@ -941,7 +941,7 @@ namespace dnn
 
 					Float bestWeight = original;
 					Float bestTime = currentTime;
-					constexpr Float candidates[] = { Float(0.05), Float(0.1), Float(0.25), Float(0.75), Float(0.5), Float(1), Float(2), Float(3), Float(4), Float(6), Float(8), Float(10), Float(12), Float(16), Float(24), Float(32), Float(48), Float(64), Float(96), Float(128), Float(192), Float(256) };
+					constexpr Float candidates[] = { Float(0.05), Float(0.1), Float(0.25), Float(0.5), Float(0.75), Float(1), Float(2), Float(3), Float(4), Float(6), Float(8), Float(10), Float(12), Float(16), Float(24), Float(32), Float(48), Float(64), Float(96), Float(128), Float(192), Float(256) };
 					for (const auto candidate : candidates)
 					{
 						if (candidate == original)
@@ -956,6 +956,91 @@ namespace dnn
 					}
 
 					weight = bestTime < currentTime * Float(0.95) ? bestWeight : original;
+				};
+
+				// Batch preparation functions use the weight to choose their
+				// thread count through GetThreads. Times every effective thread
+				// count once and keeps the fastest one. Dynamic loops currently
+				// only distinguish between one thread and the maximum number of
+				// threads, so only those two are timed for them.
+				auto OptimizeBatchWeight = [&](Float& weight, const UInt64 batchSize, const bool dynamicThreads, const std::function<void()>& call)
+				{
+					const Float original = weight;
+					if (original < Float(0))
+						return;
+
+					const auto workPerItem = C * D * H * W;
+					const auto maxThreads = std::min(batchSize, static_cast<UInt64>(omp_get_max_threads()));
+					if (maxThreads <= 1 || omp_in_parallel())
+						return;
+
+					auto upper = Float(1);
+					while (GetThreads(batchSize, workPerItem, upper) < maxThreads)
+						upper *= Float(2);
+
+					auto WeightForThreads = [&](const UInt64 target) -> Float
+					{
+						Float lo = Float(0);
+						Float hi = upper;
+						for (auto i = 0; i < 64; i++)
+						{
+							const auto mid = (lo + hi) * Float(0.5);
+							if (GetThreads(batchSize, workPerItem, mid) >= target)
+								hi = mid;
+							else
+								lo = mid;
+						}
+						return hi;
+					};
+
+					const auto maxWeight = WeightForThreads(maxThreads);
+					auto oneWeight = maxWeight / static_cast<Float>(maxThreads);
+					while (oneWeight > Float(0) && GetThreads(batchSize, workPerItem, oneWeight) > 1)
+						oneWeight *= Float(0.5);
+					if (GetThreads(batchSize, workPerItem, oneWeight) > 1)
+						oneWeight = Float(0);
+
+					std::vector<UInt64> targets;
+					if (dynamicThreads)
+					{
+						targets.push_back(1);
+						targets.push_back(maxThreads);
+					}
+					else
+					{
+						for (auto t = 1ull; t <= maxThreads; t++)
+							targets.push_back(t);
+					}
+
+					std::vector<Float> times(targets.size(), Float(0));
+					for (auto i = 0ull; i < targets.size(); i++)
+					{
+						const auto target = targets[i];
+						weight = (target == 1) ? oneWeight : (target == maxThreads) ? maxWeight : WeightForThreads(target);
+						times[i] = TimeIt(call);
+					}
+
+					const auto requestedThreads = GetThreads(batchSize, workPerItem, original);
+					const auto originalThreads = dynamicThreads ? (requestedThreads > 1 ? maxThreads : 1) : requestedThreads;
+					auto bestIndex = 0ull;
+					for (auto i = 1ull; i < targets.size(); i++)
+						if (times[i] < times[bestIndex])
+							bestIndex = i;
+
+					auto currentTime = Float(0);
+					for (auto i = 0ull; i < targets.size(); i++)
+						if (targets[i] == originalThreads)
+						{
+							currentTime = times[i];
+							break;
+						}
+
+					weight = original;
+					if (targets[bestIndex] != originalThreads && times[bestIndex] < currentTime * Float(0.95))
+					{
+						const auto target = targets[bestIndex];
+						weight = (target == 1) ? oneWeight : (target == maxThreads) ? maxWeight : WeightForThreads(target);
+					}
 				};
 
 				for (auto i = 1ull; i < Layers.size(); i++)
@@ -1039,6 +1124,42 @@ namespace dnn
                         if (!CheckTaskState())
                             return false;
                     }
+				}
+
+				if (DataProv->TrainSamplesCount > 0 &&
+					RandomTrainSamples.size() >= std::min(n, DataProv->TrainSamplesCount) &&
+					((!CurrentTrainingRate.HorizontalFlip && !CurrentTrainingRate.VerticalFlip) || TrainSamplesFlip.size() >= DataProv->TrainSamplesCount))
+				{
+					const auto batchSize = std::min(n, DataProv->TrainSamplesCount);
+					if (batchSize > 1)
+					{
+						OptimizeBatchWeight(TrainBatchWeight, batchSize, true, [&] { (void)TrainBatch(0, batchSize); });
+						if (!CheckTaskState())
+							return false;
+					}
+				}
+
+				if (DataProv->TestSamplesCount > 0)
+				{
+					const auto batchSize = std::min(n, DataProv->TestSamplesCount);
+					if (batchSize > 1)
+					{
+						OptimizeBatchWeight(TestBatchWeight, batchSize, false, [&] { (void)TestBatch(0, batchSize); });
+						if (!CheckTaskState())
+							return false;
+					}
+				}
+
+				if (DataProv->TestSamplesCount > 0 &&
+					((!CurrentTrainingRate.HorizontalFlip && !CurrentTrainingRate.VerticalFlip) || TestSamplesFlip.size() >= DataProv->TestSamplesCount))
+				{
+					const auto batchSize = std::min(n, DataProv->TestSamplesCount);
+					if (batchSize > 1)
+					{
+						OptimizeBatchWeight(TestAugmentedBatchWeight, batchSize, true, [&] { (void)TestAugmentedBatch(0, batchSize); });
+						if (!CheckTaskState())
+							return false;
+					}
 				}
 			}
 			catch (...)
@@ -1853,7 +1974,7 @@ namespace dnn
                     State.store(States::Completed);
 					return;
                 }
-                
+
 				SetOptimizer(CurrentTrainingRate.Optimizer);
 				for (auto& layer : Layers)
 					if (layer->CheckOptimizer(Optimizer))
@@ -2853,7 +2974,7 @@ namespace dnn
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TrainBatchWeight);
 
-            for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
+            for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto randomIndex = (index + batchIndex >= DataProv->TrainSamplesCount) ? RandomTrainSamples[batchIndex] : RandomTrainSamples[index + batchIndex];
 				auto imgByte = Image<Byte>(DataProv->TrainSamples[randomIndex]);
@@ -2969,7 +3090,7 @@ namespace dnn
 			const auto resize = DataProv->D != D || DataProv->H != H || DataProv->W != W;
 			const auto threads = batchSize == 1 ? 1ull : GetThreads(batchSize, C * D * H * W, TestAugmentedBatchWeight);
 
-			for_i_dynamic(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
+			for_i(batchSize, threads, [=, &SampleLabels](const UInt64 batchIndex)
 			{
 				const auto sampleIndex = ((index + batchIndex) >= DataProv->TestSamplesCount) ? batchIndex : index + batchIndex;
 
