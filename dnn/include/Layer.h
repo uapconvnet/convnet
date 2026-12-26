@@ -39,6 +39,8 @@ namespace dnn
 		switch (optimizer)
 		{
 		case Optimizers::DiffGrad:
+		case Optimizers::AmsBound:
+		case Optimizers::AmsBoundW:
 			return 3ull;
 		case Optimizers::AdaBelief:
 		case Optimizers::AdaBound:
@@ -48,8 +50,6 @@ namespace dnn
 		case Optimizers::AdamS:
 		case Optimizers::AdamW:
 		case Optimizers::Adamax:
-		case Optimizers::AmsBound:
-		case Optimizers::AmsBoundW:
 			return 2ull;
 		case Optimizers::AdaGrad:
 		case Optimizers::NAG:
@@ -1788,15 +1788,15 @@ namespace dnn
 			const auto oneMinusBeta1 = Float(1) - beta1;
 			const auto oneMinusBeta2 = Float(1) - beta2;
 			const auto batchRecip = Float(1) / rate.N;
+			const auto weightDecay = rate.L2Penalty * WeightsWDM;
 			B1 = B1 == Float(0) ? beta1 : B1;
 			B2 = B2 == Float(0) ? beta2 : B2;
 			const auto oneMinusB1 = Float(1) - B1;
 			const auto oneMinusB2 = Float(1) - B2;
 			Gamma = Gamma == Float(0) ? rate.Gamma : Gamma;
 			const auto finalRate = rate.FinalRate * rate.MaximumRate * WeightsLRM;
-			const auto lowerBound = finalRate * (Float(1) - (Float(1) / (Gamma + rate.Gamma)));
+			const auto lowerBound = finalRate * (Float(1) - (Float(1) / (Gamma + Float(1))));
 			const auto upperBound = finalRate * (Float(1) + (Float(1) / Gamma));
-			//const auto weightDecay = rate.L2Penalty * WeightsWDM;
 			const auto stepSize = rate.MaximumRate * WeightsLRM * std::sqrt(oneMinusB2) / oneMinusB1;
 
 			if (WeightCount % VectorSize != 0)
@@ -1805,22 +1805,25 @@ namespace dnn
 					//PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < WeightCount; i++)
 					{
-						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i] * batchRecip);
-						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
+						const auto grad = ((*weights.WeightsD1)[i] * batchRecip) + (weightDecay * (*weights.Weights)[i]);
+						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
 						(*weights.Weights)[i] -= Clamp<Float>(stepSize / (std::sqrt((*weights.WeightsPar2)[i]) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
 					}
 				else
 					//PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < WeightCount; i++)
 					{
-						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i] * batchRecip);
-						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
-						(*weights.Weights)[i] -= Clamp<Float>(stepSize / (std::sqrt(std::max((*weights.WeightsPar1)[i], (*weights.WeightsPar2)[i])) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
+						const auto grad = ((*weights.WeightsD1)[i] * batchRecip) + (weightDecay * (*weights.Weights)[i]);
+						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						(*weights.WeightsPar3)[i] = std::max((*weights.WeightsPar3)[i], (*weights.WeightsPar2)[i]);
+						(*weights.Weights)[i] -= Clamp<Float>(stepSize / (std::sqrt((*weights.WeightsPar3)[i]) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
 					}
 			}
 			else
 			{
-				VecFloat weight, weightD1, par1, par2;
+				VecFloat weight, weightD1, par1, par2, par3;
 				if (!amsbound)
 					for (auto i = 0ull; i < WeightCount; i += VectorSize)
 					{
@@ -1829,9 +1832,10 @@ namespace dnn
 						par1.load_a(&(*weights.WeightsPar1)[i]);
 						par2.load_a(&(*weights.WeightsPar2)[i]);
 
-						par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1 *  batchRecip);
-						par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-						weight -= ClampVecFloat(stepSize / sqrt(par2 + eps), lowerBound, upperBound) * par1;
+						const auto grad = (weightD1 * batchRecip) + (weightDecay * weight);
+						par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+						par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+						weight -= ClampVecFloat(stepSize / (sqrt(par2) + eps), lowerBound, upperBound) * par1;
 
 						weight.store_a(&(*weights.Weights)[i]);
 						par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -1844,40 +1848,47 @@ namespace dnn
 						weightD1.load_a(&(*weights.WeightsD1)[i]);
 						par1.load_a(&(*weights.WeightsPar1)[i]);
 						par2.load_a(&(*weights.WeightsPar2)[i]);
+						par3.load_a(&(*weights.WeightsPar3)[i]);
 
-						par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1 * batchRecip);
-						par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-						weight -= ClampVecFloat(stepSize / sqrt(max(par1, par2) + eps), lowerBound, upperBound) * par1;
+						const auto grad = (weightD1 * batchRecip) + (weightDecay * weight);
+						par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+						par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+						par3 = max(par3, par2);
+						weight -= ClampVecFloat(stepSize / (sqrt(par3) + eps), lowerBound, upperBound) * par1;
 
 						weight.store_a(&(*weights.Weights)[i]);
 						par1.store_a(&(*weights.WeightsPar1)[i]);
 						par2.store_a(&(*weights.WeightsPar2)[i]);
+						par3.store_a(&(*weights.WeightsPar3)[i]);
 					}
 			}
 
 			if (HasBias)
 			{
 				const auto finalRateBias = rate.FinalRate * rate.MaximumRate * BiasesLRM;
-				const auto lowerBoundBias = finalRateBias * (Float(1) - (Float(1) / (Gamma + rate.Gamma)));
+				const auto lowerBoundBias = finalRateBias * (Float(1) - (Float(1) / (Gamma + Float(1))));
 				const auto upperBoundBias = finalRateBias * (Float(1) + (Float(1) / Gamma));
-				//const auto weightDecay = rate.L2Penalty * BiasesWDM;
+				const auto weightDecayBias = rate.L2Penalty * BiasesWDM;
 				const auto stepSizeBias = rate.MaximumRate * BiasesLRM * std::sqrt(oneMinusB2) / oneMinusB1;
 
 				if (!amsbound)
 					// PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < BiasCount; i++)
 					{
-						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i] * batchRecip);
-						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
+						const auto grad = (BiasesD1[i] * batchRecip) + (weightDecayBias * Biases[i]);
+						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
 						Biases[i] -= Clamp<Float>(stepSizeBias / (std::sqrt(BiasesPar2[i]) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
 					}
 				else
 					// PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < BiasCount; i++)
 					{
-						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i] * batchRecip);
-						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
-						Biases[i] -= Clamp<Float>(stepSizeBias / (std::sqrt(std::max(BiasesPar1[i], BiasesPar2[i])) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
+						const auto grad = (BiasesD1[i] * batchRecip) + (weightDecayBias * Biases[i]);
+						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						BiasesPar3[i] = std::max(BiasesPar3[i], BiasesPar2[i]);
+						Biases[i] -= Clamp<Float>(stepSizeBias / (std::sqrt(BiasesPar3[i]) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
 					}
 			}
 
@@ -1900,7 +1911,7 @@ namespace dnn
 			const auto oneMinusB2 = Float(1) - B2;
 			Gamma = Gamma == Float(0) ? rate.Gamma : Gamma;
 			const auto finalRate = rate.FinalRate * rate.MaximumRate * WeightsLRM;
-			const auto lowerBound = finalRate * (Float(1) - (Float(1) / (Gamma + rate.Gamma)));
+			const auto lowerBound = finalRate * (Float(1) - (Float(1) / (Gamma + Float(1))));
 			const auto upperBound = finalRate * (Float(1) + (Float(1) / Gamma));
 			const auto weightDecay = rate.L2Penalty * WeightsWDM;
 			const auto stepSize = rate.MaximumRate * WeightsLRM * std::sqrt(oneMinusB2) / oneMinusB1;
@@ -1911,24 +1922,29 @@ namespace dnn
 					//PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < WeightCount; i++)
 					{
-						(*weights.WeightsD1)[i] += weightDecay * (*weights.Weights)[i];
-						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i] * batchRecip);
-						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
-						(*weights.Weights)[i] -= Clamp<Float>(stepSize / (std::sqrt((*weights.WeightsPar2)[i]) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
+						const auto grad = (*weights.WeightsD1)[i] * batchRecip;
+						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						const auto update = Clamp<Float>(stepSize / (std::sqrt((*weights.WeightsPar2)[i]) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
+						const auto decayed = weightDecay * (*weights.Weights)[i];
+						(*weights.Weights)[i] -= update + decayed;
 					}
 				else
 					//PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < WeightCount; i++)
 					{
-						(*weights.WeightsD1)[i] += weightDecay * (*weights.Weights)[i];
-						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i] * batchRecip);
-						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
-						(*weights.Weights)[i] -= Clamp<Float>(stepSize / (std::sqrt(std::max((*weights.WeightsPar1)[i], (*weights.WeightsPar2)[i])) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
+						const auto grad = (*weights.WeightsD1)[i] * batchRecip;
+						(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+						(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						(*weights.WeightsPar3)[i] = std::max((*weights.WeightsPar3)[i], (*weights.WeightsPar2)[i]);
+						const auto update = Clamp<Float>(stepSize / (std::sqrt((*weights.WeightsPar3)[i]) + eps), lowerBound, upperBound) * (*weights.WeightsPar1)[i];
+						const auto decayed = weightDecay * (*weights.Weights)[i];
+						(*weights.Weights)[i] -= update + decayed;
 					}
 			}
 			else
 			{
-				VecFloat weight, weightD1, par1, par2;
+				VecFloat weight, weightD1, par1, par2, par3;
 				if (!amsbound)
 					for (auto i = 0ull; i < WeightCount; i += VectorSize)
 					{
@@ -1937,10 +1953,12 @@ namespace dnn
 						par1.load_a(&(*weights.WeightsPar1)[i]);
 						par2.load_a(&(*weights.WeightsPar2)[i]);
 
-						weightD1 += weightDecay * weight;
-						par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1 * batchRecip);
-						par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-						weight -= ClampVecFloat(stepSize / sqrt(par2 + eps), lowerBound, upperBound) * par1;
+						const auto grad = weightD1 * batchRecip;
+						par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+						par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+						const auto update = ClampVecFloat(stepSize / (sqrt(par2) + eps), lowerBound, upperBound) * par1;
+						const auto decayed = weightDecay * weight;
+						weight -= update + decayed;
 
 						weight.store_a(&(*weights.Weights)[i]);
 						par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -1953,22 +1971,27 @@ namespace dnn
 						weightD1.load_a(&(*weights.WeightsD1)[i]);
 						par1.load_a(&(*weights.WeightsPar1)[i]);
 						par2.load_a(&(*weights.WeightsPar2)[i]);
+						par3.load_a(&(*weights.WeightsPar3)[i]);
 
-						weightD1 += weightDecay * weight;
-						par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1 * batchRecip);
-						par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-						weight -= ClampVecFloat(stepSize / sqrt(max(par1, par2) + eps), lowerBound, upperBound) * par1;
+						const auto grad = weightD1 * batchRecip;
+						par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+						par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+						par3 = max(par3, par2);
+						const auto update = ClampVecFloat(stepSize / (sqrt(par3) + eps), lowerBound, upperBound) * par1;
+						const auto decayed = weightDecay * weight;
+						weight -= update + decayed;
 
 						weight.store_a(&(*weights.Weights)[i]);
 						par1.store_a(&(*weights.WeightsPar1)[i]);
 						par2.store_a(&(*weights.WeightsPar2)[i]);
+						par3.store_a(&(*weights.WeightsPar3)[i]);
 					}
 			}
 
 			if (HasBias)
 			{
 				const auto finalRateBias = rate.FinalRate * rate.MaximumRate * BiasesLRM;
-				const auto lowerBoundBias = finalRateBias * (Float(1) - (Float(1) / (Gamma + rate.Gamma)));
+				const auto lowerBoundBias = finalRateBias * (Float(1) - (Float(1) / (Gamma + Float(1))));
 				const auto upperBoundBias = finalRateBias * (Float(1) + (Float(1) / Gamma));
 				const auto weightDecayBias = rate.L2Penalty * BiasesWDM;
 				const auto stepSizeBias = rate.MaximumRate * BiasesLRM * std::sqrt(oneMinusB2) / oneMinusB1;
@@ -1977,19 +2000,24 @@ namespace dnn
 					// PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < BiasCount; i++)
 					{
-						BiasesD1[i] += weightDecayBias * Biases[i];
-						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i] * batchRecip);
-						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
-						Biases[i] -= Clamp<Float>(stepSizeBias / std::sqrt(BiasesPar2[i] + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
+						const auto grad = BiasesD1[i] * batchRecip;
+						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						const auto update = Clamp<Float>(stepSizeBias / (std::sqrt(BiasesPar2[i]) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
+						const auto decayed = weightDecayBias * Biases[i];
+						Biases[i] -= update + decayed;
 					}
 				else
 					// PRAGMA_OMP_SIMD()
 					for (auto i = 0ull; i < BiasCount; i++)
 					{
-						BiasesD1[i] += weightDecayBias * Biases[i];
-						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i] * batchRecip);
-						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
-						Biases[i] -= Clamp<Float>(stepSizeBias / (std::sqrt(std::max(BiasesPar1[i], BiasesPar2[i])) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
+						const auto grad = BiasesD1[i] * batchRecip;
+						BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+						BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
+						BiasesPar3[i] = std::max(BiasesPar3[i], BiasesPar2[i]);
+						const auto update = Clamp<Float>(stepSizeBias / (std::sqrt(BiasesPar3[i]) + eps), lowerBoundBias, upperBoundBias) * BiasesPar1[i];
+						const auto decayed = weightDecayBias * Biases[i];
+						Biases[i] -= update + decayed;
 					}
 			}
 
@@ -2082,8 +2110,9 @@ namespace dnn
 			const auto beta1 = rate.Momentum;
 			const auto beta2 = rate.Beta2;
 			const auto lr = rate.MaximumRate * WeightsLRM;
+			const auto weightDecay = rate.L2Penalty * WeightsWDM;
 			const auto eps = rate.Eps;
-			const auto oneMinusBeta1 = (Float(1) - beta1) / rate.N;
+			const auto oneMinusBeta1 = Float(1) - beta1;
 			const auto oneMinusBeta2 = Float(1) - beta2;
 			const auto batchRecip = Float(1) / rate.N;
 			B1 = B1 == Float(0) ? beta1 : B1;
@@ -2096,9 +2125,10 @@ namespace dnn
 			{
 				for (auto i = 0ull; i < WeightCount; i++)
 				{
-					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i]);
-					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>((*weights.WeightsD1)[i] * batchRecip));
-					(*weights.Weights)[i] -= lr * ((*weights.WeightsPar1)[i] / oneMinusB1) / std::sqrt(((*weights.WeightsPar2)[i] / oneMinusB2) + eps);
+					const auto grad = ((*weights.WeightsD1)[i] * batchRecip) + (weightDecay * (*weights.Weights)[i]);
+					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+					(*weights.WeightsPar2)[i] = (beta2 * (*weights.WeightsPar2)[i]) + (oneMinusBeta2 * Square<Float>(grad));
+					(*weights.Weights)[i] -= lr * ((*weights.WeightsPar1)[i] / oneMinusB1) / (std::sqrt((*weights.WeightsPar2)[i] / oneMinusB2) + eps);
 				}
 			}
 			else
@@ -2111,9 +2141,10 @@ namespace dnn
 					par1.load_a(&(*weights.WeightsPar1)[i]);
 					par2.load_a(&(*weights.WeightsPar2)[i]);
 
-					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1);
-					par2 = (beta2 * par2) + (oneMinusBeta2 * square(weightD1 * batchRecip));
-					weight -= lr * (par1 / oneMinusB1) / sqrt((par2 / oneMinusB2) + eps);
+					const auto grad = (weightD1 * batchRecip) + (weightDecay * weight);
+					par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+					par2 = (beta2 * par2) + (oneMinusBeta2 * square(grad));
+					weight -= lr * (par1 / oneMinusB1) / (sqrt(par2 / oneMinusB2) + eps);
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2124,12 +2155,14 @@ namespace dnn
 			if (HasBias)
 			{
 				const auto lrBias = rate.MaximumRate * BiasesLRM;
+				const auto weightDecayBias = rate.L2Penalty * BiasesWDM;
 				// PRAGMA_OMP_SIMD()
 				for (auto i = 0ull; i < BiasCount; i++)
 				{
-					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i]);
-					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(BiasesD1[i] * batchRecip));
-					Biases[i] -= lrBias * (BiasesPar1[i] / oneMinusB1) / std::sqrt((BiasesPar2[i] / oneMinusB2) + eps);
+					const auto grad = (BiasesD1[i] * batchRecip) + (weightDecayBias * Biases[i]);
+					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+					BiasesPar2[i] = (beta2 * BiasesPar2[i]) + (oneMinusBeta2 * Square<Float>(grad));
+					Biases[i] -= lrBias * (BiasesPar1[i] / oneMinusB1) / (std::sqrt(BiasesPar2[i] / oneMinusB2) + eps);
 				}
 			}
 
@@ -2140,21 +2173,23 @@ namespace dnn
 		inline void Adamax(const TrainingRate& rate, WeightsStruct weights)
 		{
 			const auto beta1 = rate.Momentum;
+			const auto beta2 = rate.Beta2;
+			const auto weightDecay = rate.L2Penalty * WeightsWDM;
+			const auto eps = rate.Eps;
+			const auto oneMinusBeta1 = Float(1) - beta1;
+			const auto batchRecip = Float(1) / rate.N;
 			B1 = B1 == Float(0) ? beta1 : B1;
 			const auto lr = rate.MaximumRate * WeightsLRM / (Float(1) - B1);
-			const auto batchRecip = Float(1) / rate.N;
-			const auto oneMinusBeta1 = (Float(1) - beta1) / rate.N;
-			const auto beta2 = rate.Beta2;
-			const auto eps = rate.Eps;
 
 			
 			if (WeightCount % VectorSize != 0)
 			{
 				for (auto i = 0ull; i < WeightCount; i++)
 				{
-					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * (*weights.WeightsD1)[i]);
-					(*weights.WeightsPar2)[i] = std::max(beta2 * (*weights.WeightsPar2)[i], std::abs((*weights.WeightsD1)[i] * batchRecip));
-					(*weights.Weights)[i] -= lr * (*weights.WeightsPar1)[i] / ((*weights.WeightsPar2)[i] + eps);
+					const auto grad = ((*weights.WeightsD1)[i] * batchRecip) + (weightDecay * (*weights.Weights)[i]);
+					(*weights.WeightsPar1)[i] = (beta1 * (*weights.WeightsPar1)[i]) + (oneMinusBeta1 * grad);
+					(*weights.WeightsPar2)[i] = std::max(beta2 * (*weights.WeightsPar2)[i], std::abs(grad) + eps);
+					(*weights.Weights)[i] -= lr * (*weights.WeightsPar1)[i] / (*weights.WeightsPar2)[i];
 				}
 			}
 			else
@@ -2167,9 +2202,10 @@ namespace dnn
 					par1.load_a(&(*weights.WeightsPar1)[i]);
 					par2.load_a(&(*weights.WeightsPar2)[i]);
 
-					par1 = (beta1 * par1) + (oneMinusBeta1 * weightD1);
-					par2 = max(beta2 * par2, abs(weightD1 * batchRecip));
-					weight -= lr * par1 / (par2 + eps);
+					const auto grad = (weightD1 * batchRecip) + (weightDecay * weight);
+					par1 = (beta1 * par1) + (oneMinusBeta1 * grad);
+					par2 = max(beta2 * par2, abs(grad) + eps);
+					weight -= lr * par1 / par2;
 
 					weight.store_a(&(*weights.Weights)[i]);
 					par1.store_a(&(*weights.WeightsPar1)[i]);
@@ -2180,12 +2216,14 @@ namespace dnn
 			if (HasBias)
 			{
 				const auto lrBias = rate.MaximumRate * BiasesLRM / (Float(1) - B1);
+				const auto weightDecayBias = rate.L2Penalty * BiasesWDM;
 				// PRAGMA_OMP_SIMD()
 				for (auto i = 0ull; i < BiasCount; i++)
 				{
-					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * BiasesD1[i]);
-					BiasesPar2[i] = std::max(beta2 * BiasesPar2[i], std::abs(BiasesD1[i] * batchRecip));
-					Biases[i] -= lrBias * BiasesPar1[i] / (BiasesPar2[i] + eps);
+					const auto grad = (BiasesD1[i] * batchRecip) + (weightDecayBias * Biases[i]);
+					BiasesPar1[i] = (beta1 * BiasesPar1[i]) + (oneMinusBeta1 * grad);
+					BiasesPar2[i] = std::max(beta2 * BiasesPar2[i], std::abs(grad) + eps);
+					Biases[i] -= lrBias * BiasesPar1[i] / BiasesPar2[i];
 				}
 			}
 

@@ -335,8 +335,6 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaBelief:
                 case DNNOptimizers.AdaBound:
                 case DNNOptimizers.AdaDelta:
-                case DNNOptimizers.Adam:  
-                case DNNOptimizers.Adamax:
                 case DNNOptimizers.AmsBound:
                 case DNNOptimizers.RMSProp:
                     {
@@ -357,6 +355,8 @@ namespace Convnet.Dialogs
                     break;
 
                 case DNNOptimizers.AdaBoundW:
+                case DNNOptimizers.Adam:
+                case DNNOptimizers.Adamax:
                 case DNNOptimizers.AdamW:
                 case DNNOptimizers.AdamS:
                 case DNNOptimizers.AmsBoundW:
