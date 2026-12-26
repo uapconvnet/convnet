@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reactive;
@@ -36,7 +37,27 @@ namespace Convnet.PageViews
         
         public PageViewModel? PageVM;
 
-        private bool PersistLog(string path)
+        private static readonly NumberFormatInfo LogNumberFormat = new()
+        {
+            NumberDecimalSeparator = ",",
+            NumberGroupSeparator = "",
+        };
+
+        private static DNNModel? CreateModel(string definition)
+        {
+            try
+            {
+                return new DNNModel(definition);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private bool PersistLog(string path) => PersistLogForModel(path, PageVM?.Model);
+
+        private bool PersistLogForModel(string path, DNNModel? model)
         {
             try
             {
@@ -104,40 +125,40 @@ namespace Convnet.PageViews
                             row.PadH.ToString() + delim +
                             row.PadW.ToString() + delim +
                             row.Optimizer.ToString() + delim +
-                            row.Rate.ToString() + delim +
-                            row.Eps.ToString() + delim +
-                            row.Momentum.ToString() + delim +
-                            row.Beta2.ToString() + delim +
-                            row.Gamma.ToString() + delim +
-                            row.L2Penalty.ToString() + delim +
-                            row.Dropout.ToString() + delim +
-                            row.InputDropout.ToString() + delim +
-                            row.Cutout.ToString() + delim +
+                            row.Rate.ToString(LogNumberFormat) + delim +
+                            row.Eps.ToString(LogNumberFormat) + delim +
+                            row.Momentum.ToString(LogNumberFormat) + delim +
+                            row.Beta2.ToString(LogNumberFormat) + delim +
+                            row.Gamma.ToString(LogNumberFormat) + delim +
+                            row.L2Penalty.ToString(LogNumberFormat) + delim +
+                            row.Dropout.ToString(LogNumberFormat) + delim +
+                            row.InputDropout.ToString(LogNumberFormat) + delim +
+                            row.Cutout.ToString(LogNumberFormat) + delim +
                             row.CutMix.ToString() + delim +
-                            row.AutoAugment.ToString() + delim +
+                            row.AutoAugment.ToString(LogNumberFormat) + delim +
                             row.HorizontalFlip.ToString() + delim +
                             row.VerticalFlip.ToString() + delim +
-                            row.ColorCast.ToString() + delim +
+                            row.ColorCast.ToString(LogNumberFormat) + delim +
                             row.ColorAngle.ToString() + delim +
-                            row.Distortion.ToString() + delim +
+                            row.Distortion.ToString(LogNumberFormat) + delim +
                             row.Interpolation.ToString() + delim +
-                            row.Scaling.ToString() + delim +
-                            row.Rotation.ToString() + delim +
-                            row.AvgTrainLoss.ToString() + delim +
+                            row.Scaling.ToString(LogNumberFormat) + delim +
+                            row.Rotation.ToString(LogNumberFormat) + delim +
+                            row.AvgTrainLoss.ToString(LogNumberFormat) + delim +
                             row.TrainErrors.ToString() + delim +
-                            row.TrainErrorPercentage.ToString() + delim +
-                            row.TrainAccuracy.ToString() + delim +
-                            row.AvgTestLoss.ToString() + delim +
+                            row.TrainErrorPercentage.ToString(LogNumberFormat) + delim +
+                            row.TrainAccuracy.ToString(LogNumberFormat) + delim +
+                            row.AvgTestLoss.ToString(LogNumberFormat) + delim +
                             row.TestErrors.ToString() + delim +
-                            row.TestErrorPercentage.ToString() + delim +
-                            row.TestAccuracy.ToString() + delim +
+                            row.TestErrorPercentage.ToString(LogNumberFormat) + delim +
+                            row.TestAccuracy.ToString(LogNumberFormat) + delim +
                             row.ElapsedMilliSeconds.ToString() + delim +
-                            row.ElapsedTime.ToString());
+                            row.ElapsedTime.ToString("c", CultureInfo.InvariantCulture));
                         }
                 File.WriteAllText(path, sb.ToString());
-                
-                if (PageVM != null && PageVM.Model != null)
-                    PageVM.Model.LoadLog(path);
+
+                if (model != null)
+                    model.LoadLog(path);
 
                 return true;
             }
@@ -148,6 +169,56 @@ namespace Convnet.PageViews
             }
 
             return false;
+        }
+
+        private void InitializeModel(DNNModel model)
+        {
+            model.BackgroundColor = Settings.Default.BackgroundColor;
+            model.BlockSize = (ulong)Settings.Default.PixelSize;
+
+            if (Settings.Default.TrainingStrategies != null)
+                model.TrainingStrategies = Settings.Default.TrainingStrategies;
+
+            model.ClearTrainingStrategies();
+
+            if (Settings.Default.TrainingStrategies != null)
+                foreach (DNNTrainingStrategy strategy in Settings.Default.TrainingStrategies)
+                    model.AddTrainingStrategy(strategy);
+
+            model.SetFormat(Settings.Default.PlainFormat);
+            model.SetOptimizer((DNNOptimizers)Settings.Default.Optimizer);
+            model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
+            model.SetUseTrainingStrategy(Settings.Default.UseTrainingStrategy);
+            model.SetDisableLocking(Settings.Default.DisableLocking);
+            model.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
+
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".csv");
+            if (PersistLogForModel(path, model))
+                File.Delete(path);
+
+            var dataset = model.Dataset.ToString().ToLowerInvariant();
+            var optimizer = model.Optimizer.ToString().ToLowerInvariant();
+
+            var fileNamePersistOptimizer = Path.Combine(StateDirectory, model.Name + "-(" + dataset + ")(" + optimizer + ").bin");
+            var fileNameNoOptimizer = Path.Combine(StateDirectory, model.Name + "-(" + dataset + ").bin");
+
+            var fileNameOptimizer = Settings.Default.PersistOptimizer ? fileNamePersistOptimizer : fileNameNoOptimizer;
+            var fileNameOptimizerInverse = Settings.Default.PersistOptimizer ? fileNameNoOptimizer : fileNamePersistOptimizer;
+
+            if (model.LoadWeights(fileNameOptimizer, Settings.Default.PersistOptimizer) != 0)
+                if (model.LoadWeights(fileNameOptimizerInverse, !Settings.Default.PersistOptimizer) == 0)
+                {
+                    Settings.Default.PersistOptimizer = !Settings.Default.PersistOptimizer;
+                    Settings.Default.Save();
+                    model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
+                }
+
+            var loadedOptimizer = (int)model.Optimizer;
+            if (Settings.Default.Optimizer != loadedOptimizer)
+            {
+                Settings.Default.Optimizer = loadedOptimizer;
+                Settings.Default.Save();
+            }
         }
 
 
@@ -243,77 +314,17 @@ namespace Convnet.PageViews
 
             try
             {
-                var model = new DNNModel(Settings.Default.DefinitionActive);
+                var model = CreateModel(Settings.Default.DefinitionActive);
 
                 if (model != null)
                 {
+                    InitializeModel(model);
                     PageVM = new PageViewModel(model);
 
                     if (PageVM != null && PageVM.Model != null)
                     {
-                        model.BackgroundColor = Settings.Default.BackgroundColor;
-                        model.BlockSize = (ulong)Settings.Default.PixelSize;
-                        if (Settings.Default.TrainingStrategies != null)
-                        {
-                            model.TrainingStrategies = Settings.Default.TrainingStrategies;
-                            model.ClearTrainingStrategies();
-
-                            foreach (DNNTrainingStrategy strategy in Settings.Default.TrainingStrategies)
-                                model.AddTrainingStrategy(strategy);
-                        }
-                        model.SetFormat(Settings.Default.PlainFormat);
-                        model.SetOptimizer((DNNOptimizers)Settings.Default.Optimizer);
-                        model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
-                        model.SetUseTrainingStrategy(Settings.Default.UseTrainingStrategy);
-                        model.SetDisableLocking(Settings.Default.DisableLocking);
-                        model.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
-
-                        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".csv");
-                        if (PersistLog(path))
-                            File.Delete(path);
-
-                        var dataset = PageVM.Model.Dataset.ToString().ToLower();
-                        var optimizer = PageVM.Model.Optimizer.ToString().ToLower();
-
-                        var fileNamePersistOptimizer = Path.Combine(StateDirectory, Settings.Default.ModelNameActive + "-(" + dataset + ")(" + optimizer + @").bin");
-                        var fileNameNoOptimizer = Path.Combine(StateDirectory, Settings.Default.ModelNameActive + "-(" + dataset + ").bin");
-
-                        var fileNameOptimizer = Settings.Default.PersistOptimizer ? fileNamePersistOptimizer : fileNameNoOptimizer;
-                        var fileNameOptimizerInverse = Settings.Default.PersistOptimizer ? fileNameNoOptimizer : fileNamePersistOptimizer;
-
-                        if (PageVM.Model.LoadWeights(fileNameOptimizer, Settings.Default.PersistOptimizer) != 0)
-                            if (PageVM.Model.LoadWeights(fileNameOptimizerInverse, !Settings.Default.PersistOptimizer) == 0)
-                            {
-                                Settings.Default.PersistOptimizer = !Settings.Default.PersistOptimizer;
-                                Settings.Default.Save();
-                                PageVM.Model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
-                            }
-
                         Title = PageVM.Model.Name + " - Convnet Explorer";
-                        
                         DataContext = PageVM;
-
-                        //switch ((int)Math.Round(Settings.Default.PrioritySetter))
-                        //{
-                        //    case 1:
-                        //        PrioritySlider.ToolTip = "Low";
-                        //        break;
-                        //    case 2:
-                        //        PrioritySlider.ToolTip = "Below Normal";
-                        //        break;
-                        //    case 3:
-                        //        PrioritySlider.ToolTip = "Normal";
-                        //        break;
-                        //    case 4:
-                        //        PrioritySlider.ToolTip = "Above Normal";
-                        //        break;
-                        //    case 5:
-                        //        PrioritySlider.ToolTip = "High";
-                        //        break;
-                        //    case 6:
-                        //        PrioritySlider.ToolTip = "Realtime";
-                        //        break;
-                        //}
                     }
                     else
                         MessageBox.Show("Failed to create the PageViewModel: " + Settings.Default.ModelNameActive, "Error", MessageBoxButtons.OK);
@@ -321,8 +332,15 @@ namespace Convnet.PageViews
                 else
                 {
                     // try backup model
+                    Directory.CreateDirectory(Path.Combine(DefinitionsDirectory, backupModelName));
+
                     if (ApplicationPath != null)
-                        File.Copy(Path.Combine(ApplicationPath, "Assets", "state", backupModelName + ".txt"), Path.Combine(StateDirectory, backupModelName + ".txt"), true);
+                    {
+                        var backupPath = Path.Combine(ApplicationPath, "Assets", "state", backupModelName + ".txt");
+                        File.Copy(backupPath, Path.Combine(StateDirectory, backupModelName + ".txt"), true);
+                        File.Copy(backupPath, Path.Combine(DefinitionsDirectory, backupModelName + ".txt"), true);
+                    }
+
                     fileName = Path.Combine(StateDirectory, backupModelName + ".txt");
                     Settings.Default.ModelNameActive = backupModelName;
                     Settings.Default.DefinitionActive = File.ReadAllText(fileName);
@@ -337,72 +355,13 @@ namespace Convnet.PageViews
                         return;
                     }
 
+                    InitializeModel(model);
                     PageVM = new PageViewModel(model);
 
                     if (PageVM != null && PageVM.Model != null)
                     {
-                        model.BackgroundColor = Settings.Default.BackgroundColor;
-                        model.BlockSize = (ulong)Settings.Default.PixelSize;
-                        if (Settings.Default.TrainingStrategies != null)
-                        {
-                            model.TrainingStrategies = Settings.Default.TrainingStrategies;
-                            model.ClearTrainingStrategies();
-                            if (Settings.Default.TrainingStrategies != null)
-                                foreach (DNNTrainingStrategy strategy in Settings.Default.TrainingStrategies)
-                                    model.AddTrainingStrategy(strategy);
-                        }
-                        model.SetFormat(Settings.Default.PlainFormat);
-                        model.SetOptimizer((DNNOptimizers)Settings.Default.Optimizer);
-                        model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
-                        model.SetUseTrainingStrategy(Settings.Default.UseTrainingStrategy);
-                        model.SetDisableLocking(Settings.Default.DisableLocking);
-                        model.SetShuffleCount((ulong)Math.Round(Settings.Default.Shuffle));
-
-                        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".csv");
-                        if (PersistLog(path))
-                            File.Delete(path);
-
-                        var dataset = PageVM.Model.Dataset.ToString().ToLower();
-                        var optimizer = PageVM.Model.Optimizer.ToString().ToLower();
-
-                        var fileNamePersistOptimizer = Path.Combine(StateDirectory, Settings.Default.ModelNameActive + "-(" + dataset + ")(" + optimizer + @").bin");
-                        var fileNameNoOptimizer = Path.Combine(StateDirectory, Settings.Default.ModelNameActive + "-(" + dataset + ").bin");
-
-                        var fileNameOptimizer = Settings.Default.PersistOptimizer ? fileNamePersistOptimizer : fileNameNoOptimizer;
-                        var fileNameOptimizerInverse = Settings.Default.PersistOptimizer ? fileNameNoOptimizer : fileNamePersistOptimizer;
-
-                        if (PageVM.Model.LoadWeights(fileNameOptimizer, Settings.Default.PersistOptimizer) != 0)
-                            if (PageVM.Model.LoadWeights(fileNameOptimizerInverse, !Settings.Default.PersistOptimizer) == 0)
-                            {
-                                Settings.Default.PersistOptimizer = !Settings.Default.PersistOptimizer;
-                                Settings.Default.Save();
-                                PageVM.Model.SetPersistOptimizer(Settings.Default.PersistOptimizer);
-                            }
-
                         Title = PageVM.Model.Name + " - Convnet Explorer";
                         DataContext = PageVM;
-
-                        //switch ((int)Math.Round(Settings.Default.PrioritySetter))
-                        //{
-                        //    case 1:
-                        //        PrioritySlider.ToolTip = "Low";
-                        //        break;
-                        //    case 2:
-                        //        PrioritySlider.ToolTip = "Below Normal";
-                        //        break;
-                        //    case 3:
-                        //        PrioritySlider.ToolTip = "Normal";
-                        //        break;
-                        //    case 4:
-                        //        PrioritySlider.ToolTip = "Above Normal";
-                        //        break;
-                        //    case 5:
-                        //        PrioritySlider.ToolTip = "High";
-                        //        break;
-                        //    case 6:
-                        //        PrioritySlider.ToolTip = "Realtime";
-                        //        break;
-                        //}
                     }
                     else
                         MessageBox.Show("Failed to create the PageViewModel: " + Settings.Default.ModelNameActive, "Error", MessageBoxButtons.OK);
@@ -494,8 +453,8 @@ namespace Convnet.PageViews
                     }
                     if (save == MessageBoxResult.Yes)
                     {
-                        var dataset = PageVM?.Model?.Dataset.ToString().ToLower();
-                        var optimizer = PageVM?.Model?.Optimizer.ToString().ToLower();
+                        var dataset = PageVM?.Model?.Dataset.ToString().ToLowerInvariant();
+                        var optimizer = PageVM?.Model?.Optimizer.ToString().ToLowerInvariant();
                         var fileName = Path.Combine(StateDirectory, PageVM?.Model?.Name + @"-(" + dataset + @")" + (Settings.Default.PersistOptimizer ? (@"(" + optimizer + @").bin") : @".bin"));
 
                         PageVM?.Model?.SaveWeights(fileName, Settings.Default.PersistOptimizer);
