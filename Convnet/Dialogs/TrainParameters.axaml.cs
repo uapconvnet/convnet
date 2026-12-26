@@ -336,7 +336,6 @@ namespace Convnet.Dialogs
                 case DNNOptimizers.AdaBound:
                 case DNNOptimizers.AdaDelta:
                 case DNNOptimizers.Adam:  
-                case DNNOptimizers.AdamS:
                 case DNNOptimizers.Adamax:
                 case DNNOptimizers.AmsBound:
                 case DNNOptimizers.RMSProp:
@@ -359,6 +358,7 @@ namespace Convnet.Dialogs
 
                 case DNNOptimizers.AdaBoundW:
                 case DNNOptimizers.AdamW:
+                case DNNOptimizers.AdamS:
                 case DNNOptimizers.AmsBoundW:
                 case DNNOptimizers.DiffGrad:
                 case DNNOptimizers.NAG:
