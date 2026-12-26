@@ -542,7 +542,6 @@ namespace dnn
 		std::unique_ptr<dnnl::memory::desc> DiffDstMemDesc;
 		std::unique_ptr<dnnl::memory::desc> WeightsMemDesc;
 		std::unique_ptr<dnnl::memory::desc> PersistWeightsMemDesc;
-		
 
 		Layer(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const LayerTypes layerType, const UInt64 weightCount, const UInt64 biasCount, const UInt64 c, const UInt64 d, const UInt64 h, const UInt64 w, const UInt64 padD, const UInt64 padH, const UInt64 padW, const std::vector<Layer*>& inputs, const bool hasBias = false, const bool scaling = false, const bool enabled = true) :
 			Device(device),
@@ -1572,9 +1571,9 @@ namespace dnn
 			if (HasWeights && (disableLocking || (!disableLocking && !LockUpdate.load())))
 			{
 				const bool differentOptimzerWeightFormat = PlainOptimizerWeights && (*WeightsMemDesc != *PersistWeightsMemDesc);
-				
+
 				auto optWeights = WeightsStruct(&Weights, &WeightsD1, &WeightsPar1, &WeightsPar2, &WeightsPar3);
-				
+
 				auto weights = FloatVector();
 				auto weightsD1 = FloatVector();
 				auto weightsPar1 = FloatVector();
@@ -1627,7 +1626,7 @@ namespace dnn
 						Device.stream.wait();
 					}
 				}
-				
+
 				switch (optimizer)
 				{
 				case Optimizers::AdaBelief:
@@ -1651,7 +1650,7 @@ namespace dnn
 				case Optimizers::Adamax:
 					Adamax(rate, optWeights);
 					break;
-			    case Optimizers::AdamS:
+                case Optimizers::AdamS:
 					AdamS(rate, optWeights);
 					break;
 				case Optimizers::AdamW:
@@ -2484,7 +2483,7 @@ namespace dnn
 			const auto momentum = rate.Momentum;
 			const auto momentumPlusOne = momentum + Float(1);
 			const auto batchRecip = Float(1) / rate.N * lr;
-			
+
 			PRAGMA_OMP_SIMD()
 			for (auto i = 0ull; i < WeightCount; i++)
 			{
