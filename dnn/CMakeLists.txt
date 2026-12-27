@@ -467,6 +467,8 @@ IF(DNN_BUILD_TESTS)
         test/OperationTest.h
         test/AddTest.cpp
         test/AverageTest.cpp
+        test/BatchNormActivationTest.cpp
+        test/BatchNormActivationDropoutTest.cpp
         test/MultiplyTest.cpp
         test/SubstractTest.cpp
         test/DivideTest.cpp

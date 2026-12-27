@@ -1,12 +1,6 @@
 #pragma once
 #include "Activation.h"
 
-#define DATA_OFF(f, n, c, d, h, w) \
-    (ndims == 2) ? (f).off(n, c) \
-        : ((ndims == 3) ? (f).off(n, c, w) \
-            : ((ndims == 4) ? (f).off(n, c, h, w) \
-            ; (f).off(n, c, d, h, w)))
-
 namespace dnn
 {
 	class BatchNormActivation final : public Layer
@@ -40,7 +34,7 @@ namespace dnn
 		FloatVector Variance;
 		FloatVector RunningVariance;
 		FloatVector InvStdDev;
-		FloatArray InputNeurons;
+        FloatArray InputNeurons;
 
 		BatchNormActivation(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const Activations activation, const std::vector<Layer*>& inputs, const bool scaling = true, const Float alpha = Float(0), const Float beta = Float(0), const Float momentum = Float(0.99), const Float eps = Float(1e-04), const bool hasBias = true) :
 			Layer(device, format, name, LayerTypes::BatchNormActivation, inputs[0]->C, inputs[0]->C, inputs[0]->C, inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs, hasBias, scaling),
@@ -56,7 +50,7 @@ namespace dnn
 			Variance(FloatVector(PaddedC, Float(1))),
 			RunningVariance(FloatVector(PaddedC, Float(1))),
 			InvStdDev(FloatVector(PaddedC)),
-			InputNeurons(FloatArray()),
+            InputNeurons(FloatArray()),
 			flags(static_cast<dnnl::normalization_flags>(0U)),
 			inference(false),
 			reorderFwdSrc(false),
@@ -118,12 +112,11 @@ namespace dnn
 			return 1; 
 		}
 
-		void SetBatchSize(const UInt64 batchSize) final override
+        void SetBatchSize(const UInt64 batchSize) final override
 		{
 			Layer::SetBatchSize(batchSize);
 
-			if constexpr (TestBatchNormalization || ReferenceBatchNormalization)
-				InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
+			InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
 		}
 
 		void InitializeDescriptors(const UInt64 batchSize) final override
@@ -149,41 +142,6 @@ namespace dnn
 				DstMemDesc = std::make_unique<dnnl::memory::desc>(dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(C), dnnl::memory::dim(H), dnnl::memory::dim(W) }), dnnl::memory::data_type::f32, ChosenFormat));
 				DiffDstMemDesc = std::make_unique<dnnl::memory::desc>(dnnl::memory::desc(dnnl::memory::dims({ dnnl::memory::dim(batchSize), dnnl::memory::dim(C), dnnl::memory::dim(H), dnnl::memory::dim(W) }), dnnl::memory::data_type::f32, ChosenFormat));
 			}
-			
-			if constexpr (Reference || TestBatchNormalization || ReferenceBatchNormalization)
-			{
-				if (inference)
-					flags = Scaling ?
-						dnnl::normalization_flags::use_global_stats | dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift
-						: dnnl::normalization_flags::use_global_stats;
-				else
-					flags = Scaling ?
-						dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift
-						: static_cast<dnnl::normalization_flags>(0U);
-
-				fwdDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, inference ? dnnl::prop_kind::forward_inference : dnnl::prop_kind::forward_training, *DstMemDesc, *DstMemDesc, Eps, flags));
-
-				reorderFwdSrc = fwdDesc->src_desc() != *InputLayer->DstMemDesc;
-
-#ifdef DNN_CACHE_PRIMITIVES
-				fwd = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*fwdDesc));
-#endif
-				if (!inference)
-				{
-					bwdDesc = std::make_unique<dnnl::batch_normalization_backward::primitive_desc>(dnnl::batch_normalization_backward::primitive_desc(Device.engine, Scaling ? dnnl::prop_kind::backward : dnnl::prop_kind::backward_data, *DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc, *DstMemDesc, Eps, flags, *fwdDesc));
-
-					reorderBwdSrc = bwdDesc->src_desc() != *InputLayer->DstMemDesc;
-					reorderBwdDiffSrc = bwdDesc->diff_src_desc() != *InputLayerBwd->DiffDstMemDesc;
-					reorderBwdDiffDst = bwdDesc->diff_dst_desc() != (!InplaceBwd ? *DiffDstMemDesc : *InputLayerBwd->DiffDstMemDesc);
-
-					bwdAddDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc));
-
-#ifdef DNN_CACHE_PRIMITIVES
-					bwd = std::make_unique<dnnl::batch_normalization_backward>(dnnl::batch_normalization_backward(*bwdDesc));
-					bwdAdd = std::make_unique<dnnl::binary>(dnnl::binary(*bwdAddDesc));
-#endif
-				}
-			}
 		}
 
 		bool Lockable() const final override
@@ -197,453 +155,168 @@ namespace dnn
 			//const auto ndims = GetMemoryNDims(fwdDesc->src_desc());
 			//src[DATA_OFF(data_d, n, c, d, h, w)]);
 
-			if constexpr (ReferenceBatchNormalization && !TestBatchNormalization)
-				ForwardPropRef(batchSize, training);
-			else
+			const auto strideH = W * VectorSize;
+			const auto plain = IsPlainFormat();
+			const auto padded = C == PaddedC;
+			const auto part = padded ? PaddedC : (PaddedC - VectorSize);
+
+			if (!training)
 			{
-				const auto strideH = W * VectorSize;
-				const auto plain = IsPlainFormat();
-				const auto padded = C == PaddedC;
-				const auto part = padded ? PaddedC : (PaddedC - VectorSize);
+				const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdInferenceWeight);
 
-				if (!training)
-				{
-					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdInferenceWeight);
-
-					if (plain) // nchw
-					{
-						const auto partialHW = GetVectorPart(HW());
-
-						for_i(C, threads, [=](UInt64 c)
-						{
-							const auto invStddev = Float(1) / std::sqrt(RunningVariance[c] + Eps);
-							const auto weightedInvStdDev = Scaling ? (Weights[c] * invStddev) : invStddev;
-							const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
-
-							for (auto n = 0ull; n < batchSize; n++)
-							{
-								const auto start = c * HW() + (n * CDHW());
-								const auto part = start + partialHW;
-								for (auto hw = start; hw < part; hw += VectorSize)
-									Func.fVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - RunningMean[c]) * weightedInvStdDev + biases, Alpha, Beta).store_a(&Neurons[hw]);
-								for (auto hw = part; hw < start + HW(); hw++)
-									Neurons[hw] = Func.f((InputLayer->Neurons[hw] - RunningMean[c]) * weightedInvStdDev + biases, Alpha, Beta );
-							}
-						});
-					}
-					else
-					{
-
-						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
-						{
-							//const auto overflow = ((!padded) && (c >= (part / VectorSize)));
-							//const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
-
-							const auto channelOffset = c * VectorSize;
-							const auto mapOffset = channelOffset * HW();
-
-							const auto runningMean = VecFloat().load_a(&RunningMean[channelOffset]);
-							const auto invStddev = (VecFloat(1) / sqrt(VecFloat().load_a(&RunningVariance[channelOffset]) + Eps));
-							const auto weightedInvStdDev = Scaling ? (VecFloat().load_a(&Weights[channelOffset]) * invStddev) : invStddev;
-							const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]) : VecFloat(0);
-
-							for (auto n = 0ull; n < batchSize; n++)
-							{
-								const auto offsetC = n * PaddedCDHW() + mapOffset;
-								for (auto h = 0ull; h < H; h++)
-								{
-									const auto offsetH = offsetC + h * strideH;
-									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-										Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]) - runningMean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
-								}
-							}
-						});
-					}
-				}
-				else
-				{
-					const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdTrainingWeight);
-
-					if (plain)
-					{
-						const auto partialHW = GetVectorPart(HW());
-
-						for_i(C, threads, [=](UInt64 c)
-						{
-							auto mean = Float(0);
-							auto variance = Float(0);
-							auto unbiasedVariance = Float(0);
-						
-							auto vecMean = VecFloat(0);
-							auto vecVariance = VecFloat(0);
-							auto correction0 = VecFloat(0);
-							auto correction1 = VecFloat(0);
-							auto correction0Float = Float(0);
-							auto correction1Float = Float(0);
-
-							if constexpr (SingleMeanVariancePass)
-							{
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto start = c * HW() + (n * CDHW());
-									const auto part = start + partialHW;
-									for (auto hw = start; hw < part; hw += VectorSize)
-									{
-										KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[hw]), vecMean, correction0);
-										KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[hw])), vecVariance, correction1);
-									}
-									const auto end = start + HW();
-									for (auto hw = part; hw < end; hw++)
-									{
-										KahanSum<Float>(InputLayer->Neurons[hw], mean, correction0Float);
-										KahanSum<Float>(Square(InputLayer->Neurons[hw]), variance, correction1Float);
-									}
-								}
-
-								mean += horizontal_add(vecMean);
-								mean /= Float(batchSize * HW());
-								Mean[c] = mean;
-
-								variance += horizontal_add(vecVariance);
-								unbiasedVariance = std::max(Float(0), (variance / Float(batchSize * HW() - 1)) - Square<Float>(mean));
-								variance /= Float(batchSize * HW());
-								variance -= Square<Float>(mean);
-								variance = std::max(Float(0), variance);
-								Variance[c] = variance;
-							}
-							else
-							{
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto start = c * HW() + (n * CDHW());
-									const auto part = start + partialHW;
-									for (auto hw = start; hw < part; hw += VectorSize)
-										KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[hw]), vecMean, correction0);
-									const auto end = start + HW();
-									for (auto hw = part; hw < end; hw++)
-										KahanSum<Float>(InputLayer->Neurons[hw], mean, correction0Float);
-								}
-
-								mean += horizontal_add(vecMean);
-								mean /= Float(batchSize * HW());
-								Mean[c] = mean;
-
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto start = c * HW() + (n * CDHW());
-									const auto part = start + partialHW;
-									for (auto hw = start; hw < part; hw += VectorSize)
-										KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[hw]) - mean), vecVariance, correction1);
-									const auto end = start + HW();
-									for (auto hw = part; hw < end; hw++)
-										KahanSum<Float>(Square(InputLayer->Neurons[hw] - mean), variance, correction1Float);
-								}
-
-								variance += horizontal_add(vecVariance);
-								unbiasedVariance = std::max(Float(0), variance / Float(batchSize * HW() - 1));
-								variance /= Float(batchSize * HW());
-								variance = std::max(Float(0), variance);
-								Variance[c] = variance;
-							}
-
-							RunningMean[c] = RunningMean[c] * Momentum + OneMinusMomentum * mean;
-							RunningVariance[c] = RunningVariance[c] * Momentum + OneMinusMomentum * unbiasedVariance;
-
-							const auto invStddev = Float(1) / std::sqrt(variance + Eps);
-							const auto weightedInvStdDev = Scaling ? (Weights[c] * invStddev) : invStddev;
-							const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
-
-							InvStdDev[c] = invStddev;
-
-							if (InplaceBwd)
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto start = c * HW() + (n * CDHW());
-									const auto part = start + partialHW;
-									for (auto hw = start; hw < part; hw += VectorSize)
-										Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta).store_a(&Neurons[hw]);
-
-									for (auto hw = part; hw < start + HW(); hw++)
-										Neurons[hw] = Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
-								}
-							else
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto start = c * HW() + (n * CDHW());
-									const auto part = start + partialHW;
-									for (auto hw = start; hw < part; hw += VectorSize)
-									{
-										Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta).store_a(&Neurons[hw]);
-	#ifndef DNN_LEAN
-										VecZero.store_nt(&NeuronsD1[hw]);
-	#endif
-									}
-									for (auto hw = part; hw < start + HW(); hw++)
-									{
-										Neurons[hw] = Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
-	#ifndef DNN_LEAN
-										NeuronsD1[hw] = Float(0);
-	#endif
-									}
-								}
-						});
-					}
-					else
-					{
-
-						for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
-						{		
-							const auto overflow = ((!padded) && (c >= (part / VectorSize)));
-							const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
-
-							const auto channelOffset = c * VectorSize;
-							const auto mapOffset = channelOffset * HW();
-
-							auto mean = VecFloat(0);
-							auto variance = VecFloat(0);
-							auto unbiasedVariance = VecFloat(0);
-
-							if constexpr (SingleMeanVariancePass)
-							{
-								auto correction0 = VecFloat(0);
-								auto correction1 = VecFloat(0);
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto offsetC = n * PaddedCDHW() + mapOffset;
-									for (auto h = 0ull; h < H; h++)
-									{
-										const auto offsetH = offsetC + h * strideH;
-										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-										{
-											KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[w]), mean, correction0);
-											KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[w])), variance, correction1);
-										}
-									}
-								}
-
-								mean /= Float(batchSize * HW());
-								mean.store_a(&Mean[channelOffset]);
-								
-								unbiasedVariance = max(VecFloat(0), (variance / Float(batchSize * HW() - 1)) - square(mean));
-								variance /= Float(batchSize * HW());
-								variance -= square(mean);
-
-								mean = mean.cutoff(cutoff);
-								unbiasedVariance = unbiasedVariance.cutoff(cutoff);
-								variance = variance.cutoff(cutoff);
-							}
-							else
-							{
-								auto correction0 = VecFloat(0);
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto offsetC = n * PaddedCDHW() + mapOffset;
-									for (auto h = 0ull; h < H; h++)
-									{
-										const auto offsetH = offsetC + h * strideH;
-										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-											KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[w]), mean, correction0);
-									}
-								}
-
-								mean /= Float(batchSize * HW());
-								mean.store_a(&Mean[channelOffset]);
-
-								auto correction1 = VecFloat(0);
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto offsetC = n * PaddedCDHW() + mapOffset;
-									for (auto h = 0ull; h < H; h++)
-									{
-										const auto offsetH = offsetC + h * strideH;
-										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-											KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[w]) - mean), variance, correction1);
-									}
-								}
-
-								unbiasedVariance = max(VecFloat(0), (variance / Float(batchSize * HW() - 1)));
-								variance /= Float(batchSize * HW());
-
-								mean = mean.cutoff(cutoff);
-								unbiasedVariance = unbiasedVariance.cutoff(cutoff);
-								variance = variance.cutoff(cutoff);
-							}
-
-							variance = max(VecFloat(0), variance);
-							variance.store_a(&Variance[channelOffset]);
-							variance = variance.cutoff(cutoff);
-
-							mul_add(VecFloat().load_a(&RunningMean[channelOffset]), Momentum, OneMinusMomentum * mean).store_a(&RunningMean[channelOffset]);
-							mul_add(VecFloat().load_a(&RunningVariance[channelOffset]), Momentum, OneMinusMomentum * unbiasedVariance).store_a(&RunningVariance[channelOffset]);
-
-							const auto invStddev = (VecFloat(Float(1)) / sqrt(variance + Eps)).cutoff(cutoff);
-							const auto weightedInvStdDev = Scaling ? (VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) * invStddev) : invStddev;
-							const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]).cutoff(cutoff) : VecFloat(0);
-
-
-							invStddev.store_a(&InvStdDev[channelOffset]);
-
-							if (InplaceBwd)
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto offsetC = n * PaddedCDHW() + mapOffset;
-									for (auto h = 0ull; h < H; h++)
-									{
-										const auto offsetH = offsetC + h * strideH;
-										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-											Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
-									}
-								}
-							else
-								for (auto n = 0ull; n < batchSize; n++)
-								{
-									const auto offsetC = n * PaddedCDHW() + mapOffset;
-									for (auto h = 0ull; h < H; h++)
-									{
-										const auto offsetH = offsetC + h * strideH;
-										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-										{
-											Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
-#ifndef DNN_LEAN
-											VecZero.store_nt(&NeuronsD1[w]);
-#endif
-										}
-									}
-								}
-						});
-					}
-				}
-			}
-
-			if constexpr (TestBatchNormalization)
-			{
-				auto output = FloatArray();
-				output.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
-				for (auto i = 0ull; i < Neurons.size(); i++)
-					output[i] = Neurons[i];
-				
-				// check has equal neurons
-				ForwardPropRef(batchSize, training);
-
-				const auto margin = Float(0.0005);
-
-				for (auto i = 0ull; i < Neurons.size(); i++)
-				{
-					if (((output[i] - margin) > Neurons[i]) || ((output[i] + margin) < Neurons[i]))
-					{
-						cimg_library::cimg::dialog("BatchNormActivation Sanity Check", (std::string("Forward Check not passed: ") + Name).c_str(), "OK");
-						break;
-					}
-				}
-			}
-		}
-
-        void BackwardProp(const UInt64 batchSize) final override
-		{
-			auto output = FloatArray();
-			if constexpr (TestBatchNormalization)
-			{
-				output.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
-				for (auto i = 0ull; i < InputLayerBwd->NeuronsD1.size(); i++)
-					output[i] = InputLayerBwd->NeuronsD1[i];
-			}
-
-			if constexpr (ReferenceBatchNormalization && !TestBatchNormalization)
-				BackwardPropRef(batchSize);
-			else
-			{
-#ifdef DNN_LEAN
-				ZeroGradient(batchSize);
-#endif // DNN_LEAN
-
-				const auto strideH = W * VectorSize;
-				const auto plain = IsPlainFormat();
-				const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), BwdTrainingWeight);
-				const auto padded = C == PaddedC;
-				const auto part = padded ? PaddedC : (PaddedC - VectorSize);
-				
-				if (plain)
+				if (plain) // nchw
 				{
 					const auto partialHW = GetVectorPart(HW());
 
 					for_i(C, threads, [=](UInt64 c)
 					{
-						const auto weightedInvStdDev = Scaling ? InvStdDev[c] * Weights[c] : InvStdDev[c];
+						const auto invStddev = Float(1) / std::sqrt(RunningVariance[c] + Eps);
+						const auto weightedInvStdDev = Scaling ? (Weights[c] * invStddev) : invStddev;
 						const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
-
-						auto diffGammaFloat = Float(0);
-						auto diffBetaFloat = Float(0);
-						auto diffSrcFloat = Float(0);
-						auto diffGamma = VecFloat(0);
-						auto diffBeta = VecFloat(0);
-						auto diffSrc = VecFloat(0);
-						auto inputNeurons = VecFloat(0);
-						const FloatArray& layerD1 = InplaceBwd ? InputLayerBwd->NeuronsD1 : NeuronsD1;
-						auto correction0Float = Float(0);
-						auto correction1Float = Float(0);
-						auto correction0 = VecFloat(0);
-						auto correction1 = VecFloat(0);
 
 						for (auto n = 0ull; n < batchSize; n++)
 						{
 							const auto start = c * HW() + (n * CDHW());
 							const auto part = start + partialHW;
 							for (auto hw = start; hw < part; hw += VectorSize)
-							{
-								inputNeurons.load_a(&InputLayer->Neurons[hw]);
-								inputNeurons -= Mean[c];
-								diffSrc = Func.dfVec(inputNeurons * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
-								KahanSum<VecFloat>(diffSrc * inputNeurons, diffGamma, correction0);
-								KahanSum<VecFloat>(diffSrc, diffBeta, correction1);
-							}
+								Func.fVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - RunningMean[c]) * weightedInvStdDev + biases, Alpha, Beta).store_a(&Neurons[hw]);
 							for (auto hw = part; hw < start + HW(); hw++)
+								Neurons[hw] = Func.f((InputLayer->Neurons[hw] - RunningMean[c]) * weightedInvStdDev + biases, Alpha, Beta );
+						}
+					});
+				}
+				else
+				{
+					for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
+					{
+						//const auto overflow = ((!padded) && (c >= (part / VectorSize)));
+						//const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
+						const auto channelOffset = c * VectorSize;
+						const auto mapOffset = channelOffset * HW();
+
+						const auto runningMean = VecFloat().load_a(&RunningMean[channelOffset]);
+						const auto invStddev = (VecFloat(1) / sqrt(VecFloat().load_a(&RunningVariance[channelOffset]) + Eps));
+						const auto weightedInvStdDev = Scaling ? (VecFloat().load_a(&Weights[channelOffset]) * invStddev) : invStddev;
+						const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]) : VecFloat(0);
+
+						for (auto n = 0ull; n < batchSize; n++)
+						{
+							const auto offsetC = n * PaddedCDHW() + mapOffset;
+							for (auto h = 0ull; h < H; h++)
 							{
-								diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
-								KahanSum<Float>(diffSrcFloat * (InputLayer->Neurons[hw] - Mean[c]), diffGammaFloat, correction0Float);
-								KahanSum<Float>(diffSrcFloat, diffBetaFloat, correction1Float);
+								const auto offsetH = offsetC + h * strideH;
+								for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+									Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]) - runningMean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
 							}
 						}
-								
-						diffGammaFloat += horizontal_add(diffGamma);
-						diffGammaFloat *= InvStdDev[c];
-						diffBetaFloat += horizontal_add(diffBeta);
+					});
+				}
+			}
+			else
+			{
+				const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), FwdTrainingWeight);
 
-						if (Scaling)
+                if (plain)
+				{
+					const auto partialHW = GetVectorPart(HW());
+
+					for_i(C, threads, [=](UInt64 c)
+					{
+						auto mean = Float(0);
+						auto variance = Float(0);
+						auto unbiasedVariance = Float(0);
+						
+						auto vecMean = VecFloat(0);
+						auto vecVariance = VecFloat(0);
+						auto correction0 = VecFloat(0);
+						auto correction1 = VecFloat(0);
+						auto correction0Float = Float(0);
+						auto correction1Float = Float(0);
+
+						if constexpr (SingleMeanVariancePass)
 						{
-							WeightsD1[c] += diffGammaFloat;
-							BiasesD1[c] += diffBetaFloat;
-						}
-
-						diffGammaFloat *= InvStdDev[c] / Float(batchSize * HW());
-						diffBetaFloat /= Float(batchSize * HW());
-
-						const auto gamma = Scaling ? Weights[c] * InvStdDev[c] : InvStdDev[c];
-						if (InplaceBwd)
 							for (auto n = 0ull; n < batchSize; n++)
 							{
 								const auto start = c * HW() + (n * CDHW());
 								const auto part = start + partialHW;
 								for (auto hw = start; hw < part; hw += VectorSize)
 								{
-									diffSrc = Func.dfVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c]) * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
-
-									// if not using global stats!
-									diffSrc -= mul_add(VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c], diffGammaFloat, diffBetaFloat);
-
-									//diffSrc *= gamma;
-									mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[hw]);
+									KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[hw]), vecMean, correction0);
+									KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[hw])), vecVariance, correction1);
 								}
-								for (auto hw = part; hw < start + HW(); hw++)
+								const auto end = start + HW();
+								for (auto hw = part; hw < end; hw++)
 								{
-
-									diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
-
-									// if not using global stats!
-									diffSrcFloat -= (InputLayer->Neurons[hw] - Mean[c]) * diffGammaFloat + diffBetaFloat;
-
-									//diffSrc *= gamma;
-									InputLayerBwd->NeuronsD1[hw] = diffSrcFloat * gamma;
+									KahanSum<Float>(InputLayer->Neurons[hw], mean, correction0Float);
+									KahanSum<Float>(Square(InputLayer->Neurons[hw]), variance, correction1Float);
 								}
+							}
+
+                            mean += horizontal_add(vecMean);
+							mean /= Float(batchSize * HW());
+							Mean[c] = mean;
+
+							variance += horizontal_add(vecVariance);
+							unbiasedVariance = std::max(Float(0), (variance / Float(batchSize * HW() - 1)) - Square<Float>(mean));
+							variance /= Float(batchSize * HW());
+							variance -= Square<Float>(mean);
+							variance = std::max(Float(0), variance);
+							Variance[c] = variance;
+						}
+						else
+						{
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto start = c * HW() + (n * CDHW());
+								const auto part = start + partialHW;
+								for (auto hw = start; hw < part; hw += VectorSize)
+									KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[hw]), vecMean, correction0);
+								const auto end = start + HW();
+								for (auto hw = part; hw < end; hw++)
+									KahanSum<Float>(InputLayer->Neurons[hw], mean, correction0Float);
+							}
+
+							mean += horizontal_add(vecMean);
+							mean /= Float(batchSize * HW());
+							Mean[c] = mean;
+
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto start = c * HW() + (n * CDHW());
+								const auto part = start + partialHW;
+								for (auto hw = start; hw < part; hw += VectorSize)
+									KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[hw]) - mean), vecVariance, correction1);
+								const auto end = start + HW();
+								for (auto hw = part; hw < end; hw++)
+									KahanSum<Float>(Square(InputLayer->Neurons[hw] - mean), variance, correction1Float);
+							}
+
+							variance += horizontal_add(vecVariance);
+							unbiasedVariance = std::max(Float(0), variance / Float(batchSize * HW() - 1));
+							variance /= Float(batchSize * HW());
+							variance = std::max(Float(0), variance);
+							Variance[c] = variance;
+						}
+
+						RunningMean[c] = RunningMean[c] * Momentum + OneMinusMomentum * mean;
+						RunningVariance[c] = RunningVariance[c] * Momentum + OneMinusMomentum * unbiasedVariance;
+
+						const auto invStddev = Float(1) / std::sqrt(variance + Eps);
+						const auto weightedInvStdDev = Scaling ? (Weights[c] * invStddev) : invStddev;
+						const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
+
+						InvStdDev[c] = invStddev;
+
+						if (InplaceBwd)
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto start = c * HW() + (n * CDHW());
+								const auto part = start + partialHW;
+								for (auto hw = start; hw < part; hw += VectorSize)
+									Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta).store_a(&Neurons[hw]);
+
+								for (auto hw = part; hw < start + HW(); hw++)
+									Neurons[hw] = Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
 							}
 						else
 							for (auto n = 0ull; n < batchSize; n++)
@@ -652,50 +325,316 @@ namespace dnn
 								const auto part = start + partialHW;
 								for (auto hw = start; hw < part; hw += VectorSize)
 								{
-									diffSrc = Func.dfVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c]) * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
-
-									// if not using global stats!
-									diffSrc -= mul_add(VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c], diffGammaFloat, diffBetaFloat);
-
-									//diffSrc *= gamma;
-									mul_add(diffSrc, gamma, VecFloat().load_a(&InputLayerBwd->NeuronsD1[hw])).store_a(&InputLayerBwd->NeuronsD1[hw]);
+									Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta).store_a(&Neurons[hw]);
+	#ifndef DNN_LEAN
+									VecZero.store_nt(&NeuronsD1[hw]);
+	#endif
 								}
 								for (auto hw = part; hw < start + HW(); hw++)
 								{
-									diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
-
-									// if not using global stats!
-									diffSrcFloat -= (InputLayer->Neurons[hw] - Mean[c]) * diffGammaFloat + diffBetaFloat;
-
-									//diffSrc *= gamma;
-									InputLayerBwd->NeuronsD1[hw] += diffSrcFloat * gamma;
+									Neurons[hw] = Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
+	#ifndef DNN_LEAN
+									NeuronsD1[hw] = Float(0);
+	#endif
 								}
 							}
 					});
 				}
 				else
 				{
-
 					for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
-					{
+					{		
 						const auto overflow = ((!padded) && (c >= (part / VectorSize)));
 						const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
 
-						const auto channelOffset = c * VectorSize;
+                        const auto channelOffset = c * VectorSize;
 						const auto mapOffset = channelOffset * HW();
 
-						const auto mean = VecFloat().load_a(&Mean[channelOffset]).cutoff(cutoff);
-						const auto invStdDev = VecFloat().load_a(&InvStdDev[channelOffset]).cutoff(cutoff);
-						const auto weightedInvStdDev = Scaling ? invStdDev * VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) : invStdDev;
-						const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]).cutoff(cutoff) : VecFloat(0);
-						auto diffGamma = VecFloat(0);
-						auto diffBeta = VecFloat(0);
-						auto diffSrc = VecFloat(0);
-						auto inputNeurons = VecFloat(0);
-						const FloatArray& layerD1 = InplaceBwd ? InputLayerBwd->NeuronsD1 : NeuronsD1;
-						auto correction0 = VecFloat(0);
-						auto correction1 = VecFloat(0);
+						auto mean = VecFloat(0);
+						auto variance = VecFloat(0);
+						auto unbiasedVariance = VecFloat(0);
 
+						if constexpr (SingleMeanVariancePass)
+						{
+							auto correction0 = VecFloat(0);
+							auto correction1 = VecFloat(0);
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto offsetC = n * PaddedCDHW() + mapOffset;
+								for (auto h = 0ull; h < H; h++)
+								{
+									const auto offsetH = offsetC + h * strideH;
+									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+									{
+										KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[w]), mean, correction0);
+										KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[w])), variance, correction1);
+									}
+								}
+							}
+
+							mean /= Float(batchSize * HW());
+							mean.store_a(&Mean[channelOffset]);
+								
+							unbiasedVariance = max(VecFloat(0), (variance / Float(batchSize * HW() - 1)) - square(mean));
+							variance /= Float(batchSize * HW());
+							variance -= square(mean);
+
+							mean = mean.cutoff(cutoff);
+							unbiasedVariance = unbiasedVariance.cutoff(cutoff);
+							variance = variance.cutoff(cutoff);
+						}
+						else
+						{
+							auto correction0 = VecFloat(0);
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto offsetC = n * PaddedCDHW() + mapOffset;
+								for (auto h = 0ull; h < H; h++)
+								{
+									const auto offsetH = offsetC + h * strideH;
+									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+										KahanSum<VecFloat>(VecFloat().load_a(&InputLayer->Neurons[w]), mean, correction0);
+								}
+							}
+
+							mean /= Float(batchSize * HW());
+							mean.store_a(&Mean[channelOffset]);
+
+							auto correction1 = VecFloat(0);
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto offsetC = n * PaddedCDHW() + mapOffset;
+								for (auto h = 0ull; h < H; h++)
+								{
+									const auto offsetH = offsetC + h * strideH;
+									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+										KahanSum<VecFloat>(square(VecFloat().load_a(&InputLayer->Neurons[w]) - mean), variance, correction1);
+								}
+							}
+
+							unbiasedVariance = max(VecFloat(0), (variance / Float(batchSize * HW() - 1)));
+							variance /= Float(batchSize * HW());
+
+							mean = mean.cutoff(cutoff);
+							unbiasedVariance = unbiasedVariance.cutoff(cutoff);
+							variance = variance.cutoff(cutoff);
+						}
+
+						variance = max(VecFloat(0), variance);
+						variance.store_a(&Variance[channelOffset]);
+						variance = variance.cutoff(cutoff);
+
+						mul_add(VecFloat().load_a(&RunningMean[channelOffset]), Momentum, OneMinusMomentum * mean).store_a(&RunningMean[channelOffset]);
+						mul_add(VecFloat().load_a(&RunningVariance[channelOffset]), Momentum, OneMinusMomentum * unbiasedVariance).store_a(&RunningVariance[channelOffset]);
+
+						const auto invStddev = (VecFloat(Float(1)) / sqrt(variance + Eps)).cutoff(cutoff);
+						const auto weightedInvStdDev = Scaling ? (VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) * invStddev) : invStddev;
+						const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]).cutoff(cutoff) : VecFloat(0);
+
+						invStddev.store_a(&InvStdDev[channelOffset]);
+
+						if (InplaceBwd)
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto offsetC = n * PaddedCDHW() + mapOffset;
+								for (auto h = 0ull; h < H; h++)
+								{
+									const auto offsetH = offsetC + h * strideH;
+									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+										Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
+								}
+							}
+						else
+							for (auto n = 0ull; n < batchSize; n++)
+							{
+								const auto offsetC = n * PaddedCDHW() + mapOffset;
+								for (auto h = 0ull; h < H; h++)
+								{
+									const auto offsetH = offsetC + h * strideH;
+									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+									{
+										Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta).store_a(&Neurons[w]);
+#ifndef DNN_LEAN
+										VecZero.store_nt(&NeuronsD1[w]);
+#endif
+									}
+								}
+							}
+					});
+				}
+			}
+		}
+
+        void BackwardProp(const UInt64 batchSize) final override
+		{
+#ifdef DNN_LEAN
+			ZeroGradient(batchSize);
+#endif // DNN_LEAN
+
+			const auto strideH = W * VectorSize;
+			const auto plain = IsPlainFormat();
+			const auto threads = GetThreads(plain ? C : PaddedC / VectorSize, batchSize * HW() * (plain ? 1ull : VectorSize), BwdTrainingWeight);
+			const auto padded = C == PaddedC;
+			const auto part = padded ? PaddedC : (PaddedC - VectorSize);
+
+			if (plain)
+			{
+				const auto partialHW = GetVectorPart(HW());
+
+				for_i(C, threads, [=](UInt64 c)
+				{
+		    		const auto weightedInvStdDev = Scaling ? InvStdDev[c] * Weights[c] : InvStdDev[c];
+					const auto biases = Scaling && HasBias ? Biases[c] : Float(0);
+
+					auto diffGammaFloat = Float(0);
+					auto diffBetaFloat = Float(0);
+					auto diffSrcFloat = Float(0);
+					auto diffGamma = VecFloat(0);
+					auto diffBeta = VecFloat(0);
+					auto diffSrc = VecFloat(0);
+					auto inputNeurons = VecFloat(0);
+					const FloatArray& layerD1 = InplaceBwd ? InputLayerBwd->NeuronsD1 : NeuronsD1;
+					auto correction0Float = Float(0);
+					auto correction1Float = Float(0);
+					auto correction0 = VecFloat(0);
+					auto correction1 = VecFloat(0);
+
+					for (auto n = 0ull; n < batchSize; n++)
+					{
+						const auto start = c * HW() + (n * CDHW());
+						const auto part = start + partialHW;
+						for (auto hw = start; hw < part; hw += VectorSize)
+						{
+							inputNeurons.load_a(&InputLayer->Neurons[hw]);
+							inputNeurons -= Mean[c];
+							diffSrc = Func.dfVec(inputNeurons * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
+							KahanSum<VecFloat>(diffSrc * inputNeurons, diffGamma, correction0);
+							KahanSum<VecFloat>(diffSrc, diffBeta, correction1);
+						}
+						for (auto hw = part; hw < start + HW(); hw++)
+						{
+							diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
+							KahanSum<Float>(diffSrcFloat * (InputLayer->Neurons[hw] - Mean[c]), diffGammaFloat, correction0Float);
+							KahanSum<Float>(diffSrcFloat, diffBetaFloat, correction1Float);
+						}
+					}
+
+					diffGammaFloat += horizontal_add(diffGamma);
+					diffGammaFloat *= InvStdDev[c];
+					diffBetaFloat += horizontal_add(diffBeta);
+
+					if (Scaling)
+					{
+						WeightsD1[c] += diffGammaFloat;
+						BiasesD1[c] += diffBetaFloat;
+					}
+
+					diffGammaFloat *= InvStdDev[c] / Float(batchSize * HW());
+					diffBetaFloat /= Float(batchSize * HW());
+
+					const auto gamma = Scaling ? Weights[c] * InvStdDev[c] : InvStdDev[c];
+					if (InplaceBwd)
+						for (auto n = 0ull; n < batchSize; n++)
+						{
+							const auto start = c * HW() + (n * CDHW());
+							const auto part = start + partialHW;
+							for (auto hw = start; hw < part; hw += VectorSize)
+							{
+								diffSrc = Func.dfVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c]) * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
+
+								// if not using global stats!
+								diffSrc -= mul_add(VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c], diffGammaFloat, diffBetaFloat);
+
+								//diffSrc *= gamma;
+								mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[hw]);
+							}
+							for (auto hw = part; hw < start + HW(); hw++)
+							{
+								diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
+								// if not using global stats!
+								diffSrcFloat -= (InputLayer->Neurons[hw] - Mean[c]) * diffGammaFloat + diffBetaFloat;
+								//diffSrc *= gamma;
+								InputLayerBwd->NeuronsD1[hw] = diffSrcFloat * gamma;
+							}
+						}
+					else
+						for (auto n = 0ull; n < batchSize; n++)
+						{
+							const auto start = c * HW() + (n * CDHW());
+							const auto part = start + partialHW;
+							for (auto hw = start; hw < part; hw += VectorSize)
+							{
+								diffSrc = Func.dfVec((VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c]) * weightedInvStdDev + biases, Alpha, Beta) * VecFloat().load_a(&layerD1[hw]);
+								// if not using global stats!
+								diffSrc -= mul_add(VecFloat().load_a(&InputLayer->Neurons[hw]) - Mean[c], diffGammaFloat, diffBetaFloat);
+								//diffSrc *= gamma;
+								mul_add(diffSrc, gamma, VecFloat().load_a(&InputLayerBwd->NeuronsD1[hw])).store_a(&InputLayerBwd->NeuronsD1[hw]);
+							}
+							for (auto hw = part; hw < start + HW(); hw++)
+							{
+								diffSrcFloat = Func.df(((InputLayer->Neurons[hw] - Mean[c]) * weightedInvStdDev) + biases, Alpha, Beta) * layerD1[hw];
+								// if not using global stats!
+								diffSrcFloat -= (InputLayer->Neurons[hw] - Mean[c]) * diffGammaFloat + diffBetaFloat;
+								//diffSrc *= gamma;
+								InputLayerBwd->NeuronsD1[hw] += diffSrcFloat * gamma;
+							}
+						}
+				});
+			}
+			else
+			{
+				for_i(PaddedC / VectorSize, threads, [=](UInt64 c)
+				{
+					const auto overflow = ((!padded) && (c >= (part / VectorSize)));
+					const auto cutoff = overflow ? int(VectorSize - (PaddedC - C)) : int(VectorSize);
+
+					const auto channelOffset = c * VectorSize;
+					const auto mapOffset = channelOffset * HW();
+
+					const auto mean = VecFloat().load_a(&Mean[channelOffset]).cutoff(cutoff);
+					const auto invStdDev = VecFloat().load_a(&InvStdDev[channelOffset]).cutoff(cutoff);
+					const auto weightedInvStdDev = Scaling ? invStdDev * VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) : invStdDev;
+					const auto biases = Scaling && HasBias ? VecFloat().load_a(&Biases[channelOffset]).cutoff(cutoff) : VecFloat(0);
+					auto diffGamma = VecFloat(0);
+					auto diffBeta = VecFloat(0);
+					auto diffSrc = VecFloat(0);
+                    auto inputNeurons = VecFloat(0);
+					const FloatArray& layerD1 = InplaceBwd ? InputLayerBwd->NeuronsD1 : NeuronsD1;
+					auto correction0 = VecFloat(0);
+					auto correction1 = VecFloat(0);
+
+					for (auto n = 0ull; n < batchSize; n++)
+					{
+						const auto offsetC = n * PaddedCDHW() + mapOffset;
+						for (auto h = 0ull; h < H; h++)
+						{
+							const auto offsetH = offsetC + h * strideH;
+							for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+							{
+								inputNeurons.load_a(&InputLayer->Neurons[w]);
+								inputNeurons -= mean;
+								inputNeurons = inputNeurons.cutoff(cutoff);
+								diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
+								KahanSum<VecFloat>(diffSrc * inputNeurons, diffGamma, correction0);
+								KahanSum<VecFloat>(diffSrc, diffBeta, correction1);
+							}
+						}
+					}
+
+					diffGamma *= invStdDev;
+
+					if (Scaling)
+					{
+						(VecFloat().load_a(&WeightsD1[channelOffset]) + diffGamma).store_a(&WeightsD1[channelOffset]);
+						(VecFloat().load_a(&BiasesD1[channelOffset]) + diffBeta).store_a(&BiasesD1[channelOffset]);
+					}
+
+					diffGamma *= invStdDev / Float(batchSize * HW());
+					diffBeta /= Float(batchSize * HW());
+
+					const auto gamma = Scaling ? VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) * invStdDev : invStdDev;
+
+					if (InplaceBwd)
 						for (auto n = 0ull; n < batchSize; n++)
 						{
 							const auto offsetC = n * PaddedCDHW() + mapOffset;
@@ -707,107 +646,68 @@ namespace dnn
 									inputNeurons.load_a(&InputLayer->Neurons[w]);
 									inputNeurons -= mean;
 									inputNeurons = inputNeurons.cutoff(cutoff);
-									diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
-									KahanSum<VecFloat>(diffSrc * inputNeurons, diffGamma, correction0);
-									KahanSum<VecFloat>(diffSrc, diffBeta, correction1);
+
+                                    diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
+
+									// if not using global stats!
+									diffSrc -= mul_add(inputNeurons, diffGamma, diffBeta);
+
+									//diffSrc *= gamma;
+									mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[w]);
 								}
 							}
 						}
-
-						diffGamma *= invStdDev;
-
-						if (Scaling)
+					else
+						for (auto n = 0ull; n < batchSize; n++)
 						{
-							(VecFloat().load_a(&WeightsD1[channelOffset]) + diffGamma).store_a(&WeightsD1[channelOffset]);
-							(VecFloat().load_a(&BiasesD1[channelOffset]) + diffBeta).store_a(&BiasesD1[channelOffset]);
+							const auto offsetC = n * PaddedCDHW() + mapOffset;
+							for (auto h = 0ull; h < H; h++)
+							{
+								const auto offsetH = offsetC + h * strideH;
+
+								for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
+								{
+									inputNeurons.load_a(&InputLayer->Neurons[w]);
+									inputNeurons -= mean;
+									inputNeurons = inputNeurons.cutoff(cutoff);
+
+									diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
+
+									// if not using global stats!
+									diffSrc -= mul_add(inputNeurons, diffGamma, diffBeta);
+
+									//diffSrc *= gamma;
+									mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[w]);
+								}
+							}
 						}
+                });
+            }
 
-						diffGamma *= invStdDev / Float(batchSize * HW());
-						diffBeta /= Float(batchSize * HW());
-
-						const auto gamma = Scaling ? VecFloat().load_a(&Weights[channelOffset]).cutoff(cutoff) * invStdDev : invStdDev;
-
-						if (InplaceBwd)
-							for (auto n = 0ull; n < batchSize; n++)
-							{
-								const auto offsetC = n * PaddedCDHW() + mapOffset;
-								for (auto h = 0ull; h < H; h++)
-								{
-									const auto offsetH = offsetC + h * strideH;
-									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-									{
-										inputNeurons.load_a(&InputLayer->Neurons[w]);
-										inputNeurons -= mean;
-										inputNeurons = inputNeurons.cutoff(cutoff);
-									
-										diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
-
-										// if not using global stats!
-										diffSrc -= mul_add(inputNeurons, diffGamma, diffBeta);
-
-										//diffSrc *= gamma;
-										mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[w]);
-									}
-								}
-							}
-						else
-							for (auto n = 0ull; n < batchSize; n++)
-							{
-								const auto offsetC = n * PaddedCDHW() + mapOffset;
-								for (auto h = 0ull; h < H; h++)
-								{
-									const auto offsetH = offsetC + h * strideH;
-
-									for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
-									{
-										inputNeurons.load_a(&InputLayer->Neurons[w]);
-										inputNeurons -= mean;
-										inputNeurons = inputNeurons.cutoff(cutoff);
-
-										diffSrc = Func.dfVec(mul_add(inputNeurons, weightedInvStdDev, biases), Alpha, Beta) * VecFloat().load_a(&layerD1[w]);
-
-										// if not using global stats!
-										diffSrc -= mul_add(inputNeurons, diffGamma, diffBeta);
-
-										//diffSrc *= gamma;
-										mul_add(diffSrc, gamma, VecFloat(0)).store_a(&InputLayerBwd->NeuronsD1[w]);
-									}
-								}
-							}
-					});
-				}
 #ifdef DNN_LEAN
-				ReleaseGradient();
+			ReleaseGradient();
 #endif // DNN_LEAN	
-			}
-
-			if constexpr (TestBatchNormalization)
-			{
-				for (auto i = 0ull; i < InputLayerBwd->NeuronsD1.size(); i++)
-					std::swap(output[i], InputLayerBwd->NeuronsD1[i]);
-
-				// check has equal neurons
-				BackwardPropRef(batchSize);
-
-				const auto margin = Float(0.0025);
-				
-				for (auto i = 0ull; i < InputLayerBwd->NeuronsD1.size(); i++)
-				{
-					if (((output[i] - margin) > InputLayerBwd->NeuronsD1[i]) || ((output[i] + margin) < InputLayerBwd->NeuronsD1[i]))
-					{
-						auto msg = std::string("");
-						msg += std::to_string(InputLayerBwd->NeuronsD1[i]) + nwl;
-						msg += std::to_string(output[i]) + nwl;;
-
-						cimg_library::cimg::dialog("BatchNormActivation Sanity Check", (std::string("Backward Check not passed: ") + Name + nwl + msg).c_str(), "OK");
-						break;
-					}
-				}
-			}
 		}
 		
 		void ForwardPropRef (const UInt64 batchSize, const bool training)
 		{
+            if (!training)
+				flags = Scaling ?
+					dnnl::normalization_flags::use_global_stats | dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift
+					: dnnl::normalization_flags::use_global_stats;
+			else
+				flags = Scaling ?
+					dnnl::normalization_flags::use_scale | dnnl::normalization_flags::use_shift
+					: static_cast<dnnl::normalization_flags>(0U);
+
+			fwdDesc = std::make_unique<dnnl::batch_normalization_forward::primitive_desc>(dnnl::batch_normalization_forward::primitive_desc(Device.engine, inference ? dnnl::prop_kind::forward_inference : dnnl::prop_kind::forward_training, *DstMemDesc, *DstMemDesc, Eps, flags));
+
+			reorderFwdSrc = fwdDesc->src_desc() != *InputLayer->DstMemDesc;
+
+#ifdef DNN_CACHE_PRIMITIVES
+			fwd = std::make_unique<dnnl::batch_normalization_forward>(dnnl::batch_normalization_forward(*fwdDesc));
+#endif
+
 			if (!training)
 			{
 				if (!inference)
@@ -1177,6 +1077,19 @@ namespace dnn
 #endif
 			}
 
+			bwdDesc = std::make_unique<dnnl::batch_normalization_backward::primitive_desc>(dnnl::batch_normalization_backward::primitive_desc(Device.engine, Scaling ? dnnl::prop_kind::backward : dnnl::prop_kind::backward_data, *DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc, *DstMemDesc, Eps, flags, *fwdDesc));
+
+			reorderBwdSrc = bwdDesc->src_desc() != *InputLayer->DstMemDesc;
+			reorderBwdDiffSrc = bwdDesc->diff_src_desc() != *InputLayerBwd->DiffDstMemDesc;
+			reorderBwdDiffDst = bwdDesc->diff_dst_desc() != (!InplaceBwd ? *DiffDstMemDesc : *InputLayerBwd->DiffDstMemDesc);
+
+			bwdAddDesc = std::make_unique<dnnl::binary::primitive_desc>(dnnl::binary::primitive_desc(Device.engine, dnnl::algorithm::binary_add, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc, *InputLayerBwd->DiffDstMemDesc));
+
+#ifdef DNN_CACHE_PRIMITIVES
+			bwd = std::make_unique<dnnl::batch_normalization_backward>(dnnl::batch_normalization_backward(*bwdDesc));
+			bwdAdd = std::make_unique<dnnl::binary>(dnnl::binary(*bwdAddDesc));
+#endif
+
 			auto memSrc = dnnl::memory(*InputLayer->DstMemDesc, Device.engine, InputLayer->Neurons.data());
 			auto srcMem = reorderBwdSrc ? dnnl::memory(bwdDesc->src_desc(), Device.engine) : memSrc;
 			if (reorderBwdSrc)
@@ -1313,13 +1226,11 @@ namespace dnn
 		{
 			return (2 * C * sizeof(Float)) + Layer::GetWeightsSize(persistOptimizer, optimizer);
 		}
-		
-		UInt64 GetNeuronsSize(const UInt64 batchSize) const override
+
+        UInt64 GetNeuronsSize(const UInt64 batchSize) const override
 		{
-			if constexpr (ReferenceBatchNormalization)
-				return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));
-			else
-				return Layer::GetNeuronsSize(batchSize);
+			return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));
+			//	return Layer::GetNeuronsSize(batchSize);
 		}
 	};
 }

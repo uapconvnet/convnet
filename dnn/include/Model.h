@@ -858,8 +858,8 @@ namespace dnn
 			if (Layers.empty() || DataProv == nullptr || n < 1ull || d < 1ull || h < 1ull || w < 1ull)
 				return false;
 
-			if (!ChangeResolution(n, d, h, w, padD, padH, padW))
-				return false;
+			// if (!ChangeResolution(n, d, h, w, padD, padH, padW))
+			// 	return false;
 
 			// Every call site guards with n == 1 ? 1 : GetThreads(...)
 			// and GetThreads itself returns 1 for range <= 1, so the weights
@@ -1274,7 +1274,7 @@ namespace dnn
                         Layers[i]->LockUpdate.store(false);
                         break;
                     }
-            
+
                 FirstUnlockedLayer.store(Layers.size() - 2);
 				for (auto i = 0ull; i < Layers.size(); i++)
 				{
@@ -1318,7 +1318,7 @@ namespace dnn
 
 			TotalCycles = 1;
 			GotoEpoch = gotoEpoch;
-			
+
 			const auto LR = rate.MaximumRate;
 			const auto Epochs = rate.Epochs;
 
@@ -1681,7 +1681,7 @@ namespace dnn
                 if ((state == States::Training) ? (std::isnan(cost->TrainLoss) || std::isinf(cost->TrainLoss)) : (std::isnan(cost->TestLoss) || std::isinf(cost->TestLoss)))
                     return true;
 			}
-            
+
 			return false;
 		}
 
@@ -1723,7 +1723,7 @@ namespace dnn
 				}
 			}
 		}
-		
+
 		/*
 		void SetBatchSize(const UInt batchSize)
 		{
@@ -1752,11 +1752,11 @@ namespace dnn
 		{
 			return layer.LayerType == LayerTypes::DropPathAdd;
 		}
-		
+
 		auto GetTotalSkipConnections() const
 		{
 			auto totalSkipConnections = 0ull;
-		
+
 			for (const auto& layer : Layers)
 				if (IsSkippable(*layer.get()))
 					for (const auto& l : layer->Outputs)
@@ -1771,7 +1771,7 @@ namespace dnn
 			auto isSkipConnection = false;
 			auto endLayer = std::string("");
 			auto survive = true;
-			
+
 			auto skipConnection = 0ull;
 			for (auto& layer : Layers)
 			{
@@ -1789,7 +1789,7 @@ namespace dnn
 								survivalProb = fixed ? (Float(1) - dropRate) : (Float(1) / (Float(1) - (dropRate * Float(skipConnection) / Float(totalSkipConnections))));
 							else
 								survivalProb = Float(1);
-							
+
 							dropPathAddLayer->SurvivalProbability[inputLayer] = survivalProb;	
 						}
 					}
@@ -1845,7 +1845,7 @@ namespace dnn
 					for (auto input : layer->Inputs)
 						if (input->Name == parentLayer->Name)
 							outputs.push_back(layer.get());
-					
+
 			return outputs;
 		}
 
@@ -1858,7 +1858,7 @@ namespace dnn
 
 			for (auto& layer : Layers)
 				layer->SharesInput = false;
-			
+
 			for (auto& layer : Layers)
 			{
 				layer->Outputs = GetLayerOutputs(layer.get());
@@ -1945,7 +1945,6 @@ namespace dnn
 				Rate = CurrentTrainingRate.MaximumRate;
 				CurrentCycle = CurrentTrainingRate.Cycles;
 
-                
 				if (!ChangeResolution(CurrentTrainingRate.N, CurrentTrainingRate.D, CurrentTrainingRate.H, CurrentTrainingRate.W, CurrentTrainingRate.PadD, CurrentTrainingRate.PadH, CurrentTrainingRate.PadW))
 				{
 					State.store(States::Completed);
@@ -2609,7 +2608,6 @@ namespace dnn
 				if (Dropout != CurrentTrainingRate.Dropout)
 					ChangeDropout(CurrentTrainingRate.Dropout, N);
 
-
 				TrainSamplesFlip = std::vector<Flip>();
 				TestSamplesFlip = std::vector<Flip>();
 				for (auto index = 0ull; index < DataProv->TrainSamplesCount; index++)
@@ -2691,7 +2689,7 @@ namespace dnn
 						cost->TestErrorPercentage = cost->TestErrors / Float(DataProv->TestSamplesCount / 100);
 					}
 				}
-			
+
 				TestLoss = CostLayers[CostIndex]->TestLoss;
 				AvgTestLoss = CostLayers[CostIndex]->AvgTestLoss;
 				TestErrors = CostLayers[CostIndex]->TestErrors;

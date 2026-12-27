@@ -14,7 +14,7 @@ namespace dnn
 #endif
 
 	public:
-	    const UInt64 Groups;
+        const UInt64 Groups;
 		const UInt64 GroupSize;
 
 		Shuffle(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const UInt64 groups) :

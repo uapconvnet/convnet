@@ -295,7 +295,6 @@ namespace dnn
 
 			const auto plain = IsPlainFormat();
 			const auto strideHW = HW() * VectorSize;
-			
 			const auto threads = batchSize == 1ull ? 1ull :GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 			if (EqualChannels(Inputs))

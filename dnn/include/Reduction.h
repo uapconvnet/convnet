@@ -403,12 +403,12 @@ namespace dnn
 							for (auto c = 0ull; c < InputLayerBwd->PaddedC; c += VectorSize)
 							{
 								const auto inputOffset = InputLayerBwd->OffsetPaddedMem(n, c, 0, 0);
-								
+
 								for (auto hw = 0ull; hw < strideHW; hw += VectorSize)
 								{
 									auto inputNeurons = VecFloat().load_a(&InputLayer->Neurons[hw + inputOffset]);
 									auto inputNeuronsD1 = VecFloat().load_a(&InputLayerBwd->NeuronsD1[hw + inputOffset]);
-								
+
 									if_add(inputNeurons == Neurons[hw + outputOffset], inputNeuronsD1, NeuronsD1[hw + outputOffset]).store_a(&InputLayerBwd->NeuronsD1[hw + inputOffset]);
 								}
 							}
@@ -421,11 +421,10 @@ namespace dnn
 				else
 					for_i(batchSize, threads, [=](UInt64 n)
 					{
-						const auto start = n * HW();
-						const auto inStart = n * InputLayerBwd->CDHW();
-						for (auto c = 0ull; c < InputLayerBwd->C; c++)
-							for (auto hw = 0ull; hw < HW(); hw++)
-								InputLayerBwd->NeuronsD1[inStart + (c * HW()) + hw] += (InputLayer->Neurons[inStart + (c * HW()) + hw] == Neurons[start + hw]) ? NeuronsD1[start + hw] : Float(0);
+                        for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							for (auto h = 0ull; h < H; h++)
+								for (auto w = 0ull; w < W; w++)
+									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPlainMem(n, c, h, w)] == Neurons[OffsetPlainMem(n, 0, h, w)] ? NeuronsD1[OffsetPlainMem(n, 0, h, w)] : Float(0));
 					});
 #ifdef DNN_STOCHASTIC
 			}
@@ -464,16 +463,15 @@ namespace dnn
 						for (auto c = 0ull; c < InputLayerBwd->C; c++)
 							for (auto h = 0ull; h < H; h++)
 								for (auto w = 0ull; w < W; w++)
-									InputLayerBwd->NeuronsD1[InputLayer->OffsetPaddedMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPaddedMem(n, c, h, w)] == Neurons[OffsetPaddedMem(n, 0, h, w)] ? NeuronsD1[OffsetPaddedMem(n, 0, h, w)] : Float(0));
+									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPaddedMem(n, c, h, w)] == Neurons[OffsetPaddedMem(n, 0, h, w)] ? NeuronsD1[OffsetPaddedMem(n, 0, h, w)] : Float(0));
 					});
 				else
-					for_i(batchSize, threads, [=](UInt64 n)
+                    for_i(batchSize, threads, [=](UInt64 n)
 					{
-						const auto start = n * HW();
-						const auto inStart = n * InputLayerBwd->CDHW();
 						for (auto c = 0ull; c < InputLayerBwd->C; c++)
-							for (auto hw = 0ull; hw < HW(); hw++)
-								InputLayerBwd->NeuronsD1[inStart + (c * HW()) + hw] += (InputLayer->Neurons[inStart + (c * HW()) + hw] == Neurons[start + hw]) ? NeuronsD1[start + hw] : Float(0);
+							for (auto h = 0ull; h < H; h++)
+								for (auto w = 0ull; w < W; w++)
+									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPlainMem(n, c, h, w)] == Neurons[OffsetPlainMem(n, 0, h, w)] ? NeuronsD1[OffsetPlainMem(n, 0, h, w)] : Float(0));
 					});
 #ifdef DNN_STOCHASTIC
 			}
@@ -535,11 +533,10 @@ namespace dnn
 				else
 					for_i(batchSize, threads, [=](UInt64 n)
 					{
-						const auto start = n * HW();
-						const auto inStart = n * InputLayerBwd->CDHW();
-						for (auto c = 0ull; c < InputLayerBwd->C; c++)
-							for (auto hw = 0ull; hw < HW(); hw++)
-								InputLayerBwd->NeuronsD1[inStart + (c * HW()) + hw] += (InputLayer->Neurons[inStart + (c * HW()) + hw] == Neurons[start + hw]) ? NeuronsD1[start + hw] : Float(0);
+                        for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							for (auto h = 0ull; h < H; h++)
+								for (auto w = 0ull; w < W; w++)
+									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPlainMem(n, c, h, w)] == Neurons[OffsetPlainMem(n, 0, h, w)] ? NeuronsD1[OffsetPlainMem(n, 0, h, w)] : Float(0));
 					});
 #ifdef DNN_STOCHASTIC
 			}
@@ -565,7 +562,7 @@ namespace dnn
 					for (auto c = 0ull; c < InputLayerBwd->C; c++)
 						PRAGMA_OMP_SIMD()
 						for (auto hw = 0ull; hw < HW(); hw++)
-							InputLayerBwd->NeuronsD1[(c * HW()) + hw] += NeuronsD1[ hw];
+							InputLayerBwd->NeuronsD1[(c * HW()) + hw] += NeuronsD1[hw];
 				}
 			}
 			else
@@ -582,14 +579,12 @@ namespace dnn
 									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c, h, w)] += NeuronsD1[OffsetPaddedMem(n, 0, h, w)];
 					});
 				else
-					for_i(batchSize, threads, [=](UInt64 n)
+                    for_i(batchSize, threads, [=](UInt64 n)
 					{
-						const auto start = n * HW();
-						const auto inStart = n * InputLayerBwd->CDHW();
 						for (auto c = 0ull; c < InputLayerBwd->C; c++)
-							PRAGMA_OMP_SIMD()
-							for (auto hw = 0ull; hw < HW(); hw++)
-								InputLayerBwd->NeuronsD1[inStart + (c * HW()) + hw] += NeuronsD1[start + hw];
+							for (auto h = 0ull; h < H; h++)
+								for (auto w = 0ull; w < W; w++)
+									InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += NeuronsD1[OffsetPlainMem(n, 0, h, w)];
 					});
 #ifdef DNN_STOCHASTIC
 			}

@@ -542,7 +542,6 @@ namespace dnn
 		if (std::min(range, threads) > 1)
 		{
 #if DNNL_CPU_RUNTIME == DNNL_RUNTIME_OMP
-			
 			parallel_nd(range, threads, [=](size_t i)
 			{
 				f(i);
