@@ -1229,7 +1229,6 @@ namespace dnn
 
         UInt64 GetNeuronsSize(const UInt64 batchSize) const override
 		{
-			//return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));
 			return Layer::GetNeuronsSize(batchSize);
 		}
 	};

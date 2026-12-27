@@ -366,18 +366,18 @@ namespace dnn
 										mask = BernoulliVecFloat(Keep);
 										mask.store_a(&NeuronsActive[hw]);
 										(mask * Scale * Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta)).store_a(&Neurons[hw]);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 										VecZero.store_nt(&NeuronsD1[hw]);
-	#endif
+#endif
 									}
 									const auto end = start + HW();
 									for (auto hw = part; hw < end; hw++)
 									{
 										NeuronsActive[hw] = Bernoulli<Float>(Keep);
 										Neurons[hw] = NeuronsActive[hw] * Scale * Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 										NeuronsD1[hw] = Float(0);
-	#endif
+#endif
 									}
 								}
 						}
@@ -402,17 +402,17 @@ namespace dnn
 									for (auto hw = start; hw < part; hw += VectorSize)
 									{
 										(Scale * Func.fVec(((VecFloat().load_a(&InputLayer->Neurons[hw]) - mean) * weightedInvStdDev + biases), Alpha, Beta)).store_a(&Neurons[hw]);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 										VecZero.store_nt(&NeuronsD1[hw]);
-	#endif
+#endif
 									}
 									const auto end = start + HW();
 									for (auto hw = part; hw < end; hw++)
 									{
 										Neurons[hw] = Scale * Func.f((InputLayer->Neurons[hw] - mean) * weightedInvStdDev + biases, Alpha, Beta);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 										NeuronsD1[hw] = Float(0);
-	#endif
+#endif
 									}
 								}
 						}
@@ -541,9 +541,9 @@ namespace dnn
 											mask = BernoulliVecFloat(Keep);
                                             mask.store_a(&NeuronsActive[w]);
 											(mask * Scale * Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta)).store_a(&Neurons[w]);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 											VecZero.store_nt(&NeuronsD1[w]);
-	#endif
+#endif
 										}
 									}
 								}
@@ -571,9 +571,9 @@ namespace dnn
 										for (auto w = offsetH; w < offsetH + strideH; w += VectorSize)
 										{
 											(Scale * Func.fVec(mul_add(VecFloat().load_a(&InputLayer->Neurons[w]).cutoff(cutoff) - mean, weightedInvStdDev, biases), Alpha, Beta)).store_a(&Neurons[w]);
-	#ifndef DNN_LEAN
+#ifndef DNN_LEAN
 											VecZero.store_nt(&NeuronsD1[w]);
-	#endif
+#endif
 										}
 									}
 								}
@@ -1384,9 +1384,7 @@ namespace dnn
 
         UInt64 GetNeuronsSize(const UInt64 batchSize) const override
 		{
-			//return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float) * 2ull);
 			return Layer::GetNeuronsSize(batchSize) + (batchSize * PaddedCDHW() * sizeof(Float));
 		}
-
 	};
 }
