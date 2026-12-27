@@ -115,11 +115,8 @@ namespace dnn
 	constexpr auto SingleMeanVariancePass = true;
 
 	constexpr auto TestActivations = false;
-	constexpr auto TestReduction = false;
-
 	constexpr auto Reference = false;
-	constexpr auto ReferenceReduction = false;
-
+	
 	typedef float Float;
 	typedef double Double;
 	typedef long long Int;

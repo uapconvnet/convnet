@@ -168,9 +168,10 @@ namespace Interop
     public enum ReduceOperations
     {
         Avg = 0,
-        Min = 1,
-        Max = 2,
-        Sum = 3
+        Max = 1,
+		Min = 2,
+		Mul = 3,
+		Sum = 4
     };
 
     public enum Datasets
@@ -653,9 +654,10 @@ namespace Interop
     public enum DNNReduceOperations
     {
         Avg = 0,
-        Min = 1,
-        Max = 2,
-        Sum = 3
+        Max = 1,
+		Min = 2,
+		Mul = 3,
+		Sum = 4
     };
 
     [Serializable()]

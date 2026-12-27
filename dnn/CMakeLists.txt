@@ -474,6 +474,7 @@ IF(DNN_BUILD_TESTS)
         test/DivideTest.cpp
         test/MinTest.cpp
         test/MaxTest.cpp
+        test/ReductionTest.cpp
         test/DropPathAddTest.cpp
         src/fast_memset.c
     )

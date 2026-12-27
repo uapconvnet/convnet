@@ -110,7 +110,7 @@ namespace dnn
 
             #ifdef DNN_CACHE_PRIMITIVES
 			fwd = std::make_unique<dnnl::reduction>(dnnl::reduction(*fwdDesc));
-			bwdAdd = std::make_unique<dnnl::binary>(dnnl::binary(*bwdBinaryAddDesc));
+			bwdAdd = std::make_unique<dnnl::binary>(dnnl::binary(*bwdAddDesc));
 #endif
 
 			DstMemDesc = std::make_unique<dnnl::memory::desc>(fwdDesc->dst_desc());
@@ -163,9 +163,9 @@ namespace dnn
 #ifdef DNN_LEAN
 			ReleaseGradient();
 #endif // DNN_LEAN
-		}}
+		}
 
-        void BackwardPropRef(const UInt64 natchsize) 
+        void BackwardPropRef(const UInt64 batchSize) 
         {
 #ifdef DNN_LEAN
 			ZeroGradientMulti(batchSize);
@@ -188,6 +188,7 @@ namespace dnn
 			case ReduceOperations::Sum:
 				BackwardPropSumRef(batchSize);
 				break;
+			}
 
 #ifdef DNN_LEAN
 			ReleaseGradient();
@@ -232,6 +233,7 @@ namespace dnn
 
 		void BackwardPropMaxRef(const UInt64 batchSize)
 		{
+			const auto plain = IsPlainFormat();
 			const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
 
 			if (!plain)
@@ -418,6 +420,136 @@ namespace dnn
 						for (auto h = 0ull; h < H; h++)
 							for (auto w = 0ull; w < W; w++)
 								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += NeuronsD1[OffsetPlainMem(n, 0, h, w)];
+				});
+		}
+
+		void BackwardPropMulRef(const UInt64 batchSize)
+		{
+			const auto plain = IsPlainFormat();
+			const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
+
+			if (!plain)
+				for_i(batchSize, threads, [=](UInt64 n)
+				{
+					for (auto c = 0ull; c < InputLayerBwd->C; c++)
+						for (auto h = 0ull; h < H; h++)
+							for (auto w = 0ull; w < W; w++)
+							{
+								auto product = Float(1);
+								for (auto j = 0ull; j < InputLayerBwd->C; j++)
+									if (j != c)
+										product *= InputLayer->Neurons[InputLayer->OffsetPaddedMem(n, j, h, w)];
+
+								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c, h, w)] += NeuronsD1[OffsetPaddedMem(n, 0, h, w)] * product;
+							}
+				});
+			else
+				for_i(batchSize, threads, [=](UInt64 n)
+				{
+					for (auto c = 0ull; c < InputLayerBwd->C; c++)
+						for (auto h = 0ull; h < H; h++)
+							for (auto w = 0ull; w < W; w++)
+							{
+								auto product = Float(1);
+								for (auto j = 0ull; j < InputLayerBwd->C; j++)
+									if (j != c)
+										product *= InputLayer->Neurons[InputLayer->OffsetPlainMem(n, j, h, w)];
+
+								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += NeuronsD1[OffsetPlainMem(n, 0, h, w)] * product;
+							}
+				});
+		}
+
+		void BackwardPropMul(const UInt64 batchSize)
+		{
+			const auto plain = IsPlainFormat();
+			const auto threads = GetThreads(batchSize, GetElementsCount(), BwdTrainingWeight);
+			const auto hwCount = HW();
+
+			if (!plain)
+				for_i(batchSize, threads, [=](UInt64 n)
+				{
+					for (auto h = 0ull; h < H; h++)
+						for (auto w = 0ull; w < W; w++)
+						{
+							auto product = Float(1);
+							auto zeros = 0ull;
+							for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							{
+								const auto x = InputLayer->Neurons[InputLayer->OffsetPaddedMem(n, c, h, w)];
+								if (x == Float(0))
+									zeros++;
+								else
+									product *= x;
+							}
+
+							const auto dy = NeuronsD1[OffsetPaddedMem(n, 0, h, w)];
+							for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							{
+								const auto x = InputLayer->Neurons[InputLayer->OffsetPaddedMem(n, c, h, w)];
+								const auto factor = zeros == 0ull ? (product / x) : (zeros == 1ull && x == Float(0) ? product : Float(0));
+								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPaddedMem(n, c, h, w)] += dy * factor;
+							}
+						}
+				});
+			else
+				for_i(batchSize, threads, [=](UInt64 n)
+				{
+					const auto inputBase = InputLayer->OffsetPlainMem(n, 0, 0, 0);
+					const auto outputBase = OffsetPlainMem(n, 0, 0, 0);
+					const auto gradBase = InputLayerBwd->OffsetPlainMem(n, 0, 0, 0);
+
+					for (auto hw = 0ull; hw < hwCount; hw += VectorSize)
+					{
+						if (hw + VectorSize <= hwCount)
+						{
+							auto product = VecFloat(Float(1));
+							auto zeros = VecFloat(Float(0));
+							for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							{
+								const auto x = VecFloat().load(&InputLayer->Neurons[inputBase + (c * hwCount) + hw]);
+								const auto isZero = (x == Float(0));
+								product = select(isZero, product, product * x);
+								zeros = if_add(isZero, zeros, VecFloat(Float(1)));
+							}
+
+							const auto dy = VecFloat().load(&NeuronsD1[outputBase + hw]);
+							for (auto c = 0ull; c < InputLayerBwd->C; c++)
+							{
+								const auto x = VecFloat().load(&InputLayer->Neurons[inputBase + (c * hwCount) + hw]);
+								const auto isZero = (x == Float(0));
+								const auto safeX = select(isZero, VecFloat(Float(1)), x);
+								const auto factor = select(zeros == Float(0), product / safeX, select((zeros == Float(1)) & isZero, product, VecZero));
+								auto grad = VecFloat().load(&InputLayerBwd->NeuronsD1[gradBase + (c * hwCount) + hw]);
+								grad += dy * factor;
+								grad.store(&InputLayerBwd->NeuronsD1[gradBase + (c * hwCount) + hw]);
+							}
+						}
+						else
+						{
+							for (auto i = hw; i < hwCount; i++)
+							{
+								auto product = Float(1);
+								auto zeros = 0ull;
+								for (auto c = 0ull; c < InputLayerBwd->C; c++)
+								{
+									const auto x = InputLayer->Neurons[inputBase + (c * hwCount) + i];
+									if (x == Float(0))
+										zeros++;
+									else
+										product *= x;
+								}
+
+								const auto dy = NeuronsD1[outputBase + i];
+								for (auto c = 0ull; c < InputLayerBwd->C; c++)
+								{
+									const auto x = InputLayer->Neurons[inputBase + (c * hwCount) + i];
+									const auto factor = zeros == 0ull ? (product / x) : (zeros == 1ull && x == Float(0) ? product : Float(0));
+									InputLayerBwd->NeuronsD1[gradBase + (c * hwCount) + i] += dy * factor;
+								}
+							}
+						}
+					}
 				});
 		}
 	};
