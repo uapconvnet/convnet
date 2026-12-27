@@ -1068,7 +1068,7 @@ namespace dnn
 				}
 
 				params = strLine.erase(0, 7);
-						
+
 				inputsStr = std::vector<std::string>();
 				auto list = std::istringstream(params);
 				std::string item;
@@ -2054,7 +2054,7 @@ namespace dnn
 				}
 
 				params = strLine.erase(0, 7);
-						
+
 				try
 				{
 					groups = std::stoull(params);
@@ -2294,7 +2294,7 @@ namespace dnn
 				}
 
 				params = strLine.erase(0, 11);
-						
+
 				if (params.find_first_not_of(".-eE0123456789") != std::string::npos)
 				{
 					msg = CheckMsg(line, col, std::string("LabelFalse contains illegal characters."));
