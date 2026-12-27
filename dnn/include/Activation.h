@@ -235,7 +235,6 @@ namespace dnn
 		Float alpha, beta;
 		Activations Enum;
 		dnnl::algorithm algorithm;
-		bool test;
 	};
 
 
@@ -361,7 +360,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Abs::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_abs;
-				act.test = true;
 				break;
 
 			case Activations::ASinh:
@@ -373,7 +371,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = ASinh::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 
 			case Activations::BoundedRelu:
@@ -385,21 +382,18 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = BoundedRelu::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_clip;
-				act.test = true;
 				break;
 
 			case Activations::Clip:
 				act.alpha = Float(0);
 				act.beta = Float(0);
 				act.algorithm = dnnl::algorithm::eltwise_clip;
-				act.test = false;
 				break;
 
 			case Activations::ClipV2:
 				act.alpha = Float(0);
 				act.beta = Float(0);
 				act.algorithm = dnnl::algorithm::eltwise_clip_v2;
-				act.test = false;
 				break;
 
 			case Activations::Elu:
@@ -411,7 +405,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Elu::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_elu;
-				act.test = true;
 				break;
 
 			case Activations::Exp:
@@ -423,21 +416,18 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Exp::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_exp;
-				act.test = true;
 				break;
 
 			case Activations::GeluErf:
 				act.alpha = Float(0);
 				act.beta = Float(0);
 				act.algorithm = dnnl::algorithm::eltwise_gelu_erf;
-				act.test = false;
 				break;
 
 			case Activations::GeluTanh:
 				act.alpha = Float(0);
 				act.beta = Float(0);
 				act.algorithm = dnnl::algorithm::eltwise_gelu_tanh;
-				act.test = false;
 				break;			
 
 			case Activations::HardSigmoid:
@@ -449,7 +439,6 @@ namespace dnn
 				act.beta = Float(0.5);
 				act.Enum = HardSigmoid::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_hardsigmoid;
-				act.test = true;
 				break;
 
 			case Activations::HardSwish:
@@ -461,7 +450,6 @@ namespace dnn
 				act.beta = Float(0.5);
 				act.Enum = HardSwish::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_hardswish;
-				act.test = true;
 				break;
 
 			case Activations::Linear:
@@ -473,7 +461,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Linear::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = true;
 				break;
 
 			case Activations::Log:
@@ -485,7 +472,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Log::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_log;
-				act.test = true;
 				break;
 
 			case Activations::LogSigmoid:
@@ -497,7 +483,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = LogSigmoid::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_soft_relu;
-				act.test = true;
 				break;
 
 			case Activations::Mish:
@@ -509,7 +494,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Mish::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_mish;
-				act.test = true;
 				break;
 
 			case Activations::Pow:
@@ -521,7 +505,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Pow::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_pow;
-				act.test = false;
 				break;
 
 			case Activations::Relu:
@@ -533,7 +516,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Relu::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_relu;
-				act.test = true;
 				break;
 
 			case Activations::Selu:
@@ -545,7 +527,6 @@ namespace dnn
 				act.beta = Float(1);
 				act.Enum = Selu::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 
 			case Activations::Sigmoid:
@@ -557,7 +538,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Sigmoid::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_logistic;
-				act.test = true;
 				break;
 
 			case Activations::SoftPlus:
@@ -569,7 +549,6 @@ namespace dnn
 				act.beta = Float(1);
 				act.Enum = SoftPlus::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 
 			case Activations::SoftRelu:
@@ -581,7 +560,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = SoftRelu::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_soft_relu;
-				act.test = true;
 				break;
 
 			case Activations::SoftSign:
@@ -593,7 +571,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = SoftSign::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 
 			case Activations::Swish:
@@ -605,7 +582,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Swish::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_swish;
-				act.test = true;
 				break;
 
 			case Activations::Tanh:
@@ -617,7 +593,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Tanh::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_tanh;
-				act.test = true;
 				break;
 
 			case Activations::TanhExp:
@@ -629,7 +604,6 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = TanhExp::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 
 			default:
@@ -641,203 +615,12 @@ namespace dnn
 				act.beta = Float(0);
 				act.Enum = Linear::Enum();
 				act.algorithm = dnnl::algorithm::eltwise_linear;
-				act.test = false;
 				break;
 			}
 
 			return act;
 		}
 
-		static bool CheckActivations(std::string& msg, const Float errorLimit = Float(0.00001))
-		{
-			msg = std::string("");
-			std::atomic<bool> ret(true);
-			
-			if constexpr (TestActivations)
-			{
-				std::mutex lock;
-				const auto eng = dnnl::engine(dnnl::engine::kind::cpu, 0);
-				auto stream = dnnl::stream(eng);
-				auto activations = magic_enum::enum_names<Activations>();
-
-				std::for_each(activations.begin(), activations.end(), [&msg, &errorLimit, &ret, &lock, &eng, &stream](const std::string_view& activation)
-				{
-					if (magic_enum::enum_cast<Activations>(activation).has_value())
-					{
-						auto act = Activation::GetActivation(magic_enum::enum_cast<Activations>(activation).value());
-
-						if (act.test)
-						{
-							auto lmsg = std::string();
-
-							const auto N = dnnl::memory::dim(64);
-							const auto C = dnnl::memory::dim(64);
-							const auto H = dnnl::memory::dim(64);
-							const auto W = dnnl::memory::dim(64);
-
-							auto memDesc = std::make_unique<dnnl::memory::desc>(dnnl::memory::desc(dnnl::memory::dims({ N, C, H, W }), dnnl::memory::data_type::f32, PlainFmt));
-
-							auto fwdDesc = std::make_unique<dnnl::eltwise_forward::primitive_desc>(dnnl::eltwise_forward::primitive_desc(eng, dnnl::prop_kind::forward, act.algorithm, *memDesc, *memDesc, (act.Enum == Activations::BoundedRelu) ? act.beta : act.alpha, (act.Enum == Activations::BoundedRelu) ? act.alpha : act.beta));
-							auto bwdDesc = std::make_unique<dnnl::eltwise_backward::primitive_desc>(dnnl::eltwise_backward::primitive_desc(eng, act.algorithm, *memDesc, *memDesc, *memDesc, (act.Enum == Activations::BoundedRelu) ? act.beta : act.alpha, (act.Enum == Activations::BoundedRelu) ? act.alpha : act.beta, *fwdDesc));
-#ifdef DNN_CACHE_PRIMITIVES
-							auto fwd = std::make_unique<dnnl::eltwise_forward>(dnnl::eltwise_forward(*fwdDesc));
-							auto bwd = std::make_unique<dnnl::eltwise_backward>(dnnl::eltwise_backward(*bwdDesc));
-#endif							
-							const auto size = UInt64(N * C * H * W);
-							const auto part = (size / 2ull) + (size / 4ull);
-
-							const auto margin = Float(1.5);
-							const auto minLimit = ((act.Enum == Activations::Exp) || (act.Enum == Activations::Elu) || (act.Enum == Activations::Log) || (act.Enum == Activations::Mish)) ? margin + Float(0.1): ((act.alpha != Float(0)) ? (-act.beta / act.alpha) : -margin);
-							const auto maxLimit = (act.alpha != Float(0)) ? ((Float(1) - act.beta) / act.alpha) : margin;
-														
-							auto input = FloatVector(size);
-							for (auto i = 0ull; i < size; i += VectorSize)
-								UniformVecFloat(minLimit - margin, maxLimit + margin).store_a(&input[i]);
-
-							auto outputFwd = FloatVector(size);
-							auto outputBwd = FloatVector(size);
-
-							try
-							{
-								std::feclearexcept(FE_ALL_EXCEPT);
-
-								for (auto i = 0ull; i < part; i += VectorSize)
-								{
-									act.fVec(VecFloat().load_a(&input[i]), act.alpha, act.beta).store_a(&outputFwd[i]);
-									act.dfVec(VecFloat().load_a(&input[i]), act.alpha, act.beta).store_a(&outputBwd[i]);
-								}
-								for (auto i = part; i < size; i++)
-								{
-									outputFwd[i] = act.f(input[i], act.alpha, act.beta);
-									outputBwd[i] = act.df(input[i], act.alpha, act.beta);
-								}
-
-								int fe = std::fetestexcept(FE_ALL_EXCEPT & ~(FE_INEXACT | FE_UNDERFLOW));
-
-								if (fe & FE_DIVBYZERO)
-								{
-									if (ret.load())
-										ret.store(false);
-									lmsg.append(std::string(activation) + std::string(" FE_DIVBYZERO") + nwl);
-								}
-								if (fe & FE_INEXACT)
-								{
-									if (ret.load())
-										ret.store(false);
-									lmsg.append(std::string(activation) + std::string(" FE_INEXACT") + nwl);
-								}
-								if (fe & FE_INVALID)
-								{
-									if (ret.load())
-										ret.store(false);
-									lmsg.append(std::string(activation) + std::string(" FE_INVALID") + nwl);
-								}
-								if (fe & FE_OVERFLOW)
-								{
-									if (ret.load())
-										ret.store(false);
-									lmsg.append(std::string(activation) + std::string(" FE_OVERFLOW") + nwl);
-								}
-								if (fe & FE_UNDERFLOW)
-								{
-									if (ret.load())
-										ret.store(false);
-									lmsg.append(std::string(activation) + std::string(" FE_UNDERFLOW") + nwl);
-								}
-							}
-							catch (const std::exception& e)
-							{
-								if (ret.load())
-									ret.store(false);
-								lmsg.append(std::string(activation) + nwl + std::string(e.what()) + nwl);
-							}
-
-							if (ret.load())
-							{
-								auto outputFwdRef = FloatVector(size);
-								auto outputBwdRef = FloatVector(size, Float(1));
-
-								auto srcMem = dnnl::memory(*memDesc, eng, input.data());
-								auto dstMem = dnnl::memory(*memDesc, eng, outputFwdRef.data());
-#ifdef DNN_CACHE_PRIMITIVES
-								fwd->execute(stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DST, dstMem } });
-#else
-								dnnl::eltwise_forward(*fwdDesc).execute(stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DST, dstMem } });
-#endif
-								stream.wait();
-
-
-								auto diffSrcMem = dnnl::memory(*memDesc, eng, outputBwdRef.data());
-#ifdef DNN_CACHE_PRIMITIVES
-								bwd->execute(stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffSrcMem }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
-#else
-								dnnl::eltwise_backward(*bwdDesc).execute(stream, std::unordered_map<int, dnnl::memory>{ {DNNL_ARG_SRC, srcMem}, { DNNL_ARG_DIFF_DST, diffSrcMem }, { DNNL_ARG_DIFF_SRC, diffSrcMem } });
-#endif
-								stream.wait();
-
-								for (auto i = 0ull; i < size; i += VectorSize)
-								{
-									const auto fwdRef = VecFloat().load_a(&outputFwdRef[i]);
-									const auto fwdVal = VecFloat().load_a(&outputFwd[i]);
-									const auto fwdRet = ((fwdRef - errorLimit) > fwdVal) | ((fwdRef + errorLimit) < fwdVal);
-									const bool fwdErr = horizontal_or(fwdRet);
-
-									if (fwdErr)
-									{
-										const auto index = i + horizontal_find_first(fwdRet);
-										const auto in = input[index];
-										const auto ref = outputFwdRef[index];
-										const auto out = outputFwd[index];
-
-										lmsg.append(
-											std::string(activation) + std::string(" forward pass not passed") + nwl +
-											std::string("In:") + tab + std::to_string(in) + nwl +
-											std::string("Ref:") + tab + std::to_string(ref) + nwl +
-											std::string("Out:") + tab + std::to_string(out) + nwl);
-									}
-
-									const auto bwdRef = VecFloat().load_a(&outputBwdRef[i]);
-									const auto bwdVal = VecFloat().load_a(&outputBwd[i]);
-									const auto bwdRet = ((bwdRef - errorLimit) > bwdVal) | ((bwdRef + errorLimit) < bwdVal);
-									const bool bwdErr = horizontal_or(fwdRet);
-
-									if (bwdErr)
-									{
-										const auto index = i + horizontal_find_first(bwdRet);
-										const auto in = input[index];
-										const auto ref = outputBwdRef[index];
-										const auto out = outputBwd[index];
-
-										lmsg.append(
-											std::string(activation) + std::string(" backward pass not passed") + nwl +
-											std::string("In:") + tab + std::to_string(in) + nwl +
-											std::string("Ref:") + tab + std::to_string(ref) + nwl +
-											std::string("Out:") + tab + std::to_string(out) + nwl);
-									}
-
-									if (fwdErr || bwdErr)
-									{
-										if (ret.load())
-											ret.store(false);
-
-										break;
-									}
-								}
-							}
-							
-							if (!ret.load())
-							{
-								lock.lock();
-								msg.append(lmsg);
-								lock.unlock();
-							}
-						}
-					}
-				});
-			}
-
-			return ret.load();
-		}
 
 		Activation(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const Activations activation, const std::vector<Layer*>& inputs, const Float alpha = Float(0), const Float beta = Float(0)) :
 			Layer(device, format, name, LayerTypes::Activation, 0, 0, inputs[0]->C, inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs, false),

@@ -465,6 +465,7 @@ TARGET_LINK_LIBRARIES(example PUBLIC ${PROJECT_NAME})
 IF(DNN_BUILD_TESTS)
     set(libdnn_unit_tests
         test/OperationTest.h
+        test/ActivationTest.cpp
         test/AddTest.cpp
         test/AverageTest.cpp
         test/BatchNormActivationTest.cpp

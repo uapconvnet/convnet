@@ -1905,15 +1905,6 @@ namespace dnn
 				TaskState.store(TaskStates::Running);
 				State.store(States::Idle);
 
-				auto msg = std::string();
-				if (!Activation::CheckActivations(msg))
-				{
-					cimg_library::cimg::dialog("Activations Sanity Check", msg.c_str(), "OK");
-
-					State.store(States::Completed);
-					return;
-				};
-
 				if (TrainingRates.empty())
 				{
 					TaskState.store(TaskStates::Stopped);
