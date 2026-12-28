@@ -507,7 +507,7 @@ namespace dnn
 				break;
 
 			case Datasets::cifar100:
-			    C = 3;
+                C = 3;
 				D = 1;
 				H = 32;
 				W = 32;
@@ -521,7 +521,7 @@ namespace dnn
 				StdDev = std::vector<Float>({ Float(68.2),  Float(65.4),  Float(70.4) });
 				TrainSamples = ImageByteVector(TrainSamplesCount);
 				TestSamples = ImageByteVector(TestSamplesCount);
-			    break;
+                break;
 
 			case Datasets::fashionmnist:
 				C = 1;
@@ -1029,7 +1029,7 @@ namespace dnn
 
 			classnames.close();
 		}
-		
+
 #ifdef cimg_use_jpeg
 		static cimg_library::CImg<Byte> LoadJPEG(const std::string& fileName, const bool forceColorFormat = false)
 		{
