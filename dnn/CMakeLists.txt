@@ -386,6 +386,11 @@ IF(NOT TARGET jpeg)
         set(JPEG_LIBNAME libjpeg.a)
     endif()
     set(LIBJPEG_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo)
+    if(MSVC OR "${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC")
+        set(LIBJPEG_CRT_ARGS -DWITH_CRT_DLL=ON)
+    else()
+        set(LIBJPEG_CRT_ARGS "")
+    endif()
     if(CMAKE_CONFIGURATION_TYPES)
         set(LIBJPEG_BYPRODUCT ${LIBJPEG_INSTALL_PREFIX}/$<CONFIG>/lib/${JPEG_LIBNAME})
     else()
@@ -396,7 +401,7 @@ IF(NOT TARGET jpeg)
                         CMAKE_ARGS
                         -DENABLE_SHARED=OFF
                         -DENABLE_STATIC=ON
-                        -DWITH_CRT_DLL=ON
+                        ${LIBJPEG_CRT_ARGS}
                         -DCMAKE_INSTALL_PREFIX=${LIBJPEG_INSTALL_PREFIX}
                         -DCMAKE_INSTALL_LIBDIR=lib
                         -DCMAKE_POSITION_INDEPENDENT_CODE=ON
