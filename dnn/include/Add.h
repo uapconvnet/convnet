@@ -462,7 +462,7 @@ namespace dnn
 #endif // DNN_LEAN
 		}
 
-
+#ifdef DNN_BUILD_TESTS
         void ForwardPropRef(const UInt64 batchSize, const bool training)
 		{
 			const auto plain = IsPlainFormat();
@@ -742,5 +742,6 @@ namespace dnn
 			ReleaseGradient();
 #endif // DNN_LEAN
 		}
+#endif // DNN_BUILD_TESTS
 	};
 }

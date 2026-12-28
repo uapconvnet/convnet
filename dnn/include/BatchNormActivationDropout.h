@@ -167,8 +167,9 @@ namespace dnn
 		{
 			Layer::SetBatchSize(batchSize);
 
+			#ifdef DNN_BUILD_TESTS
             InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
-
+#endif
 			if (Enabled)
 			{
 				NeuronsActive.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
@@ -806,6 +807,7 @@ namespace dnn
 #endif // DNN_LEAN	
 		}
 
+#ifdef DNN_BUILD_TESTS
 		void ForwardPropRef(const UInt64 batchSize, const bool training)
 		{
             if (!training)
@@ -1308,6 +1310,7 @@ namespace dnn
 			ReleaseGradient();
 #endif // DNN_LEAN		
 		}
+#endif // DNN_BUILD_TESTS
 
 		ByteArray GetImage(const Byte fillColor)  final override
 		{

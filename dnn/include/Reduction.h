@@ -165,6 +165,7 @@ namespace dnn
 #endif // DNN_LEAN
 		}
 
+#ifdef DNN_BUILD_TESTS
         void BackwardPropRef(const UInt64 batchSize) 
         {
 #ifdef DNN_LEAN
@@ -194,7 +195,9 @@ namespace dnn
 			ReleaseGradient();
 #endif // DNN_LEAN
 		}
+#endif // DNN_BUILD_TESTS
 
+#ifdef DNN_BUILD_TESTS
 		void BackwardPropAvgRef(const UInt64 batchSize)
 		{
 			const auto plain = IsPlainFormat();
@@ -218,6 +221,7 @@ namespace dnn
 								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += NeuronsD1[OffsetPlainMem(n, 0, h, w)] * factor;
 				});
 		}
+#endif // DNN_BUILD_TESTS
 
 		void BackwardPropAvg(const UInt64 batchSize)
 		{
@@ -231,6 +235,7 @@ namespace dnn
 			Device.stream.wait();
 		}
 
+#ifdef DNN_BUILD_TESTS
 		void BackwardPropMaxRef(const UInt64 batchSize)
 		{
 			const auto plain = IsPlainFormat();
@@ -253,6 +258,7 @@ namespace dnn
 								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPlainMem(n, c, h, w)] == Neurons[OffsetPlainMem(n, 0, h, w)] ? NeuronsD1[OffsetPlainMem(n, 0, h, w)] : Float(0));
 				});
 		}
+#endif // DNN_BUILD_TESTS
 
 		void BackwardPropMax(const UInt64 batchSize)
 		{
@@ -295,6 +301,7 @@ namespace dnn
 				});
 		}
 
+#ifdef DNN_BUILD_TESTS
 		void BackwardPropMinRef(const UInt64 batchSize)
 		{
 			const auto plain = IsPlainFormat();
@@ -317,6 +324,7 @@ namespace dnn
 								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += (InputLayer->Neurons[InputLayer->OffsetPlainMem(n, c, h, w)] == Neurons[OffsetPlainMem(n, 0, h, w)] ? NeuronsD1[OffsetPlainMem(n, 0, h, w)] : Float(0));
 				});
 		}
+#endif // DNN_BUILD_TESTS
 
 		void BackwardPropMin(const UInt64 batchSize)
 		{
@@ -359,6 +367,7 @@ namespace dnn
 				});
 		}
 
+#ifdef DNN_BUILD_TESTS
 		void BackwardPropSumRef(const UInt64 batchSize)
 		{
 			const auto plain = IsPlainFormat();
@@ -381,6 +390,7 @@ namespace dnn
 								InputLayerBwd->NeuronsD1[InputLayerBwd->OffsetPlainMem(n, c, h, w)] += NeuronsD1[OffsetPlainMem(n, 0, h, w)];
 				});
 		}
+#endif // DNN_BUILD_TESTS
 
 		void BackwardPropSum(const UInt64 batchSize)
 		{
@@ -423,6 +433,7 @@ namespace dnn
 				});
 		}
 
+#ifdef DNN_BUILD_TESTS
 		void BackwardPropMulRef(const UInt64 batchSize)
 		{
 			const auto plain = IsPlainFormat();
@@ -459,6 +470,7 @@ namespace dnn
 							}
 				});
 		}
+#endif // DNN_BUILD_TESTS
 
 		void BackwardPropMul(const UInt64 batchSize)
 		{
