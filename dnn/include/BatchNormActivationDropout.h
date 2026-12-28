@@ -167,7 +167,7 @@ namespace dnn
 		{
 			Layer::SetBatchSize(batchSize);
 
-			#ifdef DNN_BUILD_TESTS
+#ifdef DNN_BUILD_TESTS
             InputNeurons.resize(batchSize, C, H, W, dnnl::memory::data_type::f32, BlockedFmt, Device.engine);
 #endif
 			if (Enabled)
