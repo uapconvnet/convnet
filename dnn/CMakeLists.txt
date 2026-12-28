@@ -386,6 +386,7 @@ IF(NOT TARGET jpeg)
                         CMAKE_ARGS
                         -DENABLE_SHARED=OFF
                         -DENABLE_STATIC=ON
+                        -DWITH_CRT_DLL=ON
                         -DCMAKE_INSTALL_PREFIX=${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo
                         -DCMAKE_INSTALL_LIBDIR=${CMAKE_CURRENT_BINARY_DIR}/bin
                         -DCMAKE_POSITION_INDEPENDENT_CODE=ON
