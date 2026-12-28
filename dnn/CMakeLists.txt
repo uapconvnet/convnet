@@ -61,11 +61,7 @@ option(DNN_BUILD_TESTS "Build the GoogleTest unit tests" ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 if(WIN32 OR MSVC)
-    if("${CMAKE_BUILD_TYPE}" STREQUAL "Release")
-        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL") # MD or MDd
-    else()
-        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebugDLL") # MD or MDd
-    endif()
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL") # MD or MDd
     set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
     set(flags /arch:AVX512 /fp:contract /favor:AMD64)
     set(linkflags "")
@@ -381,30 +377,55 @@ IF(NOT TARGET jpeg)
 	else()
         set(JPEG_LIBNAME libjpeg.a)
     endif()
+    set(LIBJPEG_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo)
+    if(CMAKE_CONFIGURATION_TYPES)
+        set(LIBJPEG_BYPRODUCT ${LIBJPEG_INSTALL_PREFIX}/$<CONFIG>/lib/${JPEG_LIBNAME})
+    else()
+        set(LIBJPEG_BYPRODUCT ${LIBJPEG_INSTALL_PREFIX}/${CMAKE_BUILD_TYPE}/lib/${JPEG_LIBNAME})
+    endif()
     INCLUDE(ExternalProject)
     ExternalProject_Add(libjpeg-turbo
                         CMAKE_ARGS
                         -DENABLE_SHARED=OFF
                         -DENABLE_STATIC=ON
                         -DWITH_CRT_DLL=ON
-                        -DCMAKE_INSTALL_PREFIX=${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo
-                        -DCMAKE_INSTALL_LIBDIR=${CMAKE_CURRENT_BINARY_DIR}/bin
+                        -DCMAKE_INSTALL_PREFIX=${LIBJPEG_INSTALL_PREFIX}
+                        -DCMAKE_INSTALL_LIBDIR=lib
                         -DCMAKE_POSITION_INDEPENDENT_CODE=ON
                         -DWITH_TURBOJPEG=0
                         GIT_REPOSITORY https://github.com/libjpeg-turbo/libjpeg-turbo.git
                         GIT_TAG        main
+                        # Install each configuration into its own prefix so that
+                        # building one configuration does not overwrite another's
+                        # library (and its MSVC runtime).
+                        INSTALL_COMMAND ${CMAKE_COMMAND} --install <BINARY_DIR>
+                                        --config $<CONFIG>
+                                        --prefix ${LIBJPEG_INSTALL_PREFIX}/$<CONFIG>
                         # ninja has no rule to make the library unless it is listed as a byproduct
-                        BUILD_BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/bin/${JPEG_LIBNAME})
+                        BUILD_BYPRODUCTS ${LIBJPEG_BYPRODUCT})
     # Create imported target for the static library
     add_library(jpeg-imported STATIC IMPORTED GLOBAL)
-    file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo/include)
-    file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
+    if(CMAKE_CONFIGURATION_TYPES)
+        foreach(cfg ${CMAKE_CONFIGURATION_TYPES})
+            string(TOUPPER "${cfg}" cfg_upper)
+            file(MAKE_DIRECTORY "${LIBJPEG_INSTALL_PREFIX}/${cfg}/include")
+            file(MAKE_DIRECTORY "${LIBJPEG_INSTALL_PREFIX}/${cfg}/lib")
+            set_target_properties(jpeg-imported PROPERTIES
+                IMPORTED_LOCATION_${cfg_upper} "${LIBJPEG_INSTALL_PREFIX}/${cfg}/lib/${JPEG_LIBNAME}")
+            set_property(TARGET jpeg-imported APPEND PROPERTY IMPORTED_CONFIGURATIONS ${cfg_upper})
+        endforeach()
+    else()
+        string(TOUPPER "${CMAKE_BUILD_TYPE}" cfg_upper)
+        file(MAKE_DIRECTORY "${LIBJPEG_INSTALL_PREFIX}/${CMAKE_BUILD_TYPE}/include")
+        file(MAKE_DIRECTORY "${LIBJPEG_INSTALL_PREFIX}/${CMAKE_BUILD_TYPE}/lib")
+        set_target_properties(jpeg-imported PROPERTIES
+            IMPORTED_LOCATION_${cfg_upper} "${LIBJPEG_INSTALL_PREFIX}/${CMAKE_BUILD_TYPE}/lib/${JPEG_LIBNAME}")
+        set_property(TARGET jpeg-imported APPEND PROPERTY IMPORTED_CONFIGURATIONS ${cfg_upper})
+    endif()
     set_target_properties(jpeg-imported PROPERTIES
-        IMPORTED_LOCATION ${CMAKE_CURRENT_BINARY_DIR}/bin/${JPEG_LIBNAME}
-        INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo/include)
+        INTERFACE_INCLUDE_DIRECTORIES "${LIBJPEG_INSTALL_PREFIX}/$<CONFIG>/include")
     add_dependencies(jpeg-imported libjpeg-turbo)
-    include_directories(${CMAKE_CURRENT_BINARY_DIR}/libjpeg-turbo/include)
-    include_directories(${CMAKE_CURRENT_BINARY_DIR}/bin)
+    include_directories("${LIBJPEG_INSTALL_PREFIX}/$<CONFIG>/include")
 ENDIF()
 TARGET_LINK_LIBRARIES(${PROJECT_NAME} PUBLIC jpeg-imported)
 
