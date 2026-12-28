@@ -3367,6 +3367,7 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern int DNNRead([MarshalAs(stringType)] string definition, [In, Out] ref CheckMsg checkMsg);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNLoadDataset();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetTrainingInfo([In, Out] ref TrainingInfo info);
@@ -3385,37 +3386,42 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNDataproviderDispose();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNPersistOptimizer(bool persistOptimizer);
+        private static extern void DNNPersistOptimizer([MarshalAs(UnmanagedType.U1)] bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNDisableLocking(bool disable);
+        private static extern void DNNDisableLocking([MarshalAs(UnmanagedType.U1)] bool disable);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNSetShuffleCount(UInt64 count);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNBatchNormUsed();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNStochasticEnabled();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNRefreshStatistics(UInt64 layerIndex, [In,Out] ref StatsInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNGetInputSnapShot([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.R4, SizeConst = 10000000)][In,Out] Float[] snapshot, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U8, SizeConst = 10)][In,Out] UInt64[] label);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetImage(UInt64 layerIndex, Byte fillColor, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeConst = 500000000)][In,Out] Byte[] image);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern bool DNNSetFormat(bool plain);
+        [return: MarshalAs(UnmanagedType.U1)]
+        private static extern bool DNNSetFormat([MarshalAs(UnmanagedType.U1)] bool plain);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNSetOptimizer(Optimizers optimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNResetOptimizer();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNSetUseTrainingStrategy(bool enable);
+        private static extern void DNNSetUseTrainingStrategy([MarshalAs(UnmanagedType.U1)] bool enable);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNSetCostIndex(UInt64 costLayerIndex);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNGetCostInfo(UInt64 index, [In, Out] ref CostInfo info);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNAddTrainingRate(ref TrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 trainSamples);
+        private static extern void DNNAddTrainingRate(ref TrainingRate rate, [MarshalAs(UnmanagedType.U1)] bool clear, UInt64 gotoEpoch, UInt64 trainSamples);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNAddTrainingRateSGDR(ref TrainingRate rate, bool clear, UInt64 gotoEpoch, UInt64 gotoCycle, UInt64 trainSamples);
+        private static extern void DNNAddTrainingRateSGDR(ref TrainingRate rate, [MarshalAs(UnmanagedType.U1)] bool clear, UInt64 gotoEpoch, UInt64 gotoCycle, UInt64 trainSamples);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNClearTrainingStrategies();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3433,33 +3439,39 @@ namespace Interop
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNResume();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNSetLocked(bool locked);
+        private static extern void DNNSetLocked([MarshalAs(UnmanagedType.U1)] bool locked);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern void DNNSetLayerLocked(UInt64 layerIndex, bool locked);
+        private static extern void DNNSetLayerLocked(UInt64 layerIndex, [MarshalAs(UnmanagedType.U1)] bool locked);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNCheck([MarshalAs(stringType)][In, Out] StringBuilder definition, [In, Out] ref CheckMsg checkMsg);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern int DNNLoad([MarshalAs(stringType)] string fileName, [In, Out] ref CheckMsg checkMsg);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNResetWeights();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNLoadModel([MarshalAs(stringType)] string fileName);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNSaveModel([MarshalAs(stringType)] string fileName);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNClearLog();
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNLoadLog([MarshalAs(stringType)] string fileName);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool DNNSaveLog([MarshalAs(stringType)] string fileName);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNLoadWeights([MarshalAs(stringType)] string fileName, bool persistOptimizer, bool skipCheck);
+        private static extern int DNNLoadWeights([MarshalAs(stringType)] string fileName, [MarshalAs(UnmanagedType.U1)] bool persistOptimizer, [MarshalAs(UnmanagedType.U1)] bool skipCheck);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNSaveWeights([MarshalAs(stringType)] string fileName, bool persistOptimizer);
+        private static extern int DNNSaveWeights([MarshalAs(stringType)] string fileName, [MarshalAs(UnmanagedType.U1)] bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNLoadLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, bool persistOptimizer);
+        private static extern int DNNLoadLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, [MarshalAs(UnmanagedType.U1)] bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
-        private static extern int DNNSaveLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, bool persistOptimizer);
+        private static extern int DNNSaveLayerWeights([MarshalAs(stringType)] string fileName, UInt64 layerIndex, [MarshalAs(UnmanagedType.U1)] bool persistOptimizer);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
         private static extern void DNNResetLayerWeights(UInt64 layerIndex);
         [DllImport(library, BestFitMapping = true, CallingConvention = CC, CharSet = charSet, ExactSpelling = true)]
@@ -3472,7 +3484,8 @@ namespace Interop
 
         public delegate void TrainProgressEventDelegate(DNNOptimizers Optim, UInt64 BatchSize, UInt64 Cycle, UInt64 TotalCycles, UInt64 Epoch, UInt64 TotalEpochs, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, DNNInterpolations Interpolation, Float Scaling, Float Rotation, UInt64 SampleIndex, Float Rate, Float Momentum, Float Beta2, Float Gamma, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState);
         public delegate void TestProgressEventDelegate(UInt64 BatchSize, UInt64 SampleIndex, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, DNNStates State, DNNTaskStates TaskState);
-        public delegate void NewEpochEventDelegate(UInt64 Cycle, UInt64 Epoch, UInt64 TotalEpochs, UInt64 Optimizer, Float Beta2, Float Gamma, Float Eps, bool HorizontalFlip, bool VerticalFlip, Float InputDropout, Float Cutout, bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, UInt64 Interpolation, Float Scaling, Float Rotation, Float Rate, UInt64 N, UInt64 D, UInt64 H, UInt64 W, UInt64 PadD, UInt64 PadH, UInt64 PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, UInt64 ElapsedNanoSecondes);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        public delegate void NewEpochEventDelegate(UInt64 Cycle, UInt64 Epoch, UInt64 TotalEpochs, UInt64 Optimizer, Float Beta2, Float Gamma, Float Eps, [MarshalAs(UnmanagedType.U1)] bool HorizontalFlip, [MarshalAs(UnmanagedType.U1)] bool VerticalFlip, Float InputDropout, Float Cutout, [MarshalAs(UnmanagedType.U1)] bool CutMix, Float AutoAugment, Float ColorCast, UInt64 ColorAngle, Float Distortion, UInt64 Interpolation, Float Scaling, Float Rotation, Float Rate, UInt64 N, UInt64 D, UInt64 H, UInt64 W, UInt64 PadD, UInt64 PadH, UInt64 PadW, Float Momentum, Float L2Penalty, Float Dropout, Float AvgTrainLoss, Float TrainErrorPercentage, Float TrainAccuracy, UInt64 TrainErrors, Float AvgTestLoss, Float TestErrorPercentage, Float TestAccuracy, UInt64 TestErrors, UInt64 ElapsedNanoSecondes);
         
 		private readonly System.Timers.Timer WorkerTimer;
 		private readonly StringBuilder sb;
@@ -3753,9 +3766,12 @@ namespace Interop
                 infoManaged.LayerType == DNNLayerTypes.BatchNormActivation ||
                 infoManaged.LayerType == DNNLayerTypes.BatchNormActivationDropout ||
                 infoManaged.LayerType == DNNLayerTypes.BatchNormRelu ||
+                infoManaged.LayerType == DNNLayerTypes.GroupNorm ||
                 infoManaged.LayerType == DNNLayerTypes.LayerNorm;
 
-            infoManaged.Activation = (DNNActivations)infoNative.Activation;
+            infoManaged.Activation = infoManaged.LayerType == DNNLayerTypes.BatchNormRelu
+                ? DNNActivations.Relu
+                : (DNNActivations)infoNative.Activation;
             infoManaged.Algorithm = (DNNAlgorithms)infoNative.Algorithm;
             infoManaged.ReduceOperation = (DNNReduceOperations)infoNative.ReduceOperation;
             infoManaged.Cost = (DNNCosts)infoNative.Cost;
@@ -4100,12 +4116,13 @@ namespace Interop
                         case DNNLayerTypes.DepthwiseConvolution:
                             {
                                 var depthwise = info.LayerType == DNNLayerTypes.DepthwiseConvolution;
-                                var color = !depthwise && info.InputC == 3;
-                                var border = (info.InputC != 3 && info.KernelH == 1 && info.KernelW == 1) ? (UInt64)0 : (UInt64)1;
+                                var grouped = !depthwise && info.Groups > 1;
+                                var color = !depthwise && !grouped && info.InputC == 3;
+                                var border = (grouped || color || info.KernelH != 1 || info.KernelW != 1) ? (UInt64)1 : (UInt64)0;
                                 var pitchH = info.KernelH + border;
                                 var pitchW = info.KernelW + border;
                                 var width = info.C * pitchH + border;
-                                var height = (info.InputC == 3) ? (pitchW + 3 * border) : (depthwise ? (pitchW + border) : ((info.InputC / info.Groups) * pitchW + border));
+                                var height = color ? (pitchW + 3 * border) : (depthwise ? (pitchW + border) : ((info.InputC / info.Groups) * pitchW + border));
                                 var area = height * width;
                                 var nativeTotalSize = color ? 3 * area : area + width;
                                 var totalSize = 4 * area;
@@ -4380,7 +4397,9 @@ namespace Interop
             {
                 if (NewEpoch != null)
                     DNNSetNewEpochDelegate(Marshal.GetFunctionPointerForDelegate(NewEpoch).ToPointer());
-            }          
+                else
+                    DNNSetNewEpochDelegate(null);
+            }
 
             SampleRate = (Float)0;
             State = DNNStates.Idle;
@@ -4447,6 +4466,13 @@ namespace Interop
 
         public DNNCheckMsg Check(ref StringBuilder definition)
         {
+            // NormalizeDefinition can grow the definition (for example, each
+            // '[' is prefixed with a newline and CRLF uses two characters).
+            var requiredCapacity = definition.Length * 3L + 16L;
+            if (requiredCapacity > int.MaxValue)
+                requiredCapacity = int.MaxValue;
+            definition.EnsureCapacity((int)requiredCapacity);
+
             var checkMsg = new CheckMsg();
 
             DNNCheck(definition, ref checkMsg);
