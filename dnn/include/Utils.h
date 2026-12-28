@@ -114,8 +114,6 @@ namespace dnn
 	constexpr auto PlainOptimizerWeights = true;
 	constexpr auto SingleMeanVariancePass = true;
 
-	//constexpr auto Reference = false;
-	
 	typedef float Float;
 	typedef double Double;
 	typedef long long Int;
