@@ -11,7 +11,7 @@ namespace dnn
 	public:
 		const Float Ratio;
 		const bool Padded;
-				                                                                               
+
 		ChannelSplitRatioLeft(const dnn::Device& device, const dnnl::memory::format_tag format, const std::string& name, const std::vector<Layer*>& inputs, const Float ratio = Float(0.375)) :
 			Layer(device, format, name, LayerTypes::ChannelSplitRatioLeft, 0, 0, UInt64(std::roundf(Float(inputs[0]->C)) * (std::roundf(Float(1)) - ratio)), inputs[0]->D, inputs[0]->H, inputs[0]->W, 0, 0, 0, inputs),
 			Ratio(ratio),
