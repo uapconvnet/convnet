@@ -51,7 +51,8 @@ namespace Convnet.PageViewModels
         private static bool initAction = true;
         private readonly DispatcherTimer clickWaitTimer;
         private PageViewModel? pageVM;
-        //private FileSystemWatcher watcher;
+        private FileSystemWatcher watcher;
+        private bool noWatcher = false;
 
         public override string DisplayName => "Edit";
     
@@ -92,7 +93,8 @@ namespace Convnet.PageViewModels
 
             AddCommandButtons();
 
-            /* watcher = new FileSystemWatcher(ScriptsDirectory, "Program.cs");
+            noWatcher = false;
+            watcher = new FileSystemWatcher(ScriptsDirectory, "Program.cs");
             
             watcher.NotifyFilter = NotifyFilters.Attributes
                                 | NotifyFilters.CreationTime
@@ -106,7 +108,7 @@ namespace Convnet.PageViewModels
             watcher.Changed += OnChanged;
             watcher.Error += OnError;
             watcher.IncludeSubdirectories = false;
-            watcher.EnableRaisingEvents = true; */
+            watcher.EnableRaisingEvents = true;
         }
 
         private void OnChanged(object sender, FileSystemEventArgs e)
@@ -115,16 +117,20 @@ namespace Convnet.PageViewModels
             {
                 return;
             }
-            //Console.WriteLine($"Changed: {e.FullPath}");
-            //System.Threading.Thread.Sleep(250);
-            try
+            
+            if (!noWatcher)
             {
-                var script = File.ReadAllText(Path.Combine(ScriptsDirectory, "Program.cs"));
-                Dispatcher.UIThread.Post(() => Script = script);
-            }
-            catch (Exception ex)
-            {
-                PrintException(ex);
+                //Console.WriteLine($"Changed: {e.FullPath}");
+
+                try
+                {
+                    var script = File.ReadAllText(Path.Combine(ScriptsDirectory, "Program.cs"));
+                    Dispatcher.UIThread.Post(() => Script = script);
+                }
+                catch (Exception ex)
+                {
+                    PrintException(ex);
+                }
             }
         }
 
@@ -695,6 +701,7 @@ namespace Convnet.PageViewModels
 
                 try
                 {
+                    noWatcher = true; // surpress fileWatcher
                     var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
                     File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
                     File.WriteAllText(Path.Combine(ScriptsDirectory, "Program.cs"), Script);
@@ -720,10 +727,12 @@ namespace Convnet.PageViewModels
                     DebugInfo = dirty ? log : "Build successful";
 
                     IsValid = true;
+                    noWatcher = false;
                 }
                 catch (Exception ex)
                 {
                     IsValid = true;
+                    noWatcher = false;
                     Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
                 }
             }
