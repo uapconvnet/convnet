@@ -202,8 +202,8 @@ namespace Convnet.PageViewModels
             var lockable = layer?.Lockable == true;
             var stopped = taskState == DNNTaskStates.Stopped;
 
-            SetCommandVisibility(Command.UnlockAll, lockable && !Settings.Default.DisableLocking);
-            SetCommandVisibility(Command.LockAll, lockable && !Settings.Default.DisableLocking);
+            SetCommandVisibility(Command.UnlockAll, !Settings.Default.DisableLocking);
+            SetCommandVisibility(Command.LockAll, !Settings.Default.DisableLocking);
             SetCommandVisibility(Command.OpenLayerWeights, lockable && stopped);
             SetCommandVisibility(Command.SaveLayerWeights, lockable);
             SetCommandVisibility(Command.ResetLayerWeights, lockable && stopped);
