@@ -26,7 +26,23 @@ namespace Convnet.PageViewModels
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
     public class EditPageViewModel : PageViewModelBase
     {
+        private static FileSystemWatcher watcher = new FileSystemWatcher
+        {
+            Path = ScriptsDirectory,
+            Filter =  "Program.cs",
+            NotifyFilter = NotifyFilters.Attributes
+                                | NotifyFilters.CreationTime
+                                | NotifyFilters.DirectoryName
+                                | NotifyFilters.FileName
+                                | NotifyFilters.LastAccess
+                                | NotifyFilters.LastWrite
+                                | NotifyFilters.Security
+                                | NotifyFilters.Size
+        };
+        private static bool noWatcher = false;
+        private static bool initAction = true;
         private static readonly string[] separator = [Environment.NewLine];
+
         private string modelName = Settings.Default.ModelNameActive;
         private string definition = Settings.Default.DefinitionEditing;
         private bool definitionStatus = false;
@@ -48,12 +64,9 @@ namespace Convnet.PageViewModels
         private string checkinfo = Settings.Default.CheckInfo;
         private string debuginfo = Settings.Default.DebugInfo;
         private bool dirty = true;
-        private static bool initAction = true;
         private readonly DispatcherTimer clickWaitTimer;
         private PageViewModel? pageVM;
-        private FileSystemWatcher watcher;
-        private bool noWatcher = false;
-
+        
         public override string DisplayName => "Edit";
     
         public event EventHandler? Open;
@@ -92,18 +105,6 @@ namespace Convnet.PageViewModels
             VisualStudioCommand = ReactiveCommand.Create(() => { VisualStudio(this, new RoutedEventArgs()); });
 
             AddCommandButtons();
-
-            noWatcher = false;
-            watcher = new FileSystemWatcher(ScriptsDirectory, "Program.cs");
-            
-            watcher.NotifyFilter = NotifyFilters.Attributes
-                                | NotifyFilters.CreationTime
-                                | NotifyFilters.DirectoryName
-                                | NotifyFilters.FileName
-                                | NotifyFilters.LastAccess
-                                | NotifyFilters.LastWrite
-                                | NotifyFilters.Security
-                                | NotifyFilters.Size;
 
             watcher.Changed += OnChanged;
             watcher.Error += OnError;
