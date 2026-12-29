@@ -39,6 +39,40 @@ namespace Convnet.PageViewModels
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
     public class TrainPageViewModel : PageViewModelBase
     {
+        private enum Command
+        {
+            Start = 0,
+            Stop = 1,
+            Pause = 2,
+            Editor = 3,
+            Strategies = 4,
+            SeparatorAfterStrategies = 5,
+            Open = 6,
+            Save = 7,
+            SaveAs = 8,
+            Reset = 9,
+            Clear = 10,
+            SeparatorAfterClear = 11,
+            Dataset = 12,
+            Optimizer = 13,
+            SeparatorAfterOptimizer = 14,
+            CostLayers = 15,
+            Layers = 16,
+            DisableLocking = 17,
+            UnlockAll = 18,
+            LockAll = 19,
+            OpenLayerWeights = 20,
+            SaveLayerWeights = 21,
+            ResetLayerWeights = 22,
+            SeparatorAfterLayerWeights = 23,
+            TrainingPlot = 24,
+            PlotType = 25,
+            PixelSize = 26,
+            SeparatorAfterPixelSize = 27,
+            Refresh = 28,
+            RefreshRate = 29
+        }
+
         private static readonly string nwl              = Environment.NewLine;
 
         private readonly string stringTesting           = "Testing" + nwl + 
@@ -69,7 +103,7 @@ namespace Convnet.PageViewModels
         private readonly string stringStdDevNegative    = " Std:    {0:N8}" + nwl;
         private readonly string stringMeanPositive      = " Mean:    {0:N8}" + nwl;
         private readonly string stringMeanNegative      = " Mean:   {0:N8}" + nwl;
-        private readonly string stringMminPositive      = " Min:     {0:N8}" + nwl;
+        private readonly string stringMinPositive       = " Min:     {0:N8}" + nwl;
         private readonly string stringMinNegative       = " Min:    {0:N8}" + nwl;
         private readonly string stringMaxPositive       = " Max:     {0:N8}" + nwl;
         private readonly string stringMaxNegative       = " Max:    {0:N8}" + nwl;
@@ -117,6 +151,7 @@ namespace Convnet.PageViewModels
         private Avalonia.Media.Imaging.WriteableBitmap? inputSnapshot;
         private StringBuilder sb = new StringBuilder();
         private PageViewModel? pageVM;
+        private DNNModel? subscribedModel;
 
 
         public PageViewModel? PageVM
@@ -141,6 +176,103 @@ namespace Convnet.PageViewModels
 
 
         public bool IsUpdating = false;
+
+        private Control CommandAt(Command command) => CommandToolBar[(int)command];
+
+        private void SetCommandVisibility(Command command, bool visible)
+        {
+            CommandAt(command).IsVisible = visible;
+        }
+
+        private void SetTrainingCommandVisibility(bool running, bool paused = false)
+        {
+            var stopped = !running && !paused;
+
+            SetCommandVisibility(Command.Start, !running);
+            SetCommandVisibility(Command.Stop, running || paused);
+            SetCommandVisibility(Command.Pause, running);
+            SetCommandVisibility(Command.Open, stopped);
+            SetCommandVisibility(Command.Save, true);
+            SetCommandVisibility(Command.SaveAs, true);
+            SetCommandVisibility(Command.Reset, stopped);
+        }
+
+        private void UpdateLayerCommandVisibility(DNNLayerInfo? layer, DNNTaskStates taskState)
+        {
+            var lockable = layer?.Lockable == true;
+            var stopped = taskState == DNNTaskStates.Stopped;
+
+            SetCommandVisibility(Command.UnlockAll, lockable && !Settings.Default.DisableLocking);
+            SetCommandVisibility(Command.LockAll, lockable && !Settings.Default.DisableLocking);
+            SetCommandVisibility(Command.OpenLayerWeights, lockable && stopped);
+            SetCommandVisibility(Command.SaveLayerWeights, lockable);
+            SetCommandVisibility(Command.ResetLayerWeights, lockable && stopped);
+        }
+
+        private DNNLayerInfo? GetSelectedLayer(DNNModel? model)
+        {
+            if (model?.Layers == null || layersComboBox == null || layersComboBox.SelectedIndex < 0 || layersComboBox.SelectedIndex >= model.Layers.Count)
+                return null;
+
+            return model.Layers[layersComboBox.SelectedIndex];
+        }
+
+        private void SubscribeModel(DNNModel? model)
+        {
+            if (subscribedModel != null)
+            {
+                subscribedModel.NewEpoch -= NewEpoch;
+                subscribedModel.TrainProgress -= TrainProgress;
+            }
+
+            subscribedModel = model;
+
+            if (subscribedModel != null)
+            {
+                subscribedModel.NewEpoch += NewEpoch;
+                subscribedModel.TrainProgress += TrainProgress;
+            }
+        }
+
+        private static FuncDataTemplate<DNNLayerInfo> CreateLayerTemplate(bool disableLocking)
+        {
+            if (disableLocking)
+            {
+                return new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock
+                {
+                    [!TextBlock.TextProperty] = new Binding("Name"),
+                    [!TextBlock.FontWeightProperty] = new Binding
+                    {
+                        Path = "HasWeights",
+                        Mode = BindingMode.OneWay,
+                        Converter = new Converters.BoolToFontWeightConverter(),
+                        ConverterParameter = typeof(FontWeight)
+                    }
+                });
+            }
+
+            return new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new CheckBox
+            {
+                [!CheckBox.IsHitTestVisibleProperty] = new Binding
+                {
+                    Path = "HasWeights",
+                    Mode = BindingMode.OneWay
+                },
+                [!CheckBox.IsCheckedProperty] = new Binding
+                {
+                    Path = "LockUpdate",
+                    Mode = BindingMode.TwoWay
+                },
+                [!CheckBox.ContentProperty] = new Binding("Name"),
+                [!CheckBox.FontWeightProperty] = new Binding
+                {
+                    Path = "HasWeights",
+                    Mode = BindingMode.OneWay,
+                    Converter = new Converters.BoolToFontWeightConverter(),
+                    ConverterParameter = typeof(FontWeight)
+                }
+            });
+        }
 
         public ReactiveCommand<SelectionChangedEventArgs, RxVoid> SelectionChangedCommand { get; }
 
@@ -186,8 +318,7 @@ namespace Convnet.PageViewModels
 
             if (pvm.Model != null)
             {
-                pvm.Model.NewEpoch += NewEpoch;
-                pvm.Model.TrainProgress += TrainProgress;
+                SubscribeModel(pvm.Model);
 
                 if (Settings.Default.SelectedItems == null)
                     Settings.Default.SelectedItems = new ObservableCollection<DNNTrainingResult>();
@@ -379,33 +510,27 @@ namespace Convnet.PageViewModels
             costLayersComboBox.SelectionChanged += CostLayersComboBox_SelectionChanged;
             if (PageVM != null)
                 costLayersComboBox.IsVisible = PageVM.Model?.CostLayerCount > 1;
-            
+
+            var layerCount = PageVM?.Model?.Layers?.Count ?? 0;
+            var selectedLayerIndex = layerCount > 0
+                ? Math.Clamp(Settings.Default.SelectedLayer, 0, layerCount - 1)
+                : 0;
+            var selectedLayerLockable = layerCount > 0 && PageVM?.Model?.Layers?[selectedLayerIndex].Lockable == true;
+
             layersComboBox = new ComboBox
             {
                 Name = "ComboBoxLayers",
                 Height=20,
                 DataContext = PageVM?.Model,
                 ItemsSource = PageVM?.Model?.Layers,
-                ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } }),
-                SelectedIndex = Settings.Default.SelectedLayer,
-                //SelectionChanged += LayersComboBox_SelectionChanged
+                ItemTemplate = CreateLayerTemplate(Settings.Default.DisableLocking),
+                SelectedIndex = selectedLayerIndex
             };
             ToolTip.SetTip(layersComboBox, "Layer");
-
-            if (Settings.Default.DisableLocking)
-                layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
-            else
-                layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new CheckBox {[!CheckBox.IsHitTestVisibleProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay },[!CheckBox.IsCheckedProperty] = new Binding {Path = "LockUpdate", Mode = BindingMode.TwoWay}, [!CheckBox.ContentProperty] = new Binding("Name"), [!CheckBox.FontWeightProperty] = new Binding {Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) }});
-            //layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
-            //layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value) => value is not null, (value, namescope) => new CheckBox {[!CheckBox.IsHitTestVisibleProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay },[!CheckBox.IsCheckedProperty] = new Binding {Path = "LockUpdate", Mode = BindingMode.TwoWay}, [!CheckBox.ContentProperty] = new Binding("Name"), [!CheckBox.FontWeightProperty] = new Binding {Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) }});
-            //layersComboBox.ItemTemplate = GetLockTemplate();
-            //layersComboBox.SourceUpdated += LayersComboBox_SourceUpdated;
-            //layersComboBox.IsSynchronizedWithCurrentItem = true;
-            //layersComboBox.SelectedIndex = Settings.Default.SelectedLayer;
             layersComboBox.SelectionChanged += LayersComboBox_SelectionChanged;
             
             if (PageVM?.Model != null)
-                PageVM?.Model.SelectedIndex = Settings.Default.SelectedLayer;
+                PageVM?.Model.SelectedIndex = selectedLayerIndex;
 
             disableLockingCheckBox = new CheckBox
             {
@@ -421,7 +546,7 @@ namespace Convnet.PageViewModels
                 Name = "UnlockAllButton",
                 Content = ApplicationHelper.LoadFromResource("Unlock.png"),
                 ClickMode = ClickMode.Release,
-                IsVisible = !Settings.Default.DisableLocking && PageVM != null && PageVM.Model != null && PageVM.Model.Layers != null && PageVM.Model.Layers[Settings.Default.SelectedLayer].Lockable
+                IsVisible = !Settings.Default.DisableLocking && selectedLayerLockable
             };
             ToolTip.SetTip(unlockAllButton, "Unlock All");
             unlockAllButton.Click += UnlockAll_Click;
@@ -431,7 +556,7 @@ namespace Convnet.PageViewModels
                 Name = "LockAllButton",
                 Content = ApplicationHelper.LoadFromResource("Lock.png"),
                 ClickMode = ClickMode.Release,
-                IsVisible = !Settings.Default.DisableLocking && PageVM != null && PageVM.Model != null && PageVM.Model.Layers != null && PageVM.Model.Layers[Settings.Default.SelectedLayer].Lockable
+                IsVisible = !Settings.Default.DisableLocking && selectedLayerLockable
             };
             ToolTip.SetTip(lockAllButton, "Lock All");
             lockAllButton.Click += LockAll_Click;
@@ -559,42 +684,42 @@ namespace Convnet.PageViewModels
             };
             refreshRateIntegerUpDown.Bind(NumericUpDown.ValueProperty, binding);
 
-            CommandToolBar.Add(startButton);                        // 0
-            CommandToolBar.Add(stopButton);                         // 1
-            CommandToolBar.Add(pauseButton);                        // 2
-            CommandToolBar.Add(editorButton);                       // 3
-            CommandToolBar.Add(strategiesButton);                   // 4
-            CommandToolBar.Add(new Separator());                    // 5
-            CommandToolBar.Add(openButton);                         // 6
-            CommandToolBar.Add(saveButton);                         // 7
-            CommandToolBar.Add(saveAsButton);                       // 8
-            CommandToolBar.Add(resetButton);                        // 9
-            CommandToolBar.Add(clearButton);                        // 10
-            CommandToolBar.Add(new Separator());                    // 11
-            CommandToolBar.Add(dataProviderComboBox);               // 12
-            CommandToolBar.Add(optimizerComboBox);                  // 13
-            CommandToolBar.Add(new Separator());                    // 14
-            CommandToolBar.Add(costLayersComboBox);                 // 15
-            CommandToolBar.Add(layersComboBox);                     // 16
-            CommandToolBar.Add(disableLockingCheckBox);             // 17
-            CommandToolBar.Add(unlockAllButton);                    // 18
-            CommandToolBar.Add(lockAllButton);                      // 19
-            CommandToolBar.Add(openLayerWeightsButton);             // 20
-            CommandToolBar.Add(saveLayerWeightsButton);             // 21
-            CommandToolBar.Add(resetLayerWeightsButton);            // 22
-            CommandToolBar.Add(new Separator());                    // 23
-            CommandToolBar.Add(trainingPlotCheckBox);               // 24
-            CommandToolBar.Add(plotTypeComboBox);                   // 25
-            CommandToolBar.Add(pixelSizeSlider);                    // 26
-            CommandToolBar.Add(new Separator());                    // 27
-            CommandToolBar.Add(refreshButton);                      // 28
-            CommandToolBar.Add(refreshRateIntegerUpDown);           // 29
+            CommandToolBar.Add(startButton);                        // Command.Start
+            CommandToolBar.Add(stopButton);                         // Command.Stop
+            CommandToolBar.Add(pauseButton);                        // Command.Pause
+            CommandToolBar.Add(editorButton);                       // Command.Editor
+            CommandToolBar.Add(strategiesButton);                   // Command.Strategies
+            CommandToolBar.Add(new Separator());                    // Command.SeparatorAfterStrategies
+            CommandToolBar.Add(openButton);                         // Command.Open
+            CommandToolBar.Add(saveButton);                         // Command.Save
+            CommandToolBar.Add(saveAsButton);                       // Command.SaveAs
+            CommandToolBar.Add(resetButton);                        // Command.Reset
+            CommandToolBar.Add(clearButton);                        // Command.Clear
+            CommandToolBar.Add(new Separator());                    // Command.SeparatorAfterClear
+            CommandToolBar.Add(dataProviderComboBox);               // Command.Dataset
+            CommandToolBar.Add(optimizerComboBox);                  // Command.Optimizer
+            CommandToolBar.Add(new Separator());                    // Command.SeparatorAfterOptimizer
+            CommandToolBar.Add(costLayersComboBox);                 // Command.CostLayers
+            CommandToolBar.Add(layersComboBox);                     // Command.Layers
+            CommandToolBar.Add(disableLockingCheckBox);             // Command.DisableLocking
+            CommandToolBar.Add(unlockAllButton);                    // Command.UnlockAll
+            CommandToolBar.Add(lockAllButton);                      // Command.LockAll
+            CommandToolBar.Add(openLayerWeightsButton);             // Command.OpenLayerWeights
+            CommandToolBar.Add(saveLayerWeightsButton);             // Command.SaveLayerWeights
+            CommandToolBar.Add(resetLayerWeightsButton);            // Command.ResetLayerWeights
+            CommandToolBar.Add(new Separator());                    // Command.SeparatorAfterLayerWeights
+            CommandToolBar.Add(trainingPlotCheckBox);               // Command.TrainingPlot
+            CommandToolBar.Add(plotTypeComboBox);                   // Command.PlotType
+            CommandToolBar.Add(pixelSizeSlider);                    // Command.PixelSize
+            CommandToolBar.Add(new Separator());                    // Command.SeparatorAfterPixelSize
+            CommandToolBar.Add(refreshButton);                      // Command.Refresh
+            CommandToolBar.Add(refreshRateIntegerUpDown);           // Command.RefreshRate
         }
         
         private void TrainPageViewModel_RefreshRateChanged(object? sender, int e)
         {
             if (RefreshTimer != null)
-                RefreshTimer.Interval = 1000 * e;
+                RefreshTimer.Interval = 1000 * Math.Max(1, e);
         }
 
         private async void TrainPageViewModel_ModelChanged(object? sender, EventArgs e)
@@ -603,6 +728,12 @@ namespace Convnet.PageViewModels
             ShowSample = false;
             ShowWeights = false;
             ShowWeightsSnapshot = false;
+            EpochDuration = TimeSpan.Zero;
+            InputSnapshot = null;
+            WeightsSnapshot = null;
+            LayerInfo = string.Empty;
+            WeightsMinMax = string.Empty;
+            ProgressText = string.Empty;
 
             gotoEpoch = Settings.Default.GotoEpoch;
             gotoCycle = Settings.Default.GotoCycle;
@@ -610,38 +741,50 @@ namespace Convnet.PageViewModels
             CurrentPlotType = (PlotType)Settings.Default.PlotType;
             Optimizer = (DNNOptimizers)Settings.Default.Optimizer;
 
-            if (pageVM != null && pageVM.Model != null)
-            {
-                pageVM.Model.NewEpoch += NewEpoch;
-                pageVM.Model.TrainProgress += TrainProgress;
+            var model = pageVM?.Model;
+            SubscribeModel(model);
 
-                if (pageVM.Model.CostLayers != null)
+            if (model != null)
+            {
+                if (costLayersComboBox != null)
                 {
-                    costLayersComboBox?.Items.Clear();
-                    for (uint layer = 0u; layer < pageVM.Model.CostLayerCount; layer++)
+                    costLayersComboBox.Items.Clear();
+                    if (model.CostLayers != null)
                     {
-                        var item = new ComboBoxItem
+                        for (uint layer = 0u; layer < model.CostLayerCount; layer++)
                         {
-                            Name = "CostLayer" + layer.ToString(),
-                            Content = pageVM.Model.CostLayers[layer].Name,
-                            Tag = layer
-                        };
-                        costLayersComboBox?.Items.Add(item);
+                            var item = new ComboBoxItem
+                            {
+                                Name = "CostLayer" + layer.ToString(),
+                                Content = model.CostLayers[layer].Name,
+                                Tag = layer
+                            };
+                            costLayersComboBox.Items.Add(item);
+                        }
                     }
                 }
-            }
-            if (pageVM != null && pageVM.Model != null && costLayersComboBox != null && layersComboBox != null)
-            {
-                if (pageVM.Model.CostLayers != null)
+
+                if (costLayersComboBox != null && layersComboBox != null)
                 {
-                    costLayersComboBox.SelectedIndex = (int)pageVM.Model.CostIndex;
-                    selectedCostIndex = costLayersComboBox.SelectedIndex;
-                    costLayersComboBox.IsEnabled = pageVM.Model.CostLayerCount > 1;
-                    costLayersComboBox.IsVisible = pageVM.Model.CostLayerCount > 1;
+                    if (model.CostLayers != null)
+                    {
+                        costLayersComboBox.SelectedIndex = (int)model.CostIndex;
+                        selectedCostIndex = costLayersComboBox.SelectedIndex;
+                        costLayersComboBox.IsEnabled = model.CostLayerCount > 1;
+                        costLayersComboBox.IsVisible = model.CostLayerCount > 1;
+                    }
+                    else
+                    {
+                        costLayersComboBox.SelectedIndex = -1;
+                        selectedCostIndex = -1;
+                        costLayersComboBox.IsEnabled = false;
+                        costLayersComboBox.IsVisible = false;
+                    }
+
+                    layersComboBox.ItemsSource = model.Layers;
+                    layersComboBox.SelectedIndex = 0;
+                    model.SelectedIndex = 0;
                 }
-                layersComboBox.ItemsSource = pageVM.Model.Layers;
-                layersComboBox.SelectedIndex = 0;
-                pageVM.Model.SelectedIndex = 0;
             }
 
             SelectedItems = new ObservableCollection<DNNTrainingResult>();
@@ -672,30 +815,37 @@ namespace Convnet.PageViewModels
         {
             Dispatcher.UIThread.Invoke(() =>
             {
-                if (pageVM != null && pageVM.Model != null && pageVM.Model.CostLayers != null)
-                {
-                    var span = pageVM.Model.Duration.Elapsed.Subtract(EpochDuration);
-                    EpochDuration = pageVM.Model.Duration.Elapsed;
-                    for (UInt64 c = 0; c < pageVM.Model.CostLayerCount; c++)
-                    {
-                        pageVM.Model.UpdateCostInfo(c);
-                        DNNCostLayer cost = pageVM.Model.CostLayers[c];
-                        TrainingLog?.Add(new DNNTrainingResult(Cycle, Epoch, cost.GroupIndex, c, cost.Name, N, D, H, W, PadD, PadH, PadW, (DNNOptimizers)Optimizer, Rate, Eps, Momentum, Beta2, Gamma, L2Penalty, Dropout, InputDropout, Cutout, CutMix, AutoAugment, HorizontalFlip, VerticalFlip, ColorCast, ColorAngle, Distortion, (DNNInterpolations)Interpolation, Scaling, Rotation, cost.AvgTrainLoss, cost.TrainErrors, cost.TrainErrorPercentage, cost.TrainAccuracy, cost.AvgTestLoss, cost.TestErrors, cost.TestErrorPercentage, cost.TestAccuracy, (Int64)span.TotalMilliseconds, span));
-                    }
-                    if (TrainingLog != null)
-                        SelectedIndex = TrainingLog.Count - 1;
+                var model = pageVM?.Model;
+                if (model?.CostLayers == null)
+                    return;
 
-                    var epoch = "(" + pageVM.Dataset.ToString().ToLower() + ")(" + ((DNNOptimizers)Optimizer).ToString().ToLower() + ")" + Epoch.ToString() + "-" + Cycle.ToString() + "-" + TrainErrors.ToString() + "-" + TestErrors.ToString();
-                    var path = Path.Combine(DefinitionsDirectory, Settings.Default.ModelNameActive, epoch);
-                    if (Directory.Exists(path))
+                var elapsed = model.Duration.Elapsed;
+                var span = elapsed - EpochDuration;
+                if (span < TimeSpan.Zero)
+                    span = TimeSpan.Zero;
+                EpochDuration = elapsed;
+
+                var log = TrainingLog;
+                for (UInt64 c = 0; c < model.CostLayerCount; c++)
+                {
+                    model.UpdateCostInfo(c);
+                    DNNCostLayer cost = model.CostLayers[c];
+                    log?.Add(new DNNTrainingResult(Cycle, Epoch, cost.GroupIndex, c, cost.Name, N, D, H, W, PadD, PadH, PadW, (DNNOptimizers)Optimizer, Rate, Eps, Momentum, Beta2, Gamma, L2Penalty, Dropout, InputDropout, Cutout, CutMix, AutoAugment, HorizontalFlip, VerticalFlip, ColorCast, ColorAngle, Distortion, (DNNInterpolations)Interpolation, Scaling, Rotation, cost.AvgTrainLoss, cost.TrainErrors, cost.TrainErrorPercentage, cost.TrainAccuracy, cost.AvgTestLoss, cost.TestErrors, cost.TestErrorPercentage, cost.TestAccuracy, (Int64)span.TotalMilliseconds, span));
+                }
+
+                if (log != null)
+                    SelectedIndex = log.Count - 1;
+
+                var epoch = "(" + model.Dataset.ToString().ToLower() + ")(" + ((DNNOptimizers)Optimizer).ToString().ToLower() + ")" + Epoch.ToString() + "-" + Cycle.ToString() + "-" + TrainErrors.ToString() + "-" + TestErrors.ToString();
+                var path = Path.Combine(DefinitionsDirectory, model.Name, epoch);
+                if (Directory.Exists(path))
+                {
+                    try
                     {
-                        try
-                        {
-                            File.WriteAllText(Path.Combine(path, "Program.cs"), string.IsNullOrWhiteSpace(Settings.Default.ScriptActive) ? Settings.Default.Script : Settings.Default.ScriptActive);
-                        }
-                        catch (Exception)
-                        { 
-                        }
+                        File.WriteAllText(Path.Combine(path, "Program.cs"), string.IsNullOrWhiteSpace(Settings.Default.ScriptActive) ? Settings.Default.Script : Settings.Default.ScriptActive);
+                    }
+                    catch (Exception)
+                    { 
                     }
                 }
             }, DispatcherPriority.Send);
@@ -803,36 +953,11 @@ namespace Convnet.PageViewModels
 
                                 ProgressText = string.Empty;
 
-                                ToolTip.SetTip(CommandToolBar[0], "Start Training");
-                                CommandToolBar[0].IsVisible = true;
-                                CommandToolBar[1].IsVisible = false;
-                                CommandToolBar[2].IsVisible = false;
-
-                                CommandToolBar[5].IsVisible = true;
-                                CommandToolBar[6].IsVisible = true;
-                                CommandToolBar[7].IsVisible = true;
-                                CommandToolBar[8].IsVisible = true;
-                                CommandToolBar[9].IsVisible = true;
-
-                                CommandToolBar[17].IsVisible = true;
-                                CommandToolBar[18].IsVisible = false;
-                                CommandToolBar[19].IsVisible = false;
-                                CommandToolBar[20].IsVisible = false;
-                                CommandToolBar[21].IsVisible = false;
-                                CommandToolBar[22].IsVisible = false;
-
-                                if (layersComboBox != null && pageVM.Model.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
-                                {
-                                    var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
-                                    if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
-                                    {
-                                        CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
-                                        CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
-                                        CommandToolBar[20].IsVisible = true;
-                                        CommandToolBar[21].IsVisible = true;
-                                        CommandToolBar[22].IsVisible = true;
-                                    }
-                                }
+                                ToolTip.SetTip(CommandAt(Command.Start), "Start Training");
+                                SetTrainingCommandVisibility(false);
+                                SetCommandVisibility(Command.SeparatorAfterStrategies, true);
+                                SetCommandVisibility(Command.DisableLocking, true);
+                                UpdateLayerCommandVisibility(GetSelectedLayer(pageVM.Model), pageVM.Model.TaskState);
 
                                 pageVM.OnPageTaskStatusChange();
                             }
@@ -857,20 +982,13 @@ namespace Convnet.PageViewModels
                 Settings.Default.DisableLocking = disableLockingCheckBox.IsChecked.Value;
                 Settings.Default.Save();
 
-                pageVM?.Model?.SetDisableLocking(Settings.Default.DisableLocking);
-
-                if (unlockAllButton != null)
-                    unlockAllButton.IsVisible = !Settings.Default.DisableLocking;
-                if (lockAllButton != null)
-                    lockAllButton.IsVisible = !Settings.Default.DisableLocking;
+                var model = pageVM?.Model;
+                model?.SetDisableLocking(Settings.Default.DisableLocking);
 
                 if (layersComboBox != null)
-                {
-                    if (Settings.Default.DisableLocking)
-                        layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value, namescope) => new TextBlock { [!TextBlock.TextProperty] = new Binding("Name"), [!TextBlock.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
-                    else
-                        layersComboBox.ItemTemplate = new FuncDataTemplate<DNNLayerInfo>((value) => value is not null, (value, namescope) => new CheckBox { [!CheckBox.IsHitTestVisibleProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay }, [!CheckBox.IsCheckedProperty] = new Binding { Path = "LockUpdate", Mode = BindingMode.TwoWay }, [!CheckBox.ContentProperty] = new Binding("Name"), [!CheckBox.FontWeightProperty] = new Binding { Path = "HasWeights", Mode = BindingMode.OneWay, Converter = new Converters.BoolToFontWeightConverter(), ConverterParameter = typeof(FontWeight) } });
-                }
+                    layersComboBox.ItemTemplate = CreateLayerTemplate(Settings.Default.DisableLocking);
+
+                UpdateLayerCommandVisibility(GetSelectedLayer(model), model?.TaskState ?? DNNTaskStates.Stopped);
 
                 //int index = layersComboBox.SelectedIndex;
                 //if (index > 0)
@@ -978,35 +1096,10 @@ namespace Convnet.PageViewModels
             Settings.Default.PixelSize = temp;
             Settings.Default.Save();
 
-            if (pageVM != null && pageVM.Model != null)
+            if (pageVM?.Model != null)
                 pageVM.Model.BlockSize = (ulong)temp;
 
-            Dispatcher.UIThread.Invoke(() =>
-            {
-                if (pageVM != null && pageVM.Model != null && pageVM.Model.Layers != null && layersComboBox?.SelectedIndex >= 0)
-                {
-                    var index = layersComboBox.SelectedIndex;
-                    if (index < (int)pageVM.Model.LayerCount)
-                    {
-                        Settings.Default.SelectedLayer = index;
-                        Settings.Default.Save();
-                        pageVM.Model.SelectedIndex = index;
-
-                        ShowSample = pageVM.Model.TaskState == DNNTaskStates.Running;
-                        ShowWeights = pageVM.Model.Layers[index].WeightCount > 0 || Settings.Default.Timings;
-                        ShowWeightsSnapshot = (pageVM.Model.Layers[index].IsNormLayer && pageVM.Model.Layers[index].Scaling) || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.DepthwiseConvolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.ConvolutionTranspose || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Convolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Dense || (pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Activation && pageVM.Model.Layers[index].WeightCount > 0);
-
-                        if (index == 0)
-                            pageVM.Model.UpdateLayerInfo((ulong)index, ShowSample);
-                        else
-                            pageVM.Model.UpdateLayerInfo((ulong)index, ShowWeightsSnapshot);
-
-                        WeightsSnapshotX = pageVM.Model.Layers[index].WeightsSnapshotX;
-                        WeightsSnapshotY = pageVM.Model.Layers[index].WeightsSnapshotY;
-                        WeightsSnapshot = pageVM.Model.Layers[index].WeightsSnapshot;
-                    }
-                }
-            });
+            Dispatcher.UIThread.Invoke(() => RefreshSelectedLayer());
         }
 
         private void TrainingPlotCheckBox_IsCheckedChanged(object? sender, RoutedEventArgs e)
@@ -1043,52 +1136,54 @@ namespace Convnet.PageViewModels
                 PointsTrain?.Clear();
                 PointsTest?.Clear();
 
-                if (TrainingLog != null)
+                switch (CurrentPlotType)
                 {
-                    switch (CurrentPlotType)
+                    case PlotType.Accuracy:
+                        PointsTrainLabel = "Train Accuracy %";
+                        PointsTestLabel = "Test Accuracy %";
+                        break;
+
+                    case PlotType.Error:
+                        PointsTrainLabel = "Train Error %";
+                        PointsTestLabel = "Test Error %";
+                        break;
+
+                    case PlotType.Loss:
+                        PointsTrainLabel = "Avg Train Loss";
+                        PointsTestLabel = "Avg Test Loss";
+                        break;
+                }
+
+                var log = TrainingLog;
+                if (log != null)
+                {
+                    var selectedCostIndex = SelectedCostIndex;
+                    foreach (var result in log)
                     {
-                        case PlotType.Accuracy:
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTrain?.Add(new DataPoint(result.Epoch, result.TrainAccuracy));
+                        if ((int)result.CostIndex != selectedCostIndex)
+                            continue;
 
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTest?.Add(new DataPoint(result.Epoch, result.TestAccuracy));
+                        switch (CurrentPlotType)
+                        {
+                            case PlotType.Accuracy:
+                                PointsTrain?.Add(new DataPoint(result.Epoch, result.TrainAccuracy));
+                                PointsTest?.Add(new DataPoint(result.Epoch, result.TestAccuracy));
+                                break;
 
-                            PointsTrainLabel = "Train Accuracy %";
-                            PointsTestLabel = "Test Accuracy %";
-                            break;
+                            case PlotType.Error:
+                                PointsTrain?.Add(new DataPoint(result.Epoch, result.TrainErrorPercentage));
+                                PointsTest?.Add(new DataPoint(result.Epoch, result.TestErrorPercentage));
+                                break;
 
-                        case PlotType.Error:
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTrain?.Add(new DataPoint(result.Epoch, result.TrainErrorPercentage));
-
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTest?.Add(new DataPoint(result.Epoch, result.TestErrorPercentage));
-
-                            PointsTrainLabel = "Train Error %";
-                            PointsTestLabel = "Test Error %";
-                            break;
-
-                        case PlotType.Loss:
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTrain?.Add(new DataPoint(result.Epoch, result.AvgTrainLoss));
-
-                            foreach (DNNTrainingResult result in TrainingLog)
-                                if ((int)result.CostIndex == SelectedCostIndex)
-                                    PointsTest?.Add(new DataPoint(result.Epoch, result.AvgTestLoss));
-
-                            PointsTrainLabel = "Avg Train Loss";
-                            PointsTestLabel = "Avg Test Loss";
-                            break;
+                            case PlotType.Loss:
+                                PointsTrain?.Add(new DataPoint(result.Epoch, result.AvgTrainLoss));
+                                PointsTest?.Add(new DataPoint(result.Epoch, result.AvgTestLoss));
+                                break;
+                        }
                     }
                 }
 
-                if (plotModel != null)
+                if (plotModel != null && plotModel.Series.Count >= 2)
                 {
                     plotModel.Series[0].Title = PointsTrainLabel;
                     plotModel.Series[1].Title = PointsTestLabel;
@@ -1453,8 +1548,7 @@ namespace Convnet.PageViewModels
                 this.RaiseAndSetIfChanged(ref refreshRate, value);
 
                 Settings.Default.RefreshInterval = refreshRate;
-                EventHandler<int> handler = RefreshRateChanged;
-                handler.Invoke(this, refreshRate);
+                RefreshRateChanged?.Invoke(this, refreshRate);
             }
         }
 
@@ -1465,12 +1559,19 @@ namespace Convnet.PageViewModels
                 TrainingLog.Clear();
                 pageVM?.Model?.ClearLog();
             }
+
             SelectedIndex = -1;
-            ProgressText = String.Empty;
-            Label = String.Empty;
+            ProgressText = string.Empty;
+            Label = string.Empty;
+            LayerInfo = string.Empty;
+            WeightsMinMax = string.Empty;
             InputSnapshot = null;
+            WeightsSnapshot = null;
             ShowProgress = false;
             ShowSample = false;
+            ShowWeights = false;
+            ShowWeightsSnapshot = false;
+            EpochDuration = TimeSpan.Zero;
             RefreshTrainingPlot();
         }
 
@@ -1528,31 +1629,8 @@ namespace Convnet.PageViewModels
                                 pageVM.Model.SetCostIndex((uint)SelectedCostIndex);
                             pageVM.Model.Start(true);
                             RefreshTimer.Start();
-                            CommandToolBar[0].IsVisible = false;
-                            CommandToolBar[1].IsVisible = true;
-                            CommandToolBar[2].IsVisible = true;
-
-                            CommandToolBar[6].IsVisible = false;
-                            CommandToolBar[7].IsVisible = true;
-                            CommandToolBar[8].IsVisible = true;
-                            CommandToolBar[9].IsVisible = false;
-
-                            CommandToolBar[18].IsVisible = false;
-                            CommandToolBar[19].IsVisible = false;
-                            CommandToolBar[20].IsVisible = false;
-                            CommandToolBar[21].IsVisible = false;
-                            CommandToolBar[22].IsVisible = false;
-
-                            if (layersComboBox != null && pageVM.Model.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
-                            {
-                                var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
-                                if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
-                                {
-                                    CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
-                                    CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
-                                    CommandToolBar[21].IsVisible = true;
-                                }
-                            }
+                            SetTrainingCommandVisibility(true);
+                            UpdateLayerCommandVisibility(GetSelectedLayer(pageVM.Model), pageVM.Model.TaskState);
 
                             ShowProgress = true;
                             ShowSample = true;
@@ -1566,14 +1644,7 @@ namespace Convnet.PageViewModels
                     if (pageVM?.Model?.TaskState == DNNTaskStates.Paused)
                     {
                         pageVM.Model.Resume();
-                        CommandToolBar[0].IsVisible = false;
-                        CommandToolBar[1].IsVisible = true;
-                        CommandToolBar[2].IsVisible = true;
-
-                        CommandToolBar[6].IsVisible = false;
-                        CommandToolBar[7].IsVisible = true;
-                        CommandToolBar[8].IsVisible = true;
-                        CommandToolBar[9].IsVisible = false;
+                        SetTrainingCommandVisibility(true);
 
                         ShowProgress = true;
                         ShowSample = true;
@@ -1599,34 +1670,9 @@ namespace Convnet.PageViewModels
 
                     pageVM.Model?.Stop();
 
-                    ToolTip.SetTip(CommandToolBar[0], "Start Training");
-                    CommandToolBar[0].IsVisible = true;
-                    CommandToolBar[1].IsVisible = false;
-                    CommandToolBar[2].IsVisible = false;
-
-                    CommandToolBar[6].IsVisible = true;
-                    CommandToolBar[7].IsVisible = true;
-                    CommandToolBar[8].IsVisible = true;
-                    CommandToolBar[9].IsVisible = true;
-
-                    CommandToolBar[18].IsVisible = false;
-                    CommandToolBar[19].IsVisible = false;
-                    CommandToolBar[20].IsVisible = false;
-                    CommandToolBar[21].IsVisible = false;
-                    CommandToolBar[22].IsVisible = false;
-
-                    if (layersComboBox != null && pageVM.Model?.Layers != null && layersComboBox.SelectedIndex >= 0 && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count)
-                    {
-                        var layer = pageVM.Model.Layers[layersComboBox.SelectedIndex];
-                        if (layer.WeightCount > 0 && ((layer.IsNormLayer && layer.Scaling) || !layer.IsNormLayer))
-                        {
-                            CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
-                            CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
-                            CommandToolBar[20].IsVisible = true;
-                            CommandToolBar[21].IsVisible = true;
-                            CommandToolBar[22].IsVisible = true;
-                        }
-                    }
+                    ToolTip.SetTip(CommandAt(Command.Start), "Start Training");
+                    SetTrainingCommandVisibility(false);
+                    UpdateLayerCommandVisibility(GetSelectedLayer(pageVM?.Model), pageVM?.Model?.TaskState ?? DNNTaskStates.Stopped);
 
                     ShowProgress = false;
                     ShowSample = false;
@@ -1644,15 +1690,8 @@ namespace Convnet.PageViewModels
                 {
                     pageVM.Model.Pause();
                     
-                    ToolTip.SetTip(CommandToolBar[0], "Resume Training");
-                    CommandToolBar[0].IsVisible = true;
-                    CommandToolBar[1].IsVisible = true;
-                    CommandToolBar[2].IsVisible = false;
-
-                    CommandToolBar[6].IsVisible = false;
-                    CommandToolBar[7].IsVisible = true;
-                    CommandToolBar[8].IsVisible = true;
-                    CommandToolBar[9].IsVisible = false;
+                    ToolTip.SetTip(CommandAt(Command.Start), "Resume Training");
+                    SetTrainingCommandVisibility(false, true);
                 }
             }, DispatcherPriority.Normal);
         }
@@ -1829,7 +1868,10 @@ namespace Convnet.PageViewModels
                 if (result == MessageBoxResult.Yes)
                 {
                     TrainingLog.Clear();
+                    SelectedItems?.Clear();
                     pageVM?.Model?.ClearLog();
+                    SelectedIndex = -1;
+                    Settings.Default.Save();
                     RefreshTrainingPlot();
                 }
             }
@@ -1852,7 +1894,7 @@ namespace Convnet.PageViewModels
                 };
 
                 var filterList = new List<FilePickerFileType>();
-                filterList?.Add(typeWeights);
+                filterList.Add(typeWeights);
 
                 var stop = false;
                 while (!stop)
@@ -1869,12 +1911,12 @@ namespace Convnet.PageViewModels
 
                     if (files != null)
                     {
-                        var file = files?.SingleOrDefault();
+                        var file = files.SingleOrDefault();
                         var path = file?.TryGetLocalPath();
 
                         if (path != null)
                         {
-                            if (path.EndsWith(".bin"))
+                            if (path.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
                             {
                                 if (layersComboBox != null && layersComboBox.SelectedIndex >= 0 && pageVM.Model.Layers != null && layersComboBox.SelectedIndex < pageVM.Model.Layers.Count && pageVM.Model.LoadLayerWeights(path, (uint)layersComboBox.SelectedIndex) == 0)
                                 {
@@ -1916,7 +1958,7 @@ namespace Convnet.PageViewModels
                     };
 
                     var filterList = new List<FilePickerFileType>();
-                    filterList?.Add(typeWeights);
+                    filterList.Add(typeWeights);
 
                     var files = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
                     {
@@ -1930,11 +1972,11 @@ namespace Convnet.PageViewModels
 
                     if (files != null)
                     {
-                        var path = files?.TryGetLocalPath();
+                        var path = files.TryGetLocalPath();
 
                         if (path != null)
                         {
-                            if (path.EndsWith(".bin"))
+                            if (path.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
                             {
                                 if (pageVM.Model.SaveLayerWeights(path, (ulong)layerIndex) == 0)
                                     await Dispatcher.UIThread.Invoke(() => MessageBox.Show("Layer weights are saved", "Information", MessageBoxButtons.OK));
@@ -1970,142 +2012,107 @@ namespace Convnet.PageViewModels
         {
             Dispatcher.UIThread.Invoke(() =>
             {
-                if (pageVM != null && pageVM.Model != null && pageVM.Model.Layers != null && layersComboBox != null && layersComboBox?.SelectedIndex >= 0)
-                {
-                    var index = layersComboBox.SelectedIndex;
-                    if (index < (int)pageVM.Model.LayerCount)
-                    {
-                        Settings.Default.SelectedLayer = index;
-                        Settings.Default.Save();
-                        pageVM.Model.SelectedIndex = index;
-
-                        ShowSample = pageVM.Model.TaskState == DNNTaskStates.Running;
-                        ShowWeights = pageVM.Model.Layers[index].WeightCount > 0 || Settings.Default.Timings;
-                        ShowWeightsSnapshot = (pageVM.Model.Layers[index].IsNormLayer && pageVM.Model.Layers[index].Scaling) || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.DepthwiseConvolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.ConvolutionTranspose || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Convolution || pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Dense || (pageVM.Model.Layers[index].LayerType == DNNLayerTypes.Activation && pageVM.Model.Layers[index].WeightCount > 0);
-
-                        if (index == 0)
-                            pageVM.Model.UpdateLayerInfo((UInt64)index, ShowSample);
-                        else
-                            pageVM.Model.UpdateLayerInfo((UInt64)index, ShowWeightsSnapshot);
-
-                        if (ShowSample)
-                        {
-                            if (index != 0)
-                                pageVM.Model.UpdateLayerInfo(0ul, ShowSample);
-
-                            InputSnapshot = pageVM.Model.InputSnapshot;
-                            Label = pageVM.Model.Label;
-                        }
-
-                        CommandToolBar[18].IsVisible = !Settings.Default.DisableLocking;
-                        CommandToolBar[19].IsVisible = !Settings.Default.DisableLocking;
-                        CommandToolBar[20].IsVisible = pageVM.Model.Layers[index].Lockable && pageVM.Model.TaskState == DNNTaskStates.Stopped;
-                        CommandToolBar[21].IsVisible = pageVM.Model.Layers[index].Lockable;
-                        CommandToolBar[22].IsVisible = pageVM.Model.Layers[index].Lockable && pageVM.Model.TaskState == DNNTaskStates.Stopped;
-
-                        sb.Length = 0;
-                        sb.Append(stringLayer + pageVM.Model.Layers[index].Description + nwl);
-                        if (Settings.Default.Timings)
-                        {
-                            if (pageVM.Model.State == DNNStates.Training)
-                            {
-                                sb.Append(stringTimings);
-                                sb.AppendFormat(stringFprop + nwl, (int)pageVM.Model.Layers[index].FPropLayerTime, (int)pageVM.Model.fpropTime);
-                                sb.AppendFormat(stringBprop, (int)pageVM.Model.Layers[index].BPropLayerTime, (int)pageVM.Model.bpropTime);
-
-                                if (ShowWeightsSnapshot)
-                                    sb.AppendFormat(stringUpdate, (int)pageVM.Model.Layers[index].UpdateLayerTime, (int)pageVM.Model.updateTime);
-                            }
-                            else if (pageVM.Model.State == DNNStates.Testing)
-                            {
-                                sb.Append(stringTimings);
-                                sb.AppendFormat(stringFprop, (int)pageVM.Model.Layers[index].FPropLayerTime, (int)pageVM.Model.fpropTime);
-                            }
-                        }
-                        LayerInfo = sb.ToString();
-
-                        sb.Length = 0;
-                        sb.Append(stringNeurons);
-                        if (pageVM.Model.Layers[index].NeuronsStats.StdDev >= 0.0f)
-                            sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].NeuronsStats.StdDev);
-                        else
-                            sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].NeuronsStats.StdDev);
-
-                        if (pageVM.Model.Layers[index].NeuronsStats.Mean >= 0.0f)
-                            sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].NeuronsStats.Mean);
-                        else
-                            sb.AppendFormat(stringMeanNegative, pageVM.Model.Layers[index].NeuronsStats.Mean);
-
-                        if (pageVM.Model.Layers[index].NeuronsStats.Min >= 0.0f)
-                            sb.AppendFormat(stringMminPositive, pageVM.Model.Layers[index].NeuronsStats.Min);
-                        else
-                            sb.AppendFormat(stringMinNegative, pageVM.Model.Layers[index].NeuronsStats.Min);
-
-                        if (pageVM.Model.Layers[index].NeuronsStats.Max >= 0.0f)
-                            sb.AppendFormat(stringMaxPositive, pageVM.Model.Layers[index].NeuronsStats.Max);
-                        else
-                            sb.AppendFormat(stringMaxNegative, pageVM.Model.Layers[index].NeuronsStats.Max);
-                                                
-                        if (ShowWeightsSnapshot)
-                        {
-                            WeightsSnapshotX = pageVM.Model.Layers[index].WeightsSnapshotX;
-                            WeightsSnapshotY = pageVM.Model.Layers[index].WeightsSnapshotY;
-                            WeightsSnapshot = pageVM.Model.Layers[index].WeightsSnapshot;
-
-                            sb.Append(stringWeights);
-
-                            if (pageVM.Model.Layers[index].WeightsStats.StdDev >= 0.0f)
-                                sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].WeightsStats.StdDev);
-                            else
-                                sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].WeightsStats.StdDev);
-
-                            if (pageVM.Model.Layers[index].WeightsStats.Mean >= 0.0f)
-                                sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].WeightsStats.Mean);
-                            else
-                                sb.AppendFormat(stringMeanNegative, pageVM.Model.Layers[index].WeightsStats.Mean);
-
-                            if (pageVM.Model.Layers[index].WeightsStats.Min >= 0.0f)
-                                sb.AppendFormat(stringMminPositive, pageVM.Model.Layers[index].WeightsStats.Min);
-                            else
-                                sb.AppendFormat(stringMinNegative, pageVM.Model.Layers[index].WeightsStats.Min);
-
-                            if (pageVM.Model.Layers[index].WeightsStats.Max >= 0.0f)
-                                sb.AppendFormat(stringMaxPositive, pageVM.Model.Layers[index].WeightsStats.Max);
-                            else
-                                sb.AppendFormat(stringMaxNegative, pageVM.Model.Layers[index].WeightsStats.Max);
-
-                            if (pageVM.Model.Layers[index].HasBias)
-                            {
-                                sb.Append(stringBiases);
-                            
-                                if (pageVM.Model.Layers[index].BiasesStats.StdDev >= 0.0f)
-                                    sb.AppendFormat(stringStdDevPositive, pageVM.Model.Layers[index].BiasesStats.StdDev);
-                                else
-                                    sb.AppendFormat(stringStdDevNegative, pageVM.Model.Layers[index].BiasesStats.StdDev);
-
-                                if (pageVM.Model.Layers[index].BiasesStats.Mean >= 0.0f)
-                                    sb.AppendFormat(stringMeanPositive, pageVM.Model.Layers[index].BiasesStats.Mean);
-                                else
-                                    sb.AppendFormat(stringMeanNegative, pageVM.Model.Layers[index].BiasesStats.Mean);
-                                
-                                if (pageVM.Model.Layers[index].BiasesStats.Min >= 0.0f)
-                                    sb.AppendFormat(stringMminPositive, pageVM.Model.Layers[index].BiasesStats.Min);
-                                else
-                                    sb.AppendFormat(stringMinNegative, pageVM.Model.Layers[index].BiasesStats.Min);
-                                
-                                if (pageVM.Model.Layers[index].BiasesStats.Max >= 0.0f)
-                                    sb.AppendFormat(stringMaxPositive, pageVM.Model.Layers[index].BiasesStats.Max);
-                                else
-                                    sb.AppendFormat(stringMaxNegative, pageVM.Model.Layers[index].BiasesStats.Max);
-                            }
-                        }
-                        WeightsMinMax = sb.ToString();
-
-                        if (e != null)
-                            e.Handled = true;
-                    }
-                }
+                if (RefreshSelectedLayer() && e != null)
+                    e.Handled = true;
             }, DispatcherPriority.Render);
+        }
+
+        private bool RefreshSelectedLayer()
+        {
+            var model = pageVM?.Model;
+            if (model?.Layers == null || layersComboBox == null || layersComboBox.SelectedIndex < 0)
+                return false;
+
+            var index = layersComboBox.SelectedIndex;
+            if (index >= model.Layers.Count || (UInt64)index >= model.LayerCount)
+                return false;
+
+            Settings.Default.SelectedLayer = index;
+            Settings.Default.Save();
+            model.SelectedIndex = index;
+
+            var layer = model.Layers[index];
+            ShowSample = model.TaskState == DNNTaskStates.Running;
+            ShowWeights = layer.WeightCount > 0 || Settings.Default.Timings;
+            ShowWeightsSnapshot = (layer.IsNormLayer && layer.Scaling)
+                || layer.LayerType == DNNLayerTypes.DepthwiseConvolution
+                || layer.LayerType == DNNLayerTypes.ConvolutionTranspose
+                || layer.LayerType == DNNLayerTypes.Convolution
+                || layer.LayerType == DNNLayerTypes.Dense
+                || (layer.LayerType == DNNLayerTypes.Activation && layer.WeightCount > 0);
+
+            model.UpdateLayerInfo((UInt64)index, index == 0 ? ShowSample : ShowWeightsSnapshot);
+            if (ShowSample)
+            {
+                if (index != 0)
+                    model.UpdateLayerInfo(0ul, ShowSample);
+
+                InputSnapshot = model.InputSnapshot;
+                Label = model.Label;
+            }
+
+            UpdateLayerCommandVisibility(layer, model.TaskState);
+            LayerInfo = BuildLayerInfo(model, layer);
+            WeightsMinMax = BuildWeightsMinMax(layer);
+            return true;
+        }
+
+        private string BuildLayerInfo(DNNModel model, DNNLayerInfo layer)
+        {
+            sb.Length = 0;
+            sb.Append(stringLayer + layer.Description + nwl);
+            if (Settings.Default.Timings)
+            {
+                if (model.State == DNNStates.Training)
+                {
+                    sb.Append(stringTimings);
+                    sb.AppendFormat(stringFprop + nwl, (int)layer.FPropLayerTime, (int)model.fpropTime);
+                    sb.AppendFormat(stringBprop, (int)layer.BPropLayerTime, (int)model.bpropTime);
+
+                    if (ShowWeightsSnapshot)
+                        sb.AppendFormat(stringUpdate, (int)layer.UpdateLayerTime, (int)model.updateTime);
+                }
+                else if (model.State == DNNStates.Testing)
+                {
+                    sb.Append(stringTimings);
+                    sb.AppendFormat(stringFprop, (int)layer.FPropLayerTime, (int)model.fpropTime);
+                }
+            }
+
+            return sb.ToString();
+        }
+
+        private string BuildWeightsMinMax(DNNLayerInfo layer)
+        {
+            sb.Length = 0;
+            sb.Append(stringNeurons);
+            AppendStats(layer.NeuronsStats);
+
+            if (ShowWeightsSnapshot)
+            {
+                WeightsSnapshotX = layer.WeightsSnapshotX;
+                WeightsSnapshotY = layer.WeightsSnapshotY;
+                WeightsSnapshot = layer.WeightsSnapshot;
+
+                sb.Append(stringWeights);
+                AppendStats(layer.WeightsStats);
+
+                if (layer.HasBias)
+                {
+                    sb.Append(stringBiases);
+                    AppendStats(layer.BiasesStats);
+                }
+            }
+
+            return sb.ToString();
+        }
+
+        private void AppendStats(DNNStats stats)
+        {
+            sb.AppendFormat(stats.StdDev >= 0.0f ? stringStdDevPositive : stringStdDevNegative, stats.StdDev);
+            sb.AppendFormat(stats.Mean >= 0.0f ? stringMeanPositive : stringMeanNegative, stats.Mean);
+            sb.AppendFormat(stats.Min >= 0.0f ? stringMinPositive : stringMinNegative, stats.Min);
+            sb.AppendFormat(stats.Max >= 0.0f ? stringMaxPositive : stringMaxNegative, stats.Max);
         }
     }
 }
