@@ -18,30 +18,33 @@ using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using ReactiveUI.Primitives;
 
 namespace Convnet.PageViewModels
 {
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
-    public class EditPageViewModel : PageViewModelBase
+    public class EditPageViewModel : PageViewModelBase, IDisposable
     {
-        /* private static FileSystemWatcher watcher = new FileSystemWatcher
-        {
-            Path = ScriptsDirectory,
-            Filter =  "Program.cs",
-            NotifyFilter = NotifyFilters.Attributes
-                                | NotifyFilters.CreationTime
-                                | NotifyFilters.DirectoryName
-                                | NotifyFilters.FileName
-                                | NotifyFilters.LastAccess
-                                | NotifyFilters.LastWrite
-                                | NotifyFilters.Security
-                                | NotifyFilters.Size
-        };
-        private static bool noWatcher = false; */
-        private static bool initAction = true;
+        private const string ProgramFileName = "Program.cs";
+        private const int ScriptReloadDebounceMilliseconds = 100;
+        private const int ScriptReadRetryCount = 3;
+        private const int ScriptReadRetryDelayMilliseconds = 25;
+
+        private static readonly string ProgramPath = Path.Combine(ScriptsDirectory, ProgramFileName);
         private static readonly string[] separator = [Environment.NewLine];
+
+        private readonly FileSystemWatcher watcher;
+        private readonly Timer scriptReloadTimer;
+        private readonly object watcherGate = new();
+        private volatile bool suppressWatcher = false;
+        private volatile bool disposed = false;
+        private bool initAction = true;
+        private bool scriptDialogBusy = false;
+        private bool dirty = true;
+        private bool isScriptReadOnly = false;
+        private volatile string? lastOwnWrittenScript;
 
         private string modelName = Settings.Default.ModelNameActive;
         private string definition = Settings.Default.DefinitionEditing;
@@ -63,7 +66,6 @@ namespace Convnet.PageViewModels
         private string script = Settings.Default.Script;
         private string checkinfo = Settings.Default.CheckInfo;
         private string debuginfo = Settings.Default.DebugInfo;
-        private bool dirty = true;
         private readonly DispatcherTimer clickWaitTimer;
         private PageViewModel? pageVM;
         
@@ -94,8 +96,25 @@ namespace Convnet.PageViewModels
         {
             PageVM = pvm;
 
-            initAction = true;
-            clickWaitTimer = new DispatcherTimer(new TimeSpan(0, 0, 0, 0, 50), DispatcherPriority.Background, MouseWaitTimer_Tick);
+            Directory.CreateDirectory(ScriptsDirectory);
+
+            watcher = new FileSystemWatcher(ScriptsDirectory, ProgramFileName)
+            {
+                // Only file content writes are relevant. The previous broad filter
+                // raised duplicate Changed events (and LastAccess could even be
+                // triggered by our own reads of Program.cs).
+                NotifyFilter = NotifyFilters.LastWrite,
+                IncludeSubdirectories = false
+            };
+
+            scriptReloadTimer = new Timer(
+                OnScriptReloadTimer,
+                null,
+                Timeout.Infinite,
+                Timeout.Infinite);
+
+            clickWaitTimer = new DispatcherTimer(new TimeSpan(0, 0, 0, 0, 50), DispatcherPriority.Background, Dispatcher.UIThread);
+            clickWaitTimer.Tick += MouseWaitTimer_Tick;
 
             OpenCommand = ReactiveCommand.Create(() => Open?.Invoke(this, EventArgs.Empty)); 
             SaveAsCommand = ReactiveCommand.Create(() => SaveAs?.Invoke(this, EventArgs.Empty)); 
@@ -106,31 +125,81 @@ namespace Convnet.PageViewModels
 
             AddCommandButtons();
 
-           /*  watcher.Changed += OnChanged;
+            watcher.Changed += OnChanged;
             watcher.Error += OnError;
-            watcher.IncludeSubdirectories = false;
-            watcher.EnableRaisingEvents = true; */
+            watcher.EnableRaisingEvents = true;
         }
 
-        /* private void OnChanged(object sender, FileSystemEventArgs e)
+        private void OnChanged(object sender, FileSystemEventArgs e)
         {
             if (e.ChangeType != WatcherChangeTypes.Changed)
+                return;
+
+            ScheduleScriptReload();
+        }
+
+        private void ScheduleScriptReload()
+        {
+            if (suppressWatcher || disposed)
+                return;
+
+            lock (watcherGate)
             {
+                if (suppressWatcher || disposed)
+                    return;
+
+                // Coalesce bursts of Changed events into a single file read and UI update.
+                scriptReloadTimer.Change(ScriptReloadDebounceMilliseconds, Timeout.Infinite);
+            }
+        }
+
+        private void OnScriptReloadTimer(object? state)
+        {
+            if (suppressWatcher || disposed)
+                return;
+
+            string scriptText;
+
+            try
+            {
+                scriptText = ReadScriptFile();
+            }
+            catch (Exception ex)
+            {
+                PrintException(ex);
                 return;
             }
-            
-            if (!noWatcher)
-            {
-                //Console.WriteLine($"Changed: {e.FullPath}");
 
+            var ownScript = lastOwnWrittenScript;
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (disposed)
+                    return;
+
+                // A delayed event from our own Program.cs write must not overwrite
+                // a script the user edited while the build was running.
+                if (ownScript != null &&
+                    string.Equals(scriptText, ownScript, StringComparison.Ordinal) &&
+                    !string.Equals(Script, scriptText, StringComparison.Ordinal))
+                    return;
+
+                Script = scriptText;
+            });
+        }
+
+        private static string ReadScriptFile()
+        {
+            for (var attempt = 0; ; attempt++)
+            {
                 try
                 {
-                    var script = File.ReadAllText(Path.Combine(ScriptsDirectory, "Program.cs"));
-                    Dispatcher.UIThread.Post(() => Script = script);
+                    return File.ReadAllText(ProgramPath);
                 }
-                catch (Exception ex)
+                catch (IOException) when (attempt < ScriptReadRetryCount)
                 {
-                    PrintException(ex);
+                    // The writer may still hold the file open while the event fires.
+                    Thread.Sleep(ScriptReadRetryDelayMilliseconds);
                 }
             }
         }
@@ -140,15 +209,43 @@ namespace Convnet.PageViewModels
 
         private static void PrintException(Exception? ex)
         {
-            if (ex != null)
+            for (var current = ex; current != null; current = current.InnerException)
             {
-                Console.WriteLine($"Message: {ex.Message}");
+                Console.WriteLine($"Message: {current.Message}");
                 Console.WriteLine("Stacktrace:");
-                Console.WriteLine(ex.StackTrace);
+                Console.WriteLine(current.StackTrace);
                 Console.WriteLine();
-                PrintException(ex.InnerException);
             }
-        } */
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposing)
+                return;
+
+            lock (watcherGate)
+            {
+                if (disposed)
+                    return;
+
+                disposed = true;
+            }
+
+            watcher.EnableRaisingEvents = false;
+            watcher.Changed -= OnChanged;
+            watcher.Error -= OnError;
+            watcher.Dispose();
+            scriptReloadTimer.Dispose();
+
+            clickWaitTimer.Stop();
+            clickWaitTimer.Tick -= MouseWaitTimer_Tick;
+        }
 
         private void AddCommandButtons()
         {
@@ -245,7 +342,7 @@ namespace Convnet.PageViewModels
                 Settings.Default.DefinitionEditing = value;
                 this.RaiseAndSetIfChanged(ref definition, value);
                 
-                ModelName = definition.Split(Environment.NewLine.ToCharArray(), StringSplitOptions.RemoveEmptyEntries)[0].Trim().Replace("[", "").Replace("]", "").Trim();
+                ModelName = ParseModelName(definition);
                 DefinitionStatus = false;
             }
         }
@@ -447,6 +544,12 @@ namespace Convnet.PageViewModels
             }
         }
 
+        public bool IsScriptReadOnly
+        {
+            get => isScriptReadOnly;
+            set => this.RaiseAndSetIfChanged(ref isScriptReadOnly, value);
+        }
+
         public string CheckInfo
         {
             get => checkinfo;
@@ -485,7 +588,7 @@ namespace Convnet.PageViewModels
 
             try
             {
-                var modelname = Definition.Split(Environment.NewLine.ToCharArray(), StringSplitOptions.RemoveEmptyEntries)[0].Trim().Replace("[", "").Replace("]", "").Trim();
+                var modelname = ParseModelName(Definition);
                 var notSameModelName = modelname != PageVM?.Model?.Name || modelname != ModelName;
                 var sameDefinition = string.Equals(Definition, Settings.Default.DefinitionActive, StringComparison.CurrentCultureIgnoreCase);
                 var pathDefinition = Path.Combine(DefinitionsDirectory, modelname + ".txt");
@@ -587,14 +690,13 @@ namespace Convnet.PageViewModels
         {
             clickWaitTimer.Stop();
 
-            if (!initAction)
-            {
-                if (dirty)
-                {
-                    DebugInfo = "Building script...";
-                }
-                Dispatcher.UIThread.Post(() => ScriptDialog());
-            }
+            if (disposed || initAction)
+                return;
+
+            if (dirty)
+                DebugInfo = "Building script...";
+
+            _ = ScriptDialogAsync();
         }
 
         private void Scripts(object? sender, RoutedEventArgs e)
@@ -636,7 +738,7 @@ namespace Convnet.PageViewModels
                             RedirectStandardOutput = false
                         };
 
-                        Process.Start(ProcStartInfo);
+                        using var process = Process.Start(ProcStartInfo);
                     }
                     catch (Exception)
                     {
@@ -658,7 +760,7 @@ namespace Convnet.PageViewModels
                         RedirectStandardOutput = false
                     };
 
-                    Process.Start(ProcStartInfo);
+                    using var process = Process.Start(ProcStartInfo);
                 }
                 catch (Exception)
                 {
@@ -666,7 +768,7 @@ namespace Convnet.PageViewModels
             }
         }
 
-        async Task ScriptsDialogAsync()
+        private async Task RunScriptsProcessAsync()
         {
             await ProcessAsyncHelper.RunAsync(new ProcessStartInfo(Path.Combine(ScriptPath, RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "Scripts" : "Scripts.exe")), null);
 
@@ -687,70 +789,101 @@ namespace Convnet.PageViewModels
                 }
 
                 Definition = File.ReadAllText(fileName);
-                ModelName = Definition.Split(separator, StringSplitOptions.RemoveEmptyEntries)[0].Replace("[", "").Replace("]", "").Trim();
+                ModelName = ParseModelName(Definition);
                 DefinitionStatus = Dispatcher.UIThread.Invoke(() => CheckDefinition());
 
                 fileInfo.Delete();
             }
         }
 
-        private void ScriptDialog()
+        private async Task ScriptDialogAsync()
         {
-            if (dirty)
-            {
-                IsValid = false;
+            if (disposed || scriptDialogBusy)
+                return;
 
-                try
-                {
-                    //noWatcher = true; // surpress fileWatcher
-                    var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
-                    File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
-                    File.WriteAllText(Path.Combine(ScriptsDirectory, "Program.cs"), Script);
-
-                    var processInfo = new ProcessStartInfo("dotnet", @"build Scripts.csproj -p:Platform=AnyCPU -p:nugetinteractive=true -c:" + Mode + " -fl -flp:logfile=msbuild.log;verbosity=quiet")
-                    {
-                        WorkingDirectory = ScriptsDirectory,
-                        UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
-                        CreateNoWindow = true,
-                        WindowStyle = ProcessWindowStyle.Hidden,
-                        Verb = "runas"
-                    };
-
-                    File.Delete(Path.Combine(ScriptsDirectory, "msbuild.log"));
-
-                    using (var process = Process.Start(processInfo))
-                    {
-                        process?.WaitForExit();
-                    }
-
-                    var log = File.ReadAllText(Path.Combine(ScriptsDirectory, "msbuild.log"));
-                    dirty = log.Length > 0;
-                    DebugInfo = dirty ? log : "Build successful";
-
-                    IsValid = true;
-                    //noWatcher = false;
-                }
-                catch (Exception ex)
-                {
-                    IsValid = true;
-                    //noWatcher = false;
-                    Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
-                }
-            }
+            scriptDialogBusy = true;
 
             try
             {
+                if (dirty)
+                {
+                    IsValid = false;
+                    IsScriptReadOnly = true;
+                    var scriptToBuild = Script;
+                    suppressWatcher = true;
+
+                    try
+                    {
+                        var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
+                        var logPath = Path.Combine(ScriptsDirectory, "msbuild.log");
+                        lastOwnWrittenScript = scriptToBuild;
+
+                        File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
+                        File.WriteAllText(ProgramPath, scriptToBuild);
+
+                        var processInfo = new ProcessStartInfo("dotnet", @"build Scripts.csproj -p:Platform=AnyCPU -p:nugetinteractive=true -c:" + Mode + " -fl -flp:logfile=msbuild.log;verbosity=quiet")
+                        {
+                            WorkingDirectory = ScriptsDirectory,
+                            UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+                            CreateNoWindow = true,
+                            WindowStyle = ProcessWindowStyle.Hidden,
+                            Verb = "runas"
+                        };
+
+                        File.Delete(logPath);
+
+                        using (var process = Process.Start(processInfo))
+                        {
+                            if (process != null)
+                                await process.WaitForExitAsync();
+                        }
+
+                        var log = File.ReadAllText(logPath);
+                        var scriptChangedDuringBuild = !string.Equals(Script, scriptToBuild, StringComparison.Ordinal);
+                        dirty = log.Length > 0 || scriptChangedDuringBuild;
+                        DebugInfo = log.Length > 0 ? log : "Build successful";
+
+                        IsValid = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        IsValid = true;
+
+                        Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
+                    }
+                    finally
+                    {
+                        IsScriptReadOnly = false;
+                        suppressWatcher = false;
+                    }
+                }
+
                 if (!dirty)
                 {
-                    File.Delete(Path.Combine(ScriptPath, "Scripts.deps.json"));
-                    Dispatcher.UIThread.Post(async () => await ScriptsDialogAsync());
+                    try
+                    {
+                        File.Delete(Path.Combine(ScriptPath, "Scripts.deps.json"));
+                        await RunScriptsProcessAsync();
+                    }
+                    catch (Exception exception)
+                    {
+                        IsValid = true;
+                        Dispatcher.UIThread.Post(() => MessageBox.Show(exception.Message, "Load Assembly", MessageBoxButtons.OK));
+                    }
                 }
             }
-            catch (Exception exception)
+            finally
             {
-                IsValid = true;
-                Dispatcher.UIThread.Post(() => MessageBox.Show(exception.Message, "Load Assembly", MessageBoxButtons.OK));
+                scriptDialogBusy = false;
             }
+        }
+
+        private static string ParseModelName(string definition)
+        {
+            var firstLine = definition.Split(separator, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return firstLine == null
+                ? string.Empty
+                : firstLine.Trim().Replace("[", "").Replace("]", "").Trim();
         }
 
         private bool CheckDefinition()
@@ -764,15 +897,12 @@ namespace Convnet.PageViewModels
 
                 if (msg.Error)
                 {
-                    //TextLocationDefinition = new TextLocation(1, 1);
                     TextLocationDefinition = new TextLocation((int)msg.Row, (int)msg.Column);
                     CheckInfo = "(" + msg.Row.ToString() + "," + msg.Column.ToString() + ") " + msg.Message;
-                    //Dispatcher.UIThread.Invoke(() => MessageBox.Show(msg.Message, "Check", MessageBoxButtons.OK, icon: MessageBoxIcon.Information));
                 }
                 else
                 {
                     CheckInfo = "Definition is valid";
-                    //Dispatcher.UIThread.Invoke(() => MessageBox.Show("Definition is valid", "Check", MessageBoxButtons.OK, icon: MessageBoxIcon.Information));
                 }
                 return !msg.Error;
             }

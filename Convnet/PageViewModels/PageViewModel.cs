@@ -25,7 +25,7 @@ namespace Convnet.PageViewModels
         Train = 2
     }
 
-    public class PageViewModel : PageViewModelBase
+    public class PageViewModel : PageViewModelBase, IDisposable
     {
         public event EventHandler? ModelChanged;
         public event EventHandler? PageChange;
@@ -46,6 +46,7 @@ namespace Convnet.PageViewModels
         private bool openCommandVisible = false;
         private bool saveCommandVisible = false;
         private bool saveAsCommandVisible = false;
+        private bool disposed = false;
 
 
         public override string DisplayName => "Main";
@@ -756,6 +757,53 @@ namespace Convnet.PageViewModels
             if (Pages != null)
                 foreach (PageViewModelBase? page in Pages)
                     page?.Reset();
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposed || !disposing)
+                return;
+
+            disposed = true;
+
+            Settings.Default.PropertyChanged -= Default_PropertyChanged;
+            ModelChanged -= EditPageVM_ModelChanged;
+
+            if (Model != null)
+            {
+                Model.TrainProgress -= TrainProgress;
+                Model.TestProgress -= TestProgress;
+            }
+
+            if (Pages != null)
+            {
+                foreach (PageViewModelBase? page in Pages)
+                {
+                    if (page is EditPageViewModel editPage)
+                    {
+                        editPage.Open -= PageVM_Open;
+                        editPage.SaveAs -= PageVM_SaveAs;
+                    }
+                    else if (page is TrainPageViewModel trainPage)
+                    {
+                        trainPage.Open -= PageVM_Open;
+                        trainPage.Save -= PageVM_Save;
+                        trainPage.SaveAs -= PageVM_SaveAs;
+                    }
+                    else if (page is TestPageViewModel testPage)
+                    {
+                        testPage.Open -= PageVM_Open;
+                    }
+
+                    (page as IDisposable)?.Dispose();
+                }
+            }
         }
     }
 }
