@@ -382,6 +382,13 @@ namespace Convnet.PageViews
             AvaloniaXamlLoader.Load(this);
         }
 
+        public void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            PageVM?.Dispose();
+            PageVM = null;
+            DataContext = null;
+        }
+
         public void MainWindow_Closing(object? sender, Avalonia.Controls.WindowClosingEventArgs e)
         {
             if (App.ShowCloseApplicationDialog)

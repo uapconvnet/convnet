@@ -8,7 +8,7 @@
         Icon="/Assets/App.ico"
         Title="Convnet Explorer"
         Background="{DynamicResource BackgroundBrush}"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" Closing="MainWindow_Closing">
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" Closing="MainWindow_Closing" Closed="MainWindow_Closed">
 
     <Window.DataTemplates>
         <DataTemplate DataType="{x:Type vm:PageViewModel}">
