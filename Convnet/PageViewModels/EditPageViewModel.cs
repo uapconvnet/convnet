@@ -26,7 +26,7 @@ namespace Convnet.PageViewModels
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
     public class EditPageViewModel : PageViewModelBase
     {
-        private static FileSystemWatcher watcher = new FileSystemWatcher
+        /* private static FileSystemWatcher watcher = new FileSystemWatcher
         {
             Path = ScriptsDirectory,
             Filter =  "Program.cs",
@@ -39,7 +39,7 @@ namespace Convnet.PageViewModels
                                 | NotifyFilters.Security
                                 | NotifyFilters.Size
         };
-        private static bool noWatcher = false;
+        private static bool noWatcher = false; */
         private static bool initAction = true;
         private static readonly string[] separator = [Environment.NewLine];
 
@@ -106,13 +106,13 @@ namespace Convnet.PageViewModels
 
             AddCommandButtons();
 
-            watcher.Changed += OnChanged;
+           /*  watcher.Changed += OnChanged;
             watcher.Error += OnError;
             watcher.IncludeSubdirectories = false;
-            watcher.EnableRaisingEvents = true;
+            watcher.EnableRaisingEvents = true; */
         }
 
-        private void OnChanged(object sender, FileSystemEventArgs e)
+        /* private void OnChanged(object sender, FileSystemEventArgs e)
         {
             if (e.ChangeType != WatcherChangeTypes.Changed)
             {
@@ -148,7 +148,7 @@ namespace Convnet.PageViewModels
                 Console.WriteLine();
                 PrintException(ex.InnerException);
             }
-        }
+        } */
 
         private void AddCommandButtons()
         {
@@ -702,7 +702,7 @@ namespace Convnet.PageViewModels
 
                 try
                 {
-                    noWatcher = true; // surpress fileWatcher
+                    //noWatcher = true; // surpress fileWatcher
                     var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
                     File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
                     File.WriteAllText(Path.Combine(ScriptsDirectory, "Program.cs"), Script);
@@ -728,12 +728,12 @@ namespace Convnet.PageViewModels
                     DebugInfo = dirty ? log : "Build successful";
 
                     IsValid = true;
-                    noWatcher = false;
+                    //noWatcher = false;
                 }
                 catch (Exception ex)
                 {
                     IsValid = true;
-                    noWatcher = false;
+                    //noWatcher = false;
                     Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
                 }
             }
