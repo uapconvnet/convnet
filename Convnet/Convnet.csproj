@@ -42,7 +42,10 @@
     <None Remove="Assets\dark_vs.json" />
     <None Remove="Assets\Delete.png" />
     <None Remove="Assets\OpenFile.png" />
+    <None Remove="Assets\OpenFileDark.png" />
+    <None Remove="Assets\OpenDark.png" />
     <None Remove="Assets\SaveAs.png" />
+    <None Remove="Assets\SaveAsDark.png" />
     <None Remove="Assets\SelectAll.png" />
     <None Remove="Assets\state\resnet-3-2-6-channelzeropad-relu.txt" />
     <None Remove="Assets\Annotate_HighPriority.ico" />
@@ -73,14 +76,17 @@
     <None Remove="Assets\Pause.png" />
     <None Remove="Assets\PerformanceLog.png" />
     <None Remove="Assets\Play.png" />
+    <None Remove="Assets\PlayDark.png" />
     <None Remove="Assets\PowerShell.xshd" />
     <None Remove="Assets\Property.png" />
     <None Remove="Assets\Redo.png" />
     <None Remove="Assets\Refresh.png" />
     <None Remove="Assets\Save.png" />
+    <None Remove="Assets\SaveDark.png" />
     <None Remove="Assets\Saveall_6518.png" />
     <None Remove="Assets\Schema.png" />
     <None Remove="Assets\SpellCheck.png" />
+    <None Remove="Assets\SpellCheckDark.png" />
     <None Remove="Assets\StatusAlert.png" />
     <None Remove="Assets\StatusOK.png" />
     <None Remove="Assets\Stop.png" />
@@ -132,7 +138,10 @@
     <AvaloniaResource Include="Assets\Fonts\*" />
     <AvaloniaResource Include="Assets\Delete.png" />
     <AvaloniaResource Include="Assets\OpenFile.png" />
+    <AvaloniaResource Include="Assets\OpenFileDark.png" />
+    <AvaloniaResource Include="Assets\OpenDark.png" />
     <AvaloniaResource Include="Assets\SaveAs.png" />
+    <AvaloniaResource Include="Assets\SaveAsDark.png" />
     <AvaloniaResource Include="Assets\SelectAll.png" />
     <AvaloniaResource Include="Assets\state\resnet-3-2-6-channelzeropad-relu.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -174,14 +183,17 @@
     <AvaloniaResource Include="Assets\Pause.png" />
     <AvaloniaResource Include="Assets\PerformanceLog.png" />
     <AvaloniaResource Include="Assets\Play.png" />
+    <AvaloniaResource Include="Assets\PlayDark.png" />
     <AvaloniaResource Include="Assets\PowerShell.xshd" />
     <AvaloniaResource Include="Assets\Property.png" />
     <AvaloniaResource Include="Assets\Redo.png" />
     <AvaloniaResource Include="Assets\Refresh.png" />
     <AvaloniaResource Include="Assets\Save.png" />
+    <AvaloniaResource Include="Assets\SaveDark.png" />
     <AvaloniaResource Include="Assets\Saveall_6518.png" />
     <AvaloniaResource Include="Assets\Schema.png" />
     <AvaloniaResource Include="Assets\SpellCheck.png" />
+    <AvaloniaResource Include="Assets\SpellCheckDark.png" />
     <AvaloniaResource Include="Assets\StatusAlert.png" />
     <AvaloniaResource Include="Assets\StatusOK.png" />
     <AvaloniaResource Include="Assets\Stop.png" />

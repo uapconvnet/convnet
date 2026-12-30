@@ -8,10 +8,12 @@ using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace Convnet.Common
@@ -43,12 +45,82 @@ namespace Convnet.Common
         //    }
         //}
 
+        private static readonly List<(WeakReference<Image> Image, string FileName)> themedImages = new();
+        private static bool themeSubscriptionAttached;
+
+        private static Uri GetResourceUri(string fileName) =>
+            new Uri($"avares://{Assembly.GetExecutingAssembly().GetName().Name}/Assets/{fileName}");
+
+        private static bool IsDarkTheme() =>
+            Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+
+        private static string GetThemeResourceFileName(string fileName, bool darkTheme)
+        {
+            if (darkTheme)
+            {
+                var darkFileName = Path.GetFileNameWithoutExtension(fileName) + "Dark" + Path.GetExtension(fileName);
+                if (AssetLoader.Exists(GetResourceUri(darkFileName)))
+                    return darkFileName;
+            }
+
+            return fileName;
+        }
+
+        private static bool HasDarkVariant(string fileName)
+        {
+            var extension = Path.GetExtension(fileName);
+            if (!string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var darkFileName = Path.GetFileNameWithoutExtension(fileName) + "Dark" + extension;
+            return AssetLoader.Exists(GetResourceUri(darkFileName));
+        }
+
+        private static Bitmap LoadThemeBitmap(string fileName, bool darkTheme) =>
+            new Bitmap(AssetLoader.Open(GetResourceUri(GetThemeResourceFileName(fileName, darkTheme))));
+
+        private static void EnsureThemeSubscription()
+        {
+            if (themeSubscriptionAttached)
+                return;
+
+            var app = Application.Current;
+            if (app is null)
+                return;
+
+            app.ActualThemeVariantChanged += ActualThemeVariantChanged;
+            themeSubscriptionAttached = true;
+        }
+
+        private static void ActualThemeVariantChanged(object? sender, EventArgs e)
+        {
+            var darkTheme = IsDarkTheme();
+            for (var i = themedImages.Count - 1; i >= 0; i--)
+            {
+                var entry = themedImages[i];
+                if (!entry.Image.TryGetTarget(out var image))
+                {
+                    themedImages.RemoveAt(i);
+                    continue;
+                }
+
+                image.Source = LoadThemeBitmap(entry.FileName, darkTheme);
+            }
+        }
+
         public static Image LoadFromResource(string fileName)
         {
             var img = new Image
             {
-                Source = new Bitmap(AssetLoader.Open(new Uri($"avares://{Assembly.GetExecutingAssembly().GetName().Name}/Assets/" + fileName)))
+                Source = LoadThemeBitmap(fileName, IsDarkTheme())
             };
+
+            if (HasDarkVariant(fileName))
+            {
+                EnsureThemeSubscription();
+                themedImages.Add((new WeakReference<Image>(img), fileName));
+            }
+
             return img;
         }
 

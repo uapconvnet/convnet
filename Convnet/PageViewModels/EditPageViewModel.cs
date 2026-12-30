@@ -32,10 +32,8 @@ namespace Convnet.PageViewModels
         private const int ScriptReadRetryCount = 3;
         private const int ScriptReadRetryDelayMilliseconds = 25;
         private const int ScriptEditorDisableMinimumMilliseconds = 1000;
-
         private static readonly string ProgramPath = Path.Combine(ScriptsDirectory, ProgramFileName);
         private static readonly string[] separator = [Environment.NewLine];
-
         private readonly FileSystemWatcher watcher;
         private readonly Timer scriptReloadTimer;
         private readonly object watcherGate = new();
@@ -46,7 +44,6 @@ namespace Convnet.PageViewModels
         private bool dirty = true;
         private bool isScriptEditorEnabled = true;
         private volatile string? lastOwnWrittenScript;
-
         private string modelName = Settings.Default.ModelNameActive;
         private string definition = Settings.Default.DefinitionEditing;
         private bool definitionStatus = false;
