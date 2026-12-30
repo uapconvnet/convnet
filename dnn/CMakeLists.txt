@@ -518,9 +518,9 @@ IF(DNN_BUILD_TESTS)
     add_executable(unit_tests ${libdnn_unit_tests})
     DNN_TARGET_ENABLE_CXX17(unit_tests)
     if(BUILD_SHARED_LIBS)
-        target_compile_definitions(unit_tests PRIVATE DNN_EXPORTS DNN_DLL DNN_CACHE_PRIMITIVES DNN_AVX512 cimg_use_openmp cimg_use_jpeg cimg_use_png cimg_use_zlib cimg_use_cpp11)
+        target_compile_definitions(unit_tests PRIVATE DNN_BUILD_TESTS DNN_EXPORTS DNN_DLL DNN_CACHE_PRIMITIVES DNN_AVX512 cimg_use_openmp cimg_use_jpeg cimg_use_png cimg_use_zlib cimg_use_cpp11)
     else()
-        target_compile_definitions(unit_tests PRIVATE DNN_EXPORTS DNN_CACHE_PRIMITIVES DNN_AVX512 cimg_use_openmp cimg_use_jpeg cimg_use_png cimg_use_zlib cimg_use_cpp11)
+        target_compile_definitions(unit_tests PRIVATE DNN_BUILD_TESTS DNN_EXPORTS DNN_CACHE_PRIMITIVES DNN_AVX512 cimg_use_openmp cimg_use_jpeg cimg_use_png cimg_use_zlib cimg_use_cpp11)
     endif()
 
     target_include_directories(unit_tests

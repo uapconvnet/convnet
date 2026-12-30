@@ -78,9 +78,13 @@ namespace
 					{
 						const auto outputOffset = plain ? op->OffsetPlainMem(n, c, h, w) : op->OffsetPaddedMem(n, c, h, w);
 
+						const auto scalarSecond = inSecond->C == 1 && inSecond->H == 1 && inSecond->W == 1;
+
 						dnn::UInt64 secondOffset;
 						if (equalChannels)
 							secondOffset = equalDimensions ? outputOffset : (plain ? inSecond->OffsetPlainMem(n, c, 0, 0) : inSecond->OffsetPaddedMem(n, c, 0, 0));
+						else if (scalarSecond)
+							secondOffset = plain ? inSecond->OffsetPlainMem(n, 0, 0, 0) : inSecond->OffsetPaddedMem(n, 0, 0, 0);
 						else
 							secondOffset = plain ? inSecond->OffsetPlainMem(n, 0, h, w) : inSecond->OffsetPaddedMem(n, 0, h, w);
 

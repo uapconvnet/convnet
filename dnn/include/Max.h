@@ -11,6 +11,10 @@ namespace dnn
 #ifdef DNN_CACHE_PRIMITIVES
 		std::unique_ptr<dnnl::binary> fwd;
 #endif
+		bool IsScalarSecond() const noexcept
+		{
+			return Inputs[second]->C == 1 && Inputs[second]->H == 1 && Inputs[second]->W == 1;
+		}
 
 	public:
 		const Byte first, second;
@@ -172,6 +176,26 @@ namespace dnn
 								}
 							});
 						}
+						else if (IsScalarSecond())
+						{
+							for_i(batchSize, threads, [=](UInt64 n)
+							{
+								const auto channelOffset = Inputs[second]->OffsetPlainMem(n, 0, 0, 0);
+								const auto scalar = Inputs[second]->Neurons[channelOffset];
+								for (auto c = 0ull; c < C; c++)
+								{
+									const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
+									PRAGMA_OMP_SIMD()
+									for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
+									{
+										Neurons[hw] = std::max(Inputs[first]->Neurons[hw], scalar);
+#ifndef DNN_LEAN
+										NeuronsD1[hw] = 0;
+#endif
+									}
+								}
+							});
+						}
 						else
 						{
 							throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
@@ -234,6 +258,25 @@ namespace dnn
 										(max(VecFloat().load_a(&Inputs[first]->Neurons[hw + outputOffset]), VecFloat(Inputs[second]->Neurons[hw + channelOffset]))).store_a(&Neurons[hw + outputOffset]);
 #ifndef DNN_LEAN
 										VecZero.store_nt(&NeuronsD1[hw + outputOffset]);
+#endif
+									}
+								}
+							});
+						}
+						else if (IsScalarSecond())
+						{
+							for_i(batchSize, threads, [=](UInt64 n)
+							{
+								const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, 0, 0);
+								const auto scalar = VecFloat(Inputs[second]->Neurons[channelOffset]);
+								for (auto c = 0ull; c < PaddedC; c += VectorSize)
+								{
+									const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
+									for (auto hw = outputOffset; hw < outputOffset + strideHW; hw += VectorSize)
+									{
+										(max(VecFloat().load_a(&Inputs[first]->Neurons[hw]), scalar)).store_a(&Neurons[hw]);
+#ifndef DNN_LEAN
+										VecZero.store_nt(&NeuronsD1[hw]);
 #endif
 									}
 								}
@@ -385,6 +428,60 @@ namespace dnn
 							}
 						});
 				}
+				else if (IsScalarSecond())
+				{
+					if (!plain)
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = InputsBwd[second]->OffsetPaddedMem(n, 0, 0, 0);
+							const auto CFull = (C / VectorSize) * VectorSize;
+							const auto inSecond = VecFloat(Inputs[second]->Neurons[channelOffset]);
+							VecFloat neuronsD1, inFirst;
+							auto sum = VecFloat(0);
+							auto tailSum = Float(0);
+							for (auto hw = 0ull; hw < strideHW; hw += VectorSize)
+							{
+								for (auto c = 0ull; c < CFull; c += VectorSize)
+								{
+									const auto outputOffset = OffsetPaddedMem(n, c, 0, 0);
+									neuronsD1.load_a(&NeuronsD1[hw + outputOffset]);
+									inFirst.load_a(&Inputs[first]->Neurons[hw + outputOffset]);
+									if_add(inFirst >= inSecond, VecFloat().load_a(&InputsBwd[first]->NeuronsD1[hw + outputOffset]), neuronsD1).store_a(&InputsBwd[first]->NeuronsD1[hw + outputOffset]);
+									sum += if_add(inFirst < inSecond, VecZero, neuronsD1);
+								}
+								if (CFull < C)
+								{
+									const auto outputOffset = OffsetPaddedMem(n, CFull, 0, 0);
+									neuronsD1.load_a(&NeuronsD1[hw + outputOffset]);
+									inFirst.load_a(&Inputs[first]->Neurons[hw + outputOffset]);
+									if_add(inFirst >= inSecond, VecFloat().load_a(&InputsBwd[first]->NeuronsD1[hw + outputOffset]), neuronsD1).store_a(&InputsBwd[first]->NeuronsD1[hw + outputOffset]);
+									for (auto k = 0ull; k < C - CFull; k++)
+										tailSum += Inputs[first]->Neurons[hw + outputOffset + k] >= Inputs[second]->Neurons[channelOffset] ? Float(0) : NeuronsD1[hw + outputOffset + k];
+								}
+							}
+							InputsBwd[second]->NeuronsD1[channelOffset] += horizontal_add(sum) + tailSum;
+						});
+					else
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, 0, 0, 0);
+							const auto secondNeuron = Inputs[second]->Neurons[channelOffset];
+							auto sum = Float(0);
+							for (auto c = 0ull; c < C; c++)
+							{
+								const auto outputOffset = OffsetPlainMem(n, c, 0, 0);
+								auto channelSum = Float(0);
+								PRAGMA_OMP_SIMD(reduction(+:channelSum))
+								for (auto hw = outputOffset; hw < outputOffset + HW(); hw++)
+								{
+									InputsBwd[first]->NeuronsD1[hw] += Inputs[first]->Neurons[hw] >= secondNeuron ? NeuronsD1[hw] : Float(0);
+									channelSum += Inputs[first]->Neurons[hw] >= secondNeuron ? Float(0) : NeuronsD1[hw];
+								}
+								sum += channelSum;
+							}
+							InputsBwd[second]->NeuronsD1[channelOffset] += sum;
+						});
+				}
 				else
 				{
 					throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
@@ -464,6 +561,25 @@ namespace dnn
 									}
 						});
 					}
+					else if (IsScalarSecond())
+					{
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = Inputs[second]->OffsetPlainMem(n, 0, 0, 0);
+							for (auto c = 0ull; c < C; c++)
+								for (auto h = 0ull; h < H; h++)
+									for (auto w = 0ull; w < W; w++)
+									{
+										const auto outputOffset = OffsetPlainMem(n, c, h, w);
+					
+										Neurons[outputOffset] = std::max(Inputs[first]->Neurons[outputOffset], Inputs[second]->Neurons[channelOffset]);
+#ifndef DNN_LEAN
+										if (training)
+											NeuronsD1[outputOffset] = 0;
+#endif
+									}
+						});
+					}
 					else
 					{
 						throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
@@ -525,6 +641,25 @@ namespace dnn
 										const auto outputOffset = OffsetPaddedMem(n, c, h, w);
 										const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, h, w);
 
+										Neurons[outputOffset] = std::max(Inputs[first]->Neurons[outputOffset], Inputs[second]->Neurons[channelOffset]);
+#ifndef DNN_LEAN
+										if (training)
+											NeuronsD1[outputOffset] = 0;
+#endif
+									}
+						});
+					}
+					else if (IsScalarSecond())
+					{
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = Inputs[second]->OffsetPaddedMem(n, 0, 0, 0);
+							for (auto c = 0ull; c < C; c++)
+								for (auto h = 0ull; h < H; h++)
+									for (auto w = 0ull; w < W; w++)
+									{
+										const auto outputOffset = OffsetPaddedMem(n, c, h, w);
+					
 										Neurons[outputOffset] = std::max(Inputs[first]->Neurons[outputOffset], Inputs[second]->Neurons[channelOffset]);
 #ifndef DNN_LEAN
 										if (training)
@@ -603,6 +738,25 @@ namespace dnn
 									}
 						});
 					}
+					else if (IsScalarSecond())
+					{
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = InputsBwd[second]->OffsetPlainMem(n, 0, 0, 0);
+							const auto secondNeuron = Inputs[second]->Neurons[channelOffset];
+							auto sum = Float(0);
+							for (auto c = 0ull; c < C; c++)
+								for (auto h = 0ull; h < H; h++)
+									for (auto w = 0ull; w < W; w++)
+									{
+										const auto outputOffset = OffsetPlainMem(n, c, h, w);
+					
+										InputsBwd[first]->NeuronsD1[outputOffset] += Inputs[first]->Neurons[outputOffset] >= secondNeuron ? NeuronsD1[outputOffset] : Float(0);
+										sum += Inputs[first]->Neurons[outputOffset] >= secondNeuron ? Float(0) : NeuronsD1[outputOffset];
+									}
+							InputsBwd[second]->NeuronsD1[channelOffset] += sum;
+						});
+					}
 					else
 					{
 						throw std::invalid_argument("Inputs have different dimensions in " + std::string(magic_enum::enum_name<LayerTypes>(LayerType)) + " layer " + Name);
@@ -661,6 +815,25 @@ namespace dnn
 										InputsBwd[first]->NeuronsD1[outputOffset] += Inputs[first]->Neurons[outputOffset] >= Inputs[second]->Neurons[channelOffset] ? NeuronsD1[outputOffset] : Float(0);
 										InputsBwd[second]->NeuronsD1[channelOffset] += Inputs[first]->Neurons[outputOffset] >= Inputs[second]->Neurons[channelOffset] ? Float(0) : NeuronsD1[outputOffset];
 									}
+						});
+					}
+					else if (IsScalarSecond())
+					{
+						for_i(batchSize, threads, [=](UInt64 n)
+						{
+							const auto channelOffset = InputsBwd[second]->OffsetPaddedMem(n, 0, 0, 0);
+							const auto secondNeuron = Inputs[second]->Neurons[channelOffset];
+							auto sum = Float(0);
+							for (auto c = 0ull; c < C; c++)
+								for (auto h = 0ull; h < H; h++)
+									for (auto w = 0ull; w < W; w++)
+									{
+										const auto outputOffset = OffsetPaddedMem(n, c, h, w);
+					
+										InputsBwd[first]->NeuronsD1[outputOffset] += Inputs[first]->Neurons[outputOffset] >= secondNeuron ? NeuronsD1[outputOffset] : Float(0);
+										sum += Inputs[first]->Neurons[outputOffset] >= secondNeuron ? Float(0) : NeuronsD1[outputOffset];
+									}
+							InputsBwd[second]->NeuronsD1[channelOffset] += sum;
 						});
 					}
 					else
