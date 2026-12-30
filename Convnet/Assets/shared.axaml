@@ -1,4 +1,4 @@
-<ResourceDictionary 
+﻿<ResourceDictionary
       xmlns="https://github.com/avaloniaui"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:converters="clr-namespace:Convnet.Converters"
@@ -9,14 +9,14 @@
 
     <FontFamily x:Key="CascadiaCodeFontFamily">avares://Convnet/Assets/Fonts/CascadiaCode.ttf#Cascadia Code</FontFamily>
     <FontFamily x:Key="CascadiaMonoFontFamily">avares://Convnet/Assets/Fonts/CascadiaMono.ttf#Cascadia Mono</FontFamily>
-    
+
     <converters:BooleanValueInverter x:Key="Inverter" />
     <converters:EnumToStringConverter x:Key="EnumToStringConverter"/>
     <converters:BatchSizeToBool x:Key="BatchSizeToBool"/>
     <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     <!--<converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <converters:FirstDegreeFunctionConverter x:Key="AdjustHeight" A="113"/>-->
-    
+
     <!--<ContextMenu x:Key="MyContextMenu">
         <MenuItem Header="_Cut" >
             <MenuItem.Icon>
@@ -59,14 +59,15 @@
       <Color x:Key="ToolBarBackgroundColor">#FF1E1E1E</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
-  
-  
-  
- 
+
+
+
+
 
 
   <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}"/>
   <SolidColorBrush x:Key="BackgroundBrush" Color="{DynamicResource BackgroundColor}"/>
+  <SolidColorBrush x:Key="DisabledScriptBackgroundBrush" Color="#FF101010"/>
   <SolidColorBrush x:Key="ToolBarBackgroundBrush" Color="{DynamicResource ToolBarBackgroundColor}"/>
     <!--Common colors.-->
     <!--<Color x:Key="TextColor">#FFD7CFD7</Color>
@@ -80,20 +81,20 @@
     <Color x:Key="DisabledControlLightColor">#FFE8EDF9</Color>
     <Color x:Key="DisabledControlDarkColor">#FFC5CBF9</Color>
     <Color x:Key="DisabledForegroundColor">#FF888888</Color>
-  
-   
+
+
     <SolidColorBrush x:Key="BackgroundBrushNormal" Color="{StaticResource BackgroundColorNormal}"/>
     <SolidColorBrush x:Key="BackgroundBrushLight" Color="{StaticResource BackgroundColorLight}"/>
     <SolidColorBrush x:Key="BackgroundBrushLighter" Color="{StaticResource BackgroundColorLighter}"/>
-    
+
     <!-- Fill Brushes -->
 
     <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#888" />
     <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#EEE" />
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFF" />
     <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="#DDD" />
-  
-    <LinearGradientBrush x:Key="NormalBrush" StartPoint="0,0" EndPoint="0,1"> 
+
+    <LinearGradientBrush x:Key="NormalBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#FFF" Offset="0.0"/>
         <GradientStop Color="#CCC" Offset="1.0"/>
     </LinearGradientBrush>
@@ -125,10 +126,10 @@
         <GradientStop Color="#FFF" Offset="1.0"/>
     </LinearGradientBrush>
 
-    
+
     <LinearGradientBrush x:Key="NormalBorderBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#CCC" Offset="0.0"/>
-        <GradientStop Color="#444" Offset="1.0"/>    
+        <GradientStop Color="#444" Offset="1.0"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="HorizontalNormalBorderBrush" StartPoint="0,0" EndPoint="1,0">
@@ -156,8 +157,8 @@
 
     <SolidColorBrush x:Key="LightColorBrush" Color="#DDD" />
 
-    
- 
+
+
     <DrawingImage x:Key="Save">
       <DrawingImage.Drawing>
         <GeometryDrawing Brush="#00539C">
@@ -168,7 +169,7 @@
         </GeometryDrawing>
       </DrawingImage.Drawing>
     </DrawingImage>
-  
+
     <DrawingImage x:Key="Bulb">
         <DrawingImage.Drawing>
             <DrawingGroup>
@@ -683,7 +684,7 @@
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>
-   
+
     <Color x:Key="SelectedBackgroundColor">#FF161616</Color>
     <Color x:Key="SelectedUnfocusedColor">#FFDDDDDD</Color>
     <Color x:Key="ControlLightColor">#FF2E2E2E</Color>

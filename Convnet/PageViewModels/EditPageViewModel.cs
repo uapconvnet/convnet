@@ -31,6 +31,7 @@ namespace Convnet.PageViewModels
         private const int ScriptReloadDebounceMilliseconds = 100;
         private const int ScriptReadRetryCount = 3;
         private const int ScriptReadRetryDelayMilliseconds = 25;
+        private const int ScriptEditorDisableMinimumMilliseconds = 1500;
 
         private static readonly string ProgramPath = Path.Combine(ScriptsDirectory, ProgramFileName);
         private static readonly string[] separator = [Environment.NewLine];
@@ -43,7 +44,7 @@ namespace Convnet.PageViewModels
         private bool initAction = true;
         private bool scriptDialogBusy = false;
         private bool dirty = true;
-        private bool isScriptReadOnly = false;
+        private bool isScriptEditorEnabled = true;
         private volatile string? lastOwnWrittenScript;
 
         private string modelName = Settings.Default.ModelNameActive;
@@ -544,10 +545,10 @@ namespace Convnet.PageViewModels
             }
         }
 
-        public bool IsScriptReadOnly
+        public bool IsScriptEditorEnabled
         {
-            get => isScriptReadOnly;
-            set => this.RaiseAndSetIfChanged(ref isScriptReadOnly, value);
+            get => isScriptEditorEnabled;
+            set => this.RaiseAndSetIfChanged(ref isScriptEditorEnabled, value);
         }
 
         public string CheckInfo
@@ -808,7 +809,8 @@ namespace Convnet.PageViewModels
                 if (dirty)
                 {
                     IsValid = false;
-                    IsScriptReadOnly = true;
+                    IsScriptEditorEnabled = false;
+                    var scriptEditorDisableTimer = Stopwatch.StartNew();
                     var scriptToBuild = Script;
                     suppressWatcher = true;
 
@@ -853,8 +855,13 @@ namespace Convnet.PageViewModels
                     }
                     finally
                     {
-                        IsScriptReadOnly = false;
                         suppressWatcher = false;
+
+                        var remainingDisableTime = TimeSpan.FromMilliseconds(ScriptEditorDisableMinimumMilliseconds) - scriptEditorDisableTimer.Elapsed;
+                        if (remainingDisableTime > TimeSpan.Zero)
+                            await Task.Delay(remainingDisableTime);
+
+                        IsScriptEditorEnabled = true;
                     }
                 }
 
