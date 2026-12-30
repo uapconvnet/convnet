@@ -296,7 +296,7 @@ namespace Convnet.PageViewModels
             var scriptsButton = new Button
             {
                 Name = "ButtonScripts",
-                Content = ApplicationHelper.LoadFromResource("Calculator.png"),
+                Content = ApplicationHelper.LoadFromResource("Play.png"),
                 ClickMode = ClickMode.Release,
                 Focusable = false,
                 Command = ScriptsCommand
