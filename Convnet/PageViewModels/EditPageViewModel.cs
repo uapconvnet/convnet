@@ -31,7 +31,7 @@ namespace Convnet.PageViewModels
         private const int ScriptReloadDebounceMilliseconds = 100;
         private const int ScriptReadRetryCount = 3;
         private const int ScriptReadRetryDelayMilliseconds = 25;
-        private const int ScriptEditorDisableMinimumMilliseconds = 1500;
+        private const int ScriptEditorDisableMinimumMilliseconds = 1000;
 
         private static readonly string ProgramPath = Path.Combine(ScriptsDirectory, ProgramFileName);
         private static readonly string[] separator = [Environment.NewLine];
