@@ -1,6 +1,8 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Highlighting.Xshd;
 using AvaloniaEdit.Indentation.CSharp;
@@ -20,6 +22,9 @@ namespace Convnet.PageViews
 {
     public partial class EditPageView : ReactiveUserControl<EditPageViewModel>
     {
+        private DefinitionEditor? editorDefinition;
+        private ScriptEditor? editorScript;
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "<Pending>")]
         public EditPageView()
         {
@@ -36,7 +41,7 @@ namespace Convnet.PageViews
                 }
             }
             HighlightingManager.Instance.RegisterHighlighting("Definition", [".txt"], DefinitionHighlighting);
-            var editorDefinition = this.FindControl<DefinitionEditor>("EditorDefinition");
+            editorDefinition = this.FindControl<DefinitionEditor>("EditorDefinition");
             if (editorDefinition != null)
             {
                 editorDefinition.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension(".txt");
@@ -68,7 +73,7 @@ namespace Convnet.PageViews
             //    //editorScript.TextChanged += EditorScript_TextChanged;
             //}
 
-            var editorScript = this.FindControl<ScriptEditor>("EditorScript");
+            editorScript = this.FindControl<ScriptEditor>("EditorScript");
             if (editorScript != null)
             {
                 editorScript.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension(".cs");
@@ -85,11 +90,32 @@ namespace Convnet.PageViews
                 //editorScript.TextArea.Caret.BringCaretToView(); // ← Try this call. 
                 
                 editorScript.GettingFocus += EditorScript_GettingFocus;
+                editorScript.PropertyChanged += EditorScript_PropertyChanged;
             }
 
             var gr = this.FindControl<Grid>("grid");
             if (gr != null)
                 gr.ColumnDefinitions.First().Width = new GridLength(Settings.Default.EditSplitPosition, GridUnitType.Pixel);
+        }
+
+        private void EditorScript_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property != InputElement.IsEnabledProperty)
+                return;
+
+            if (e.GetNewValue<bool>())
+                Dispatcher.UIThread.Post(RestoreEditorFocus, DispatcherPriority.Background);
+        }
+
+        private void RestoreEditorFocus()
+        {
+            if (editorScript == null || !editorScript.IsEffectivelyEnabled)
+                return;
+
+            if (Settings.Default.FocusedEditor == 0)
+                editorDefinition?.Focus();
+            else
+                editorScript.Focus();
         }
 
         private void EditorDefinition_GettingFocus(object? sender, FocusChangingEventArgs e)
