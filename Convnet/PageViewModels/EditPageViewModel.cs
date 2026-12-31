@@ -41,6 +41,7 @@ namespace Convnet.PageViewModels
         private volatile bool disposed = false;
         private bool initAction = true;
         private bool scriptDialogBusy = false;
+        private bool scriptRunPending = false;
         private bool dirty = true;
         private bool isScriptEditorEnabled = true;
         private volatile string? lastOwnWrittenScript;
@@ -691,9 +692,6 @@ namespace Convnet.PageViewModels
             if (disposed || initAction)
                 return;
 
-            if (dirty)
-                DebugInfo = "Building script...";
-
             _ = ScriptDialogAsync();
         }
 
@@ -796,85 +794,104 @@ namespace Convnet.PageViewModels
 
         private async Task ScriptDialogAsync()
         {
-            if (disposed || scriptDialogBusy)
+            if (disposed)
                 return;
+
+            if (scriptDialogBusy)
+            {
+                // Remember the request so it is handled when the current operation finishes.
+                scriptRunPending = true;
+                return;
+            }
 
             scriptDialogBusy = true;
 
             try
             {
-                if (dirty)
+                do
                 {
-                    IsValid = false;
-                    IsScriptEditorEnabled = false;
-                    var scriptEditorDisableTimer = Stopwatch.StartNew();
-                    var scriptToBuild = Script;
-                    suppressWatcher = true;
+                    scriptRunPending = false;
 
-                    try
+                    if (dirty)
                     {
-                        var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
-                        var logPath = Path.Combine(ScriptsDirectory, "msbuild.log");
-                        lastOwnWrittenScript = scriptToBuild;
+                        IsValid = false;
+                        IsScriptEditorEnabled = false;
+                        DebugInfo = "Building script...";
+                        var scriptEditorDisableTimer = Stopwatch.StartNew();
+                        var scriptToBuild = Script;
+                        suppressWatcher = true;
 
-                        File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
-                        File.WriteAllText(ProgramPath, scriptToBuild);
-
-                        var processInfo = new ProcessStartInfo("dotnet", @"build Scripts.csproj -p:Platform=AnyCPU -p:nugetinteractive=true -c:" + Mode + " -fl -flp:logfile=msbuild.log;verbosity=quiet")
+                        try
                         {
-                            WorkingDirectory = ScriptsDirectory,
-                            UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
-                            CreateNoWindow = true,
-                            WindowStyle = ProcessWindowStyle.Hidden,
-                            Verb = "runas"
-                        };
+                            var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\r\n\r\n  <PropertyGroup>\r\n    <OutputType>Exe</OutputType>\r\n    <TargetFramework>net11.0</TargetFramework>\r\n    <ImplicitUsings>enable</ImplicitUsings>\r\n    <Nullable>enable</Nullable>\r\n  </PropertyGroup>\r\n\r\n</Project>";
+                            var logPath = Path.Combine(ScriptsDirectory, "msbuild.log");
+                            lastOwnWrittenScript = scriptToBuild;
 
-                        File.Delete(logPath);
+                            File.WriteAllText(Path.Combine(ScriptsDirectory, "Scripts.csproj"), csproj);
+                            File.WriteAllText(ProgramPath, scriptToBuild);
 
-                        using (var process = Process.Start(processInfo))
-                        {
-                            if (process != null)
-                                await process.WaitForExitAsync();
+                            var processInfo = new ProcessStartInfo("dotnet", @"build Scripts.csproj -p:Platform=AnyCPU -p:nugetinteractive=true -c:" + Mode + " -fl -flp:logfile=msbuild.log;verbosity=quiet")
+                            {
+                                WorkingDirectory = ScriptsDirectory,
+                                UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+                                CreateNoWindow = true,
+                                WindowStyle = ProcessWindowStyle.Hidden,
+                                Verb = "runas"
+                            };
+
+                            File.Delete(logPath);
+
+                            using (var process = Process.Start(processInfo))
+                            {
+                                if (process != null)
+                                    await process.WaitForExitAsync();
+                            }
+
+                            var log = File.ReadAllText(logPath);
+                            var scriptChangedDuringBuild = !string.Equals(Script, scriptToBuild, StringComparison.Ordinal);
+                            dirty = log.Length > 0 || scriptChangedDuringBuild;
+                            DebugInfo = log.Length > 0 ? log : "Build successful";
+
+                            IsValid = true;
                         }
+                        catch (Exception ex)
+                        {
+                            dirty = true;
+                            IsValid = true;
+                            DebugInfo = ex.ToString();
 
-                        var log = File.ReadAllText(logPath);
-                        var scriptChangedDuringBuild = !string.Equals(Script, scriptToBuild, StringComparison.Ordinal);
-                        dirty = log.Length > 0 || scriptChangedDuringBuild;
-                        DebugInfo = log.Length > 0 ? log : "Build successful";
+                            Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
+                        }
+                        finally
+                        {
+                            suppressWatcher = false;
 
-                        IsValid = true;
+                            var remainingDisableTime = TimeSpan.FromMilliseconds(ScriptEditorDisableMinimumMilliseconds) - scriptEditorDisableTimer.Elapsed;
+                            if (remainingDisableTime > TimeSpan.Zero)
+                                await Task.Delay(remainingDisableTime);
+
+                            IsScriptEditorEnabled = true;
+                        }
                     }
-                    catch (Exception ex)
+
+                    if (!dirty)
                     {
-                        IsValid = true;
+                        // A request that arrived during the build is satisfied by this run.
+                        scriptRunPending = false;
 
-                        Dispatcher.UIThread.Post(() => MessageBox.Show(ex.Message, "Build failed", MessageBoxButtons.OK));
-                    }
-                    finally
-                    {
-                        suppressWatcher = false;
-
-                        var remainingDisableTime = TimeSpan.FromMilliseconds(ScriptEditorDisableMinimumMilliseconds) - scriptEditorDisableTimer.Elapsed;
-                        if (remainingDisableTime > TimeSpan.Zero)
-                            await Task.Delay(remainingDisableTime);
-
-                        IsScriptEditorEnabled = true;
+                        try
+                        {
+                            File.Delete(Path.Combine(ScriptPath, "Scripts.deps.json"));
+                            await RunScriptsProcessAsync();
+                        }
+                        catch (Exception exception)
+                        {
+                            IsValid = true;
+                            Dispatcher.UIThread.Post(() => MessageBox.Show(exception.Message, "Load Assembly", MessageBoxButtons.OK));
+                        }
                     }
                 }
-
-                if (!dirty)
-                {
-                    try
-                    {
-                        File.Delete(Path.Combine(ScriptPath, "Scripts.deps.json"));
-                        await RunScriptsProcessAsync();
-                    }
-                    catch (Exception exception)
-                    {
-                        IsValid = true;
-                        Dispatcher.UIThread.Post(() => MessageBox.Show(exception.Message, "Load Assembly", MessageBoxButtons.OK));
-                    }
-                }
+                while (scriptRunPending && !disposed);
             }
             finally
             {

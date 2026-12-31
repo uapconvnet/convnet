@@ -189,8 +189,8 @@ namespace
 			const auto& cfg = ActivationConfigs()[config];
 			std::ostringstream os;
 			os << (format == 0ull ? std::string("plain") : std::string("blocked"))
-			   << std::string("_") << cfg.ToString()
-			   << std::string("_N") << batch;
+                << std::string("_") << cfg.ToString()
+                << std::string("_N") << batch;
 			return os.str();
 		}
 	};

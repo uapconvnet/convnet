@@ -71,7 +71,7 @@ namespace dnn
 			{
 				std::ostringstream os;
 				os << std::string("_skip") << (skipFirst ? 1 : 0) << (skipSecond ? 1 : 0)
-				   << std::string("_surv") << survivalFirst << std::string("_") << survivalSecond;
+                    << std::string("_surv") << survivalFirst << std::string("_") << survivalSecond;
 				// a gtest parameter name cannot contain dots
 				auto name = os.str();
 				std::replace(name.begin(), name.end(), '.', '_');
@@ -92,9 +92,9 @@ namespace dnn
 				const auto& cfg = BroadcastConfigs()[config];
 				std::ostringstream os;
 				os << (format == 0ull ? std::string("plain") : std::string("blocked"))
-				   << std::string("_C") << cfg.C1 << "x" << cfg.H1 << "x" << cfg.W1
-				   << std::string("_C") << cfg.C2 << "x" << cfg.H2 << "x" << cfg.W2
-				   << std::string("_N") << batch;
+                    << std::string("_C") << cfg.C1 << "x" << cfg.H1 << "x" << cfg.W1
+                    << std::string("_C") << cfg.C2 << "x" << cfg.H2 << "x" << cfg.W2
+                    << std::string("_N") << batch;
 				if (dropPath.Active())
 					os << dropPath.ToString();
 				return os.str();

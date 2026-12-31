@@ -1934,7 +1934,7 @@ namespace Convnet.PageViewModels
                 }
             }
             else
-                    Dispatcher.UIThread.Post(() => MessageBox.Show("No suitable storage provider found", "Information", MessageBoxButtons.OK));  
+                Dispatcher.UIThread.Post(() => MessageBox.Show("No suitable storage provider found", "Information", MessageBoxButtons.OK));  
         }
 
         private async void SaveLayerWeightsButtonClick(object? sender, RoutedEventArgs e)
