@@ -42,7 +42,9 @@ namespace Convnet.PageViewModels
         private bool initAction = true;
         private bool scriptDialogBusy = false;
         private bool scriptRunPending = false;
+        private bool definitionCheckBusy = false;
         private bool dirty = true;
+        private bool isDefinitionEditorEnabled = true;
         private bool isScriptEditorEnabled = true;
         private volatile string? lastOwnWrittenScript;
         private string modelName = Settings.Default.ModelNameActive;
@@ -117,7 +119,7 @@ namespace Convnet.PageViewModels
 
             OpenCommand = ReactiveCommand.Create(() => Open?.Invoke(this, EventArgs.Empty)); 
             SaveAsCommand = ReactiveCommand.Create(() => SaveAs?.Invoke(this, EventArgs.Empty)); 
-            CheckCommand = ReactiveCommand.Create(() => { DefinitionStatus = CheckDefinition(); });
+            CheckCommand = ReactiveCommand.Create(() => { _ = CheckDefinitionAsync(); });
             SyncCommand = ReactiveCommand.Create(() => { Synchronize(this, new RoutedEventArgs()); });
             ScriptsCommand = ReactiveCommand.Create(() => { Scripts(this, new RoutedEventArgs()); });
             VisualStudioCommand = ReactiveCommand.Create(() => { VisualStudio(this, new RoutedEventArgs()); });
@@ -543,6 +545,12 @@ namespace Convnet.PageViewModels
             }
         }
 
+        public bool IsDefinitionEditorEnabled
+        {
+            get => isDefinitionEditorEnabled;
+            set => this.RaiseAndSetIfChanged(ref isDefinitionEditorEnabled, value);
+        }
+
         public bool IsScriptEditorEnabled
         {
             get => isScriptEditorEnabled;
@@ -786,7 +794,7 @@ namespace Convnet.PageViewModels
 
                 Definition = File.ReadAllText(fileName);
                 ModelName = ParseModelName(Definition);
-                DefinitionStatus = Dispatcher.UIThread.Invoke(() => CheckDefinition());
+                await CheckDefinitionAsync();
 
                 fileInfo.Delete();
             }
@@ -907,7 +915,7 @@ namespace Convnet.PageViewModels
                 : firstLine.Trim().Replace("[", "").Replace("]", "").Trim();
         }
 
-        private bool CheckDefinition()
+        private bool CheckDefinition(out string checkMessage)
         {
             if (PageVM != null && PageVM.Model != null)
             {
@@ -919,16 +927,55 @@ namespace Convnet.PageViewModels
                 if (msg.Error)
                 {
                     TextLocationDefinition = new TextLocation((int)msg.Row, (int)msg.Column);
-                    CheckInfo = "(" + msg.Row.ToString() + "," + msg.Column.ToString() + ") " + msg.Message;
+                    checkMessage = "(" + msg.Row.ToString() + "," + msg.Column.ToString() + ") " + msg.Message;
                 }
                 else
                 {
-                    CheckInfo = "Definition is valid";
+                    checkMessage = "Definition is valid";
                 }
                 return !msg.Error;
             }
 
+            checkMessage = "Definition is not available";
             return false;
+        }
+
+        private async Task CheckDefinitionAsync()
+        {
+            if (disposed || definitionCheckBusy)
+                return;
+
+            definitionCheckBusy = true;
+
+            try
+            {
+                IsDefinitionEditorEnabled = false;
+                CheckInfo = "Checking definition...";
+                var definitionCheckDisableTimer = Stopwatch.StartNew();
+                var valid = false;
+                string checkMessage = "Definition is not available";
+
+                try
+                {
+                    valid = CheckDefinition(out checkMessage);
+                }
+                catch (Exception ex)
+                {
+                    checkMessage = ex.ToString();
+                }
+
+                var remainingDisableTime = TimeSpan.FromMilliseconds(ScriptEditorDisableMinimumMilliseconds) - definitionCheckDisableTimer.Elapsed;
+                if (remainingDisableTime > TimeSpan.Zero)
+                    await Task.Delay(remainingDisableTime);
+
+                CheckInfo = checkMessage;
+                DefinitionStatus = valid;
+            }
+            finally
+            {
+                IsDefinitionEditorEnabled = true;
+                definitionCheckBusy = false;
+            }
         }
     }
 }

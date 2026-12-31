@@ -53,6 +53,7 @@ namespace Convnet.PageViews
                 //editorDefinition.ScrollToLine(Settings.Default.TextLocationDefinition.Line);
 
                 editorDefinition.GettingFocus += EditorDefinition_GettingFocus;
+                editorDefinition.PropertyChanged += Editor_PropertyChanged;
             }
 
             //IHighlightingDefinition CSharpHighlighting;
@@ -90,7 +91,7 @@ namespace Convnet.PageViews
                 //editorScript.TextArea.Caret.BringCaretToView(); // ← Try this call. 
                 
                 editorScript.GettingFocus += EditorScript_GettingFocus;
-                editorScript.PropertyChanged += EditorScript_PropertyChanged;
+                editorScript.PropertyChanged += Editor_PropertyChanged;
             }
 
             var gr = this.FindControl<Grid>("grid");
@@ -98,7 +99,7 @@ namespace Convnet.PageViews
                 gr.ColumnDefinitions.First().Width = new GridLength(Settings.Default.EditSplitPosition, GridUnitType.Pixel);
         }
 
-        private void EditorScript_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        private void Editor_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             if (e.Property != InputElement.IsEnabledProperty)
                 return;
@@ -109,13 +110,15 @@ namespace Convnet.PageViews
 
         private void RestoreEditorFocus()
         {
-            if (editorScript == null || !editorScript.IsEffectivelyEnabled)
-                return;
-
             if (Settings.Default.FocusedEditor == 0)
-                editorDefinition?.Focus();
-            else
+            {
+                if (editorDefinition?.IsEffectivelyEnabled == true)
+                    editorDefinition.Focus();
+            }
+            else if (editorScript?.IsEffectivelyEnabled == true)
+            {
                 editorScript.Focus();
+            }
         }
 
         private void EditorDefinition_GettingFocus(object? sender, FocusChangingEventArgs e)
