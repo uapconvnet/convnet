@@ -56,7 +56,7 @@ namespace dnn
 		size_type nelems = 0;
 
 	public:
-	    static_assert(std::is_same<T, double>::value || std::is_same<T, float>::value || std::is_same<T, unsigned char>::value || std::is_same<T, char>::value || std::is_same<T, unsigned int>::value || std::is_same<T, int>::value || std::is_same<T, unsigned long>::value || std::is_same<T, long>::value, "T has unsupported type");
+        static_assert(std::is_same<T, double>::value || std::is_same<T, float>::value || std::is_same<T, unsigned char>::value || std::is_same<T, char>::value || std::is_same<T, unsigned int>::value || std::is_same<T, int>::value || std::is_same<T, unsigned long>::value || std::is_same<T, long>::value, "T has unsupported type");
 
 		void release() NOEXCEPT
 		{
@@ -143,7 +143,7 @@ namespace dnn
 		}
 
 		inline T& operator[] (size_type i) NOEXCEPT { return dataPtr[i]; }
-    	inline const T& operator[] (size_type i) const NOEXCEPT { return dataPtr[i]; }
+        inline const T& operator[] (size_type i) const NOEXCEPT { return dataPtr[i]; }
 
 		inline auto empty() const noexcept { return nelems == 0; }
 	};

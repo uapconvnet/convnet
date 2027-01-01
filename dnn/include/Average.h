@@ -839,7 +839,7 @@ namespace dnn
 									for (auto w = 0ull; w < W; w++)
 									{
 										const auto outputOffset = OffsetPaddedMem(n, c, h, w);
-					
+
 										InputsBwd[first]->NeuronsD1[outputOffset] += NeuronsD1[outputOffset] * Float(0.5);
 										sum += NeuronsD1[outputOffset];
 									}
